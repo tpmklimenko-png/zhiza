@@ -463,6 +463,35 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
 #cloud-notice.show{opacity:1;transform:translate(-50%,0)}
 #cloud-notice strong{display:block;margin-bottom:3px;font-size:14px}
 
+
+/* Legacy Safari (iOS 10.3): flex gap fallback, enabled only when the browser lacks flex-gap. */
+.no-flex-gap .top > * + * { margin-left: var(--space-3); }
+.no-flex-gap .menu-dropdown > * + * { margin-top: 2px; }
+.no-flex-gap .menu-item .emoji { margin-right: var(--space-3); }
+.no-flex-gap .hero-head > * + * { margin-left: var(--space-2); }
+.no-flex-gap .hero-name > * + * { margin-left: 8px; }
+.no-flex-gap .form-col > * + * { margin-top: 8px; }
+.no-flex-gap .form-row > * + *,
+.no-flex-gap .inline > * + * { margin-left: 8px; }
+.no-flex-gap .cig > * + * { margin-left: var(--space-3); }
+.no-flex-gap .cig-left > * + * { margin-left: var(--space-3); }
+.no-flex-gap .cig-btns > * + * { margin-left: var(--space-2); }
+.no-flex-gap .row > * + * { margin-left: var(--space-2); }
+.no-flex-gap .chips > * + * { margin-left: var(--space-2); }
+.no-flex-gap .chip > * + * { margin-left: var(--space-2); }
+.no-flex-gap .page-head > * + * { margin-left: var(--space-3); }
+.no-flex-gap .summary-row > * + * { margin-top: 6px; }
+.no-flex-gap .modal-actions > * + * { margin-left: 8px; }
+.no-flex-gap .cloud-account-row > * + *,
+.no-flex-gap .cloud-account-sync > * + * { margin-left: 12px; }
+.no-flex-gap #cloud-auth .auth-header > * + * { margin-left: 12px; }
+.no-flex-gap #cloud-auth-choice > * + * { margin-left: 10px; }
+.no-flex-gap #cloud-auth .auth-actions > * + * { margin-left: 8px; }
+.no-flex-gap .cloud-account-actions > * + * { margin-top: 8px; }
+.no-flex-gap #session-list > * + * { margin-top: 12px; }
+.no-flex-gap [style*="gap:8px"] > * + * { margin-left: 8px; }
+.no-flex-gap [style*="gap:12px"][style*="flex-direction:column"] > * + * { margin-top: 12px; }
+
 </style>
 </head>
 <body>
@@ -529,6 +558,21 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+/* Detect flexbox gap support. iOS 10.3 supports async JS but not flex-gap. */
+(function () {
+  var test = document.createElement('div');
+  var first = document.createElement('div');
+  var second = document.createElement('div');
+  test.style.cssText = 'position:absolute;left:-9999px;top:-9999px;display:flex;flex-direction:column;row-gap:1px;';
+  first.style.cssText = 'width:1px;height:1px;';
+  second.style.cssText = 'width:1px;height:1px;';
+  test.appendChild(first);
+  test.appendChild(second);
+  document.documentElement.appendChild(test);
+  var supported = test.scrollHeight === 3;
+  document.documentElement.removeChild(test);
+  if (!supported) document.documentElement.className += ' no-flex-gap';
+})();
 const KEY = 'lifeos_v1';
 const uid=()=>Math.random().toString(36).slice(2,9);
 let state = null;
