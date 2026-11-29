@@ -695,12 +695,21 @@ function setCloudStatus(label, mode='') {
   const dot = document.getElementById('cloud-dot');
   if (text) text.textContent = label;
   if (dot) dot.className = mode;
+  const button = document.querySelector('#cloud-access button');
+  if (button) button.title = cloudUser
+    ? ('Вы вошли как ' + (cloudUser.email || 'пользователь') + '. Нажмите, чтобы открыть настройки синхронизации.')
+    : 'Вход в облачную синхронизацию';
+}
+function setSignedInStatus(syncLabel='Вошли') {
+  if (!cloudUser) return;
+  const email = cloudUser.email || 'аккаунт';
+  setCloudStatus(syncLabel + ': ' + email, 'online');
 }
 function openCloudAuth() {
   const box = document.getElementById('cloud-auth');
   const intro = document.getElementById('cloud-auth-intro');
   if (cloudUser) {
-    if (intro) intro.textContent = 'Аккаунт: ' + cloudUser.email + '. Данные синхронизируются автоматически.';
+    if (intro) intro.textContent = 'Ты вошёл как ' + (cloudUser.email || 'пользователь') + '. ' + (cloudReady ? 'Облачная синхронизация активна.' : 'Подключаю облачные данные…');
     const input = document.getElementById('cloud-email');
     if (input) input.style.display = 'none';
     const send = document.querySelector('#cloud-auth .auth-actions button');
@@ -762,8 +771,9 @@ async function loadCloudState(user) {
   const { data, error } = await cloudClient.from('user_state').select('data').eq('user_id', user.id).maybeSingle();
   if (error) {
     console.error('Cloud load error', error);
-    setCloudStatus('Ошибка облака', 'error');
-    document.getElementById('cloud-auth-status').textContent = 'Не удалось загрузить облачные данные: ' + error.message;
+    setCloudStatus('Вошли · ошибка синхронизации', 'error');
+    const status = document.getElementById('cloud-auth-status');
+    if (status) status.textContent = 'Вход выполнен (' + (user.email || 'аккаунт') + '), но не удалось загрузить данные: ' + error.message;
     return;
   }
   if (data && data.data && typeof data.data === 'object') {
@@ -771,11 +781,11 @@ async function loadCloudState(user) {
     initStateAfterCloud();
     localStorage.setItem(KEY, JSON.stringify(state));
     applyTheme(); applyBg(); applyAccentColor(); render();
-    setCloudStatus('Синхронизировано', 'online');
+    setSignedInStatus('Синхронизировано');
   } else {
     cloudReady = true;
     await writeCloudState();
-    setCloudStatus('Синхронизировано', 'online');
+    setSignedInStatus('Синхронизировано');
   }
   cloudReady = true;
   closeCloudAuth();
@@ -810,21 +820,36 @@ function initCloudSync() {
     return;
   }
   cloudClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  cloudClient.auth.onAuthStateChange((event, session) => {
-    if (session?.user) {
-      cloudUser = session.user;
-      setCloudStatus('Вход выполнен');
-      setTimeout(() => loadCloudState(session.user), 0);
-    } else {
-      cloudUser = null; cloudReady = false;
+  let handledUserId = null;
+  const handleSession = (session) => {
+    const user = session?.user || null;
+    if (!user) {
+      cloudUser = null;
+      cloudReady = false;
       setCloudStatus('Локально');
+      return;
     }
-  });
-  cloudClient.auth.getSession().then(({data}) => {
-    if (data.session?.user) {
-      cloudUser = data.session.user;
-      loadCloudState(data.session.user);
+    cloudUser = user;
+    if (handledUserId === user.id && cloudReady) {
+      setSignedInStatus('Синхронизировано');
+      return;
     }
+    handledUserId = user.id;
+    setSignedInStatus('Вошли');
+    // Defer network work outside the auth callback to avoid auth-lock deadlocks.
+    setTimeout(() => loadCloudState(user), 0);
+  };
+  cloudClient.auth.onAuthStateChange((_event, session) => handleSession(session));
+  cloudClient.auth.getSession().then(({data, error}) => {
+    if (error) {
+      console.error('Auth session error', error);
+      setCloudStatus('Ошибка входа', 'error');
+      return;
+    }
+    handleSession(data?.session || null);
+  }).catch(error => {
+    console.error('Auth session error', error);
+    setCloudStatus('Ошибка входа', 'error');
   });
 }
 const save=()=>{
