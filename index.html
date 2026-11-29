@@ -412,10 +412,17 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
 #cloud-dot.error{background:#fb7185}
 #cloud-auth{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:1300;display:none;align-items:center;justify-content:center;padding:20px}
 #cloud-auth.open{display:flex}
-#cloud-auth .auth-card{width:min(100%,390px);background:var(--surface-solid);color:var(--text);border:1px solid var(--border-light);border-radius:20px;padding:22px;box-shadow:0 20px 70px rgba(0,0,0,.4)}
-#cloud-auth h2{font-size:20px;font-weight:600;margin:0 0 8px}
+#cloud-auth .auth-card{position:relative;width:min(100%,390px);background:var(--surface-solid);color:var(--text);border:1px solid var(--border-light);border-radius:20px;padding:24px;box-shadow:0 20px 70px rgba(0,0,0,.4)}
+#cloud-auth .auth-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px}
+#cloud-auth h2{font-size:20px;font-weight:600;margin:0}
+#cloud-close-btn{width:34px;height:34px;flex:0 0 34px;border:0;border-radius:10px;background:var(--surface-alt);color:var(--text-secondary);font-size:24px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#cloud-close-btn:hover{color:var(--text);background:var(--border-light)}
+#cloud-close-btn:focus-visible,#cloud-auth button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #cloud-auth p{font-size:13px;color:var(--text-secondary);margin:0 0 16px}
 #cloud-auth input{margin:0}
+#cloud-auth-choice{display:flex;gap:10px}
+#cloud-auth-choice button{flex:1;border:0;border-radius:12px;padding:13px 10px;font:inherit;font-size:14px;background:var(--accent-grad);color:var(--accent-fg);cursor:pointer}
+#cloud-auth-choice button.secondary{background:var(--surface-alt);color:var(--text);border:1px solid var(--border-light)}
 #cloud-password-wrap{position:relative;margin:0 0 10px}
 #cloud-password-wrap input{padding-right:86px}
 #cloud-password-toggle{position:absolute;right:9px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--text-secondary);font:inherit;font-size:12px;padding:8px 4px;cursor:pointer}
@@ -442,14 +449,23 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
 <div id="cloud-notice" role="status" aria-live="polite"></div>
 <div id="cloud-auth" onclick="if(event.target===this)closeCloudAuth()">
   <div class="auth-card">
-    <h2>Синхронизация «Жизы»</h2>
-    <p id="cloud-auth-intro">Создай аккаунт или войди по логину и паролю. Почта не нужна. При первой регистрации данные этого устройства будут сохранены в облаке.</p>
-    <input id="cloud-login" type="text" autocomplete="username" maxlength="32" placeholder="Логин (3–32 символа)">
-    <div id="cloud-password-wrap"><input id="cloud-password" type="password" autocomplete="current-password" placeholder="Пароль (не менее 8 символов)" onkeydown="if(event.key==='Enter')signInCloud()"><button id="cloud-password-toggle" type="button" onclick="toggleCloudPassword()" aria-label="Показать пароль" title="Показать пароль">Показать</button></div>
-    <div class="auth-actions">
-      <button id="cloud-login-btn" type="button" onclick="signInCloud()">Войти</button>
-      <button id="cloud-register-btn" type="button" class="secondary" onclick="registerCloud()">Регистрация</button>
-      <button id="cloud-close-btn" type="button" class="secondary" onclick="closeCloudAuth()">Закрыть</button>
+    <div class="auth-header">
+      <h2>Синхронизация «Жизы»</h2>
+      <button id="cloud-close-btn" type="button" onclick="closeCloudAuth()" aria-label="Закрыть" title="Закрыть">×</button>
+    </div>
+    <p id="cloud-auth-intro">Выбери, что хочешь сделать. Для облачной синхронизации можно войти в существующий аккаунт или создать новый.</p>
+    <div id="cloud-auth-choice">
+      <button type="button" onclick="setCloudAuthMode('login')">Войти</button>
+      <button type="button" class="secondary" onclick="setCloudAuthMode('register')">Создать аккаунт</button>
+    </div>
+    <div id="cloud-auth-form" style="display:none">
+      <input id="cloud-login" type="text" autocomplete="username" maxlength="32" placeholder="Логин (3–32 символа)">
+      <div id="cloud-password-wrap"><input id="cloud-password" type="password" autocomplete="current-password" placeholder="Пароль (не менее 8 символов)" onkeydown="if(event.key==='Enter')submitCloudAuth()"><button id="cloud-password-toggle" type="button" onclick="toggleCloudPassword()" aria-label="Показать пароль" title="Показать пароль">Показать</button></div>
+      <div class="auth-actions">
+        <button id="cloud-login-btn" type="button" onclick="signInCloud">Войти</button>
+        <button id="cloud-register-btn" type="button" onclick="registerCloud()">Создать аккаунт</button>
+        <button id="cloud-back-btn" type="button" class="secondary" onclick="backCloudAuth()">Назад</button>
+      </div>
     </div>
     <div id="cloud-auth-status" aria-live="polite"></div>
   </div>
@@ -713,28 +729,75 @@ function setSignedInStatus(syncLabel='Вошли') {
   if (!cloudUser) return;
   setCloudStatus(syncLabel + ': ' + cloudAccountName(), 'online');
 }
+let cloudAuthMode = null;
+function setCloudAuthMode(mode) {
+  if (mode !== 'login' && mode !== 'register') return;
+  cloudAuthMode = mode;
+  const intro = document.getElementById('cloud-auth-intro');
+  const choice = document.getElementById('cloud-auth-choice');
+  const form = document.getElementById('cloud-auth-form');
+  const loginBtn = document.getElementById('cloud-login-btn');
+  const registerBtn = document.getElementById('cloud-register-btn');
+  const backBtn = document.getElementById('cloud-back-btn');
+  const password = document.getElementById('cloud-password');
+  if (choice) choice.style.display = 'none';
+  if (form) form.style.display = '';
+  if (intro) intro.textContent = mode === 'register'
+    ? 'Придумай логин и пароль. Почта не нужна. При первой регистрации данные этого устройства будут сохранены в облаке.'
+    : 'Введи логин и пароль своего аккаунта, чтобы загрузить данные из облака.';
+  if (loginBtn) loginBtn.style.display = mode === 'login' ? '' : 'none';
+  if (registerBtn) registerBtn.style.display = mode === 'register' ? '' : 'none';
+  if (backBtn) backBtn.style.display = '';
+  if (password) password.autocomplete = mode === 'register' ? 'new-password' : 'current-password';
+  const status = document.getElementById('cloud-auth-status');
+  if (status) status.textContent = '';
+}
+function submitCloudAuth() {
+  if (cloudAuthMode === 'register') registerCloud();
+  else if (cloudAuthMode === 'login') signInCloud();
+}
+function backCloudAuth() {
+  cloudAuthMode = null;
+  const choice = document.getElementById('cloud-auth-choice');
+  const form = document.getElementById('cloud-auth-form');
+  const intro = document.getElementById('cloud-auth-intro');
+  if (choice) choice.style.display = 'flex';
+  if (form) form.style.display = 'none';
+  if (intro) intro.textContent = 'Выбери, что хочешь сделать. Для облачной синхронизации можно войти в существующий аккаунт или создать новый.';
+  const status = document.getElementById('cloud-auth-status');
+  if (status) status.textContent = '';
+}
 function openCloudAuth() {
   const box = document.getElementById('cloud-auth');
   const intro = document.getElementById('cloud-auth-intro');
+  const choice = document.getElementById('cloud-auth-choice');
+  const form = document.getElementById('cloud-auth-form');
   const login = document.getElementById('cloud-login');
   const password = document.getElementById('cloud-password-wrap');
   const loginBtn = document.getElementById('cloud-login-btn');
   const registerBtn = document.getElementById('cloud-register-btn');
-  const closeBtn = document.getElementById('cloud-close-btn');
+  const backBtn = document.getElementById('cloud-back-btn');
+  const status = document.getElementById('cloud-auth-status');
+  cloudAuthMode = null;
+  if (status) status.textContent = '';
   if (cloudUser) {
     if (intro) intro.textContent = 'Ты вошёл как ' + cloudAccountName() + '. ' + (cloudReady ? 'Облачная синхронизация активна.' : 'Подключаю облачные данные…');
+    if (choice) choice.style.display = 'none';
+    if (form) form.style.display = '';
     if (login) login.style.display = 'none';
     if (password) password.style.display = 'none';
-    if (loginBtn) { loginBtn.textContent = 'Выйти'; loginBtn.onclick = signOutCloud; }
+    if (loginBtn) { loginBtn.textContent = 'Выйти'; loginBtn.onclick = signOutCloud; loginBtn.style.display = ''; }
     if (registerBtn) registerBtn.style.display = 'none';
-    if (closeBtn) closeBtn.style.display = '';
+    if (backBtn) backBtn.style.display = 'none';
   } else {
-    if (intro) intro.textContent = 'Войди по логину и паролю или создай новый аккаунт. Почта не нужна. При первой регистрации данные этого устройства будут перенесены в облако.';
+    if (intro) intro.textContent = 'Выбери, что хочешь сделать. Для облачной синхронизации можно войти в существующий аккаунт или создать новый.';
+    if (choice) choice.style.display = 'flex';
+    if (form) form.style.display = 'none';
     if (login) login.style.display = '';
     if (password) password.style.display = '';
     if (loginBtn) { loginBtn.textContent = 'Войти'; loginBtn.onclick = signInCloud; loginBtn.style.display = ''; }
-    if (registerBtn) registerBtn.style.display = '';
-    if (closeBtn) closeBtn.style.display = '';
+    if (registerBtn) { registerBtn.textContent = 'Создать аккаунт'; registerBtn.onclick = registerCloud; registerBtn.style.display = ''; }
+    if (backBtn) backBtn.style.display = '';
   }
   box?.classList.add('open');
 }
