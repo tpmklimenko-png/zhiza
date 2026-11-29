@@ -214,15 +214,41 @@ button{font-family:inherit; cursor:pointer;}
 .dd-item .check{color:var(--accent);}
 
 /* Улучшенные формы */
-.form-row { display: flex; gap: 8px; width: 100%; }
+.form-row { display: flex; gap: 8px; width: 100%; align-items: center; }
 .form-row > * { min-width: 0; }
-.inline{display:flex;gap:var(--space-2);margin-bottom:0; flex-wrap: wrap;}
-.inline input, .form-row input, .modal-input{
+.inline{display:flex;gap:var(--space-2);margin-bottom:0; align-items: center; flex-wrap: nowrap;}
+.inline > * { min-width: 0; }
+
+.inline input, .form-row input, .modal-input {
   flex:1 1 auto; min-width: 0; background:var(--input-bg); border:1px solid var(--input-border);
   border-radius:var(--radius-md); padding:0 var(--space-3); color:var(--text); font:inherit; outline:none;
   height:var(--tap-comfort); transition:all .2s;
 }
-.inline input:focus, .form-row input:focus, .modal-input:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-glow)}
+
+/* Стилизация нативных полей даты */
+input[type="date"] {
+  flex: 1 1 auto; min-width: 0;
+  background: var(--input-bg); border: 1px solid var(--input-border);
+  border-radius: var(--radius-md); padding: 0 var(--space-3); color: var(--text); font: inherit; outline: none;
+  height: var(--tap-comfort); transition: all .2s;
+  -webkit-appearance: none; appearance: none;
+  display: flex; align-items: center; position: relative;
+  cursor: pointer;
+}
+input[type="date"]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.6; cursor: pointer; filter: invert(1); }
+html[data-theme="light"] input[type="date"]::-webkit-calendar-picker-indicator { filter: none; }
+
+/* Плейсхолдер для пустой даты (требует атрибут required) */
+input[type="date"]:not(:focus):not(:valid) { color: transparent; }
+input[type="date"]:not(:focus):not(:valid)::before {
+  content: attr(data-placeholder);
+  color: var(--text-muted);
+  position: absolute; left: var(--space-3); top: 50%; transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.inline input:focus, .form-row input:focus, .modal-input:focus, input[type="date"]:focus {border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-glow)}
 .inline input::placeholder, .form-row input::placeholder, .modal-input::placeholder{color:var(--text-muted)}
 .price-in{flex:0 0 80px !important; text-align: center;}
 
@@ -243,7 +269,7 @@ html[data-theme="light"] .sel{background-image:var(--chevron-light)}
   font:inherit; font-weight:500; font-size: 1.2rem;
   display: grid; place-items: center;
   transition:transform .1s ease; box-shadow:0 2px 8px var(--accent-glow);
-  padding: 0;
+  padding: 0; white-space: nowrap;
 }
 .btn:active{transform:scale(.95)}
 .btn.text-btn { width: auto; padding: 0 var(--space-4); font-size: 0.9rem; }
@@ -275,28 +301,26 @@ html[data-theme="light"] .sel{background-image:var(--chevron-light)}
 
 .stack{display:flex;height:6px;border-radius:var(--radius-pill);overflow:hidden;background:var(--input-bg);margin:var(--space-3) 0 var(--space-2);}
 .stack div{height:100%}
-.row{display:flex;align-items:center;gap:var(--space-2);padding:var(--space-2) 0;min-height:var(--tap-comfort)}
+
+/* Выравнивание строк */
+.row{display:flex;align-items:flex-start;gap:var(--space-2);padding:var(--space-2) 0;min-height:var(--tap-comfort)}
 .row + .row{border-top:1px solid var(--border)}
-.row-ico{width:36px;height:36px;border-radius:var(--radius-sm);display:grid;place-items:center;font-size:1.2rem;flex:0 0 auto;background:var(--surface-alt);}
+.row-ico{width:36px;height:36px;border-radius:var(--radius-sm);display:grid;place-items:center;font-size:1.2rem;flex:0 0 auto;background:var(--surface-alt); margin-top: 2px;}
 .row-main{flex:1;min-width:0; cursor: pointer; padding: 4px 0;}
-.row-title{font-size:.95rem;line-height:1.4;font-weight:400; word-break: break-word;}
-.row.done .row-title{color:var(--text-muted);text-decoration:line-through;}
+.row-title{font-size:.95rem;line-height:1.4;font-weight:400; word-break: break-word; overflow-wrap: anywhere;}
+.row.done .row-title{color:var(--text-muted);text-decoration:line-through; opacity: 0.6;}
 
-.muted{color:var(--text-secondary)}
-.small{font-size:.75rem;line-height:1.4;font-weight:400}
-.empty{color:var(--text-muted);text-align:center;padding:var(--space-3) 0;font-size:.85rem;line-height:1.5;}
-.check{width:22px;height:22px;border-radius:var(--radius-pill);border:1.5px solid var(--border-light);background:transparent;flex:0 0 auto;padding:0; transition:all .2s; cursor:pointer;}
-.check.on{background:var(--accent);border-color:var(--accent);}
-.check.on::after{content:'';display:block;width:10px;height:6px;border-left:2px solid var(--accent-fg);border-bottom:2px solid var(--accent-fg);transform:rotate(-45deg) translate(1px, -1px);}
+.priority-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; border: 1px solid var(--border-light); cursor: pointer; background: transparent; transition: all 0.2s; margin-top: 8px; }
+.check{width:22px;height:22px;border-radius:var(--radius-pill);border:1.5px solid var(--border-light);background:transparent;flex:0 0 auto;padding:0; transition:all .2s; cursor:pointer; margin-top: 4px;}
+.x{background:none;border:0;color:var(--text-muted);font-size:1.2rem;line-height:1;padding:0; width:32px; height:32px; display:grid;place-items:center;border-radius:var(--radius-sm); transition:color .15s, background-color .15s; flex-shrink:0; margin-top: 1px;}
+.edit-btn{background:none;border:0;color:var(--text-muted);font-size:1rem;line-height:1;padding:0; width:32px; height:32px; display:grid;place-items:center;border-radius:var(--radius-sm); transition:color .15s; flex-shrink:0; margin-top: 4px;}
 
-.priority-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; border: 1px solid var(--border-light); cursor: pointer; background: transparent; transition: all 0.2s; }
 .priority-dot.p1 { background: var(--success); border-color: var(--success); }
 .priority-dot.p2 { background: var(--warn); border-color: var(--warn); }
 .priority-dot.p3 { background: var(--danger); border-color: var(--danger); }
-
-.x{background:none;border:0;color:var(--text-muted);font-size:1.2rem;line-height:1;padding:0; width:32px; height:32px; display:grid;place-items:center;border-radius:var(--radius-sm); transition:color .15s, background-color .15s; flex-shrink:0;}
+.check.on{background:var(--accent);border-color:var(--accent);}
+.check.on::after{content:'';display:block;width:10px;height:6px;border-left:2px solid var(--accent-fg);border-bottom:2px solid var(--accent-fg);transform:rotate(-45deg) translate(1px, -1px);}
 .x:hover{color:var(--danger);background:var(--danger-bg)}
-.edit-btn{background:none;border:0;color:var(--text-muted);font-size:1rem;line-height:1;padding:0; width:32px; height:32px; display:grid;place-items:center;border-radius:var(--radius-sm); transition:color .15s; flex-shrink:0;}
 .edit-btn:hover{color:var(--accent);}
 
 .chips{display:flex;gap:var(--space-2);overflow-x:auto;padding:2px 0 var(--space-3);scrollbar-width:none;}
@@ -332,7 +356,7 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
 .sec-title{font-size:.75rem;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.06em;font-weight:500;margin:var(--space-5) 0 var(--space-2)}
 .sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-1)}
 .sec-name{font-size:.75rem;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.06em;font-weight:500}
-.tag{display:inline-block;font-size:.65rem;color:var(--text-secondary);background:var(--surface-alt);border-radius:4px;padding:2px 6px;margin-left:var(--space-2);vertical-align:1px;font-weight:500;border:1px solid var(--border);}
+.tag{display:inline-block;font-size:.65rem;color:var(--text-secondary);background:var(--surface-alt);border-radius:4px;padding:2px 6px;margin-left:var(--space-2);vertical-align:1px;font-weight:500;border:1px solid var(--border); white-space: nowrap;}
 
 /* FINANCE */
 .finance-dashboard { 
@@ -401,7 +425,7 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
 const KEY = 'lifeos_v1';
 let state = null;
 let editingTaskId = null;
-let modalContext = null; // { type, id, onSave }
+let modalContext = null;
 
 const DEFAULT = {
   activitySections:[ {id:'as_work',name:'Рабочее время'}, {id:'as_personal',name:'Личное время'}, {id:'as_health',name:'Здоровье'} ],
@@ -448,17 +472,22 @@ function initState() {
   if(!['light','dark'].includes(state.theme)) state.theme='dark';
   if(state.bgImage===undefined) state.bgImage=null;
   if(state.extractedColor===undefined) state.extractedColor=null;
-  if(state.accountBalance===undefined) state.accountBalance=0;
+  
+  if (typeof state.accountBalance !== 'number' || isNaN(state.accountBalance)) state.accountBalance = 0;
 
   if (Array.isArray(state.debts)) {
     const incomesFromDebts = state.debts.filter(d => d.type === 'income');
     if (incomesFromDebts.length) {
       incomesFromDebts.forEach(d => {
-        state.incomes.push({id: d.id, name: d.name, amount: d.amount, isReceived: d.isPaid});
+        state.incomes.push({id: d.id, name: d.name, amount: d.amount, isReceived: d.isPaid, date: d.date || ''});
       });
       state.debts = state.debts.filter(d => d.type !== 'income');
     }
   }
+
+  // Страховка от старых данных без даты
+  state.payments.forEach(p => { if (!p.date) p.date = ''; });
+  state.incomes.forEach(i => { if (!i.date) i.date = ''; });
 
   state.activities.forEach(a=>{
     if(!a.section || !state.activitySections.some(s=>s.id===a.section)) a.section = state.activitySections[0].id;
@@ -791,7 +820,7 @@ function viewTime(){
         <div class="row-title">${esc(a.name)}</div>
         <div class="muted small">${isCur?`<span data-live>${fmtClock(Date.now()-state.current.start)}</span>`:fmtShort(totals[a.id]||0)}</div>
       </div>
-      <button class="pill" data-act="${isCur?'stop':'start'}" data-id="${a.id}" style="display:grid;place-items:center;width:36px;height:36px;padding:0;border-radius:var(--radius-md);background:var(--surface-alt);border:1px solid var(--border);color:var(--text)">
+      <button class="pill" data-act="${isCur?'stop':'start'}" data-id="${a.id}" style="display:grid;place-items:center;width:36px;height:36px;padding:0;border-radius:var(--radius-md);background:var(--surface-alt);border:1px solid var(--border);color:var(--text); margin-top:4px;">
         ${isCur?'■':'▶'}
       </button>
       <button class="x" data-act="act-del" data-id="${a.id}">×</button>
@@ -870,7 +899,7 @@ function viewTasks(){
         <button class="check ${t.done?'on':''}" data-act="task-toggle" data-id="${t.id}"></button>
         <div class="row-main" ${t.id !== editingTaskId ? `data-act="task-edit" data-id="${t.id}"` : ''}>
           ${t.id === editingTaskId 
-            ? `<input type="text" class="inline-edit" value="${esc(t.text)}" id="task-edit-input" autocomplete="off">` 
+            ? `<input type="text" class="inline-edit" value="${esc(t.text)}" id="task-edit-input" data-id="${t.id}" autocomplete="off">` 
             : `<div class="row-title">${esc(t.text)}${f==='all'?`<span class="tag">${esc(sectionName(t.section))}</span>`:''}</div>`}
         </div>
         <button class="x" data-act="task-del" data-id="${t.id}">×</button>
@@ -922,7 +951,8 @@ function viewFinance(){
   
   const totalExpected = state.incomes.filter(i => !i.isReceived).reduce((sum, i) => sum + i.amount, 0);
 
-  const upcoming = state.payments.filter(p => !p.isPaid).sort((a,b) => a.date.localeCompare(b.date));
+  // Защита от сортировки undefined
+  const upcoming = state.payments.filter(p => !p.isPaid).sort((a,b) => (a.date || '').localeCompare(b.date || ''));
   const nextPayments = upcoming.slice(0, 3);
   const recentExp = state.expenses.slice(0, 20);
 
@@ -957,7 +987,7 @@ function viewFinance(){
           <span style="font-weight:500; font-size:0.9rem;">${esc(p.title)}</span>
           <span style="font-weight:600; color:var(--accent); font-size:0.9rem;">${p.amount.toLocaleString('ru-RU')} ₽</span>
         </div>
-        <div class="muted small" style="margin-top:-4px; margin-bottom:6px; font-size:0.7rem;">${new Date(p.date).toLocaleDateString('ru-RU')}</div>
+        <div class="muted small" style="margin-top:-4px; margin-bottom:6px; font-size:0.7rem;">${p.date ? new Date(p.date).toLocaleDateString('ru-RU') : 'Без даты'}</div>
       `).join('') : `<div class="muted small">Нет предстоящих платежей</div>`}
     </div>
   </div>
@@ -990,7 +1020,7 @@ function viewFinance(){
           <div class="row-title">${esc(cat.name)} ${e.comment ? `<span class="muted small">— ${esc(e.comment)}</span>` : ''}</div>
           <div class="muted small">${dateStr}, ${new Date(e.date).toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'})}</div>
         </div>
-        <div style="font-weight:500;">${e.amount.toLocaleString('ru-RU')} ₽</div>
+        <div style="font-weight:500; margin-top:4px;">${e.amount.toLocaleString('ru-RU')} ₽</div>
         <button class="x" data-act="exp-del" data-id="${e.id}">×</button>
       </div>`;
     }).join('') : `<div class="empty">Трат пока нет</div>`}
@@ -1029,7 +1059,7 @@ function viewFinance(){
           <div class="row-title">${esc(d.name)}</div>
           <div class="muted small">${d.entity === 'bank' ? 'Банк' : 'Человек'}</div>
         </div>
-        <div class="debt-amt negative">-${d.amount.toLocaleString('ru-RU')} ₽</div>
+        <div class="debt-amt negative" style="margin-top:4px;">-${d.amount.toLocaleString('ru-RU')} ₽</div>
         <button class="x" data-act="debt-del" data-id="${d.id}">×</button>
       </div>
     `).join('') : `<div class="empty">Нет активных долгов</div>`}
@@ -1049,7 +1079,8 @@ function viewFinance(){
     <input id="incomeName" placeholder="Откуда (Зарплата, Ваня)" autocomplete="off">
     <div class="form-row">
       <input id="incomeAmount" type="number" inputmode="numeric" placeholder="Сумма" style="flex:1;">
-      <input id="incomeDate" type="date" style="flex:1; padding:0 12px; min-width:120px;">
+      <!-- required нужен для корректной работы кастомного плейсхолдера -->
+      <input id="incomeDate" type="date" data-placeholder="Дата" onclick="try{this.showPicker()}catch(e){}" required style="flex:1;">
     </div>
     <button class="btn btn-full ghost">Добавить</button>
   </form>
@@ -1062,7 +1093,7 @@ function viewFinance(){
           <div class="row-title">${esc(i.name)}</div>
           ${i.date ? `<div class="muted small">${new Date(i.date).toLocaleDateString('ru-RU')}</div>` : ''}
         </div>
-        <div class="debt-amt positive">+${i.amount.toLocaleString('ru-RU')} ₽</div>
+        <div class="debt-amt positive" style="margin-top:4px;">+${i.amount.toLocaleString('ru-RU')} ₽</div>
         <button class="x" data-act="income-del" data-id="${i.id}">×</button>
       </div>
     `).join('') : `<div class="empty">Нет ожидаемых поступлений</div>`}
@@ -1080,9 +1111,9 @@ function viewFinance(){
     `).join('')}
     <div style="padding-top:var(--space-2); border-top:1px solid var(--border); margin-top:var(--space-2);">
       <form id="catForm" class="inline">
-        <input id="catName" placeholder="Название" maxlength="16" autocomplete="off">
+        <input id="catName" placeholder="Название" maxlength="16" autocomplete="off" style="flex:1;">
         <input id="catEmoji" placeholder="Эмодзи" maxlength="2" style="flex:0 0 60px; text-align:center;">
-        <button class="btn">+</button>
+        <button class="btn" style="flex:0 0 48px;">+</button>
       </form>
     </div>
   </div>
@@ -1093,7 +1124,7 @@ function viewFinance(){
     <input id="paymentTitle" placeholder="Название (Кредит, ЖКХ)" autocomplete="off">
     <div class="form-row">
       <input id="paymentAmount" type="number" inputmode="numeric" placeholder="Сумма ₽" style="flex:1;">
-      <input id="paymentDate" type="date" style="flex:1; padding:0 12px; min-width:120px;">
+      <input id="paymentDate" type="date" data-placeholder="Дата" onclick="try{this.showPicker()}catch(e){}" required style="flex:1;">
     </div>
     <button class="btn btn-full ghost">Добавить</button>
   </form>
@@ -1104,9 +1135,9 @@ function viewFinance(){
         <button class="check" data-act="pay-toggle" data-id="${p.id}"></button>
         <div class="row-main">
           <div class="row-title">${esc(p.title)}</div>
-          <div class="muted small payment-date">${new Date(p.date).toLocaleDateString('ru-RU')}</div>
+          <div class="muted small payment-date">${p.date ? new Date(p.date).toLocaleDateString('ru-RU') : ''}</div>
         </div>
-        <div class="payment-amt">${p.amount.toLocaleString('ru-RU')} ₽</div>
+        <div class="payment-amt" style="margin-top:4px;">${p.amount.toLocaleString('ru-RU')} ₽</div>
         <button class="x" data-act="pay-del" data-id="${p.id}">×</button>
       </div>
     `).join('') : `<div class="empty">Нет предстоящих платежей</div>`}
@@ -1126,15 +1157,25 @@ function render(){
     b.classList.toggle('on', b.dataset.tab===state.tab);
   });
 
-  // Инициализация инлайн-редактирования задач
+  // Инициализация инлайн-редактирования задач (с защитой от исчезновения кнопки удаления)
   if (editingTaskId) {
     const inp = document.getElementById('task-edit-input');
     if (inp) {
       inp.focus();
       inp.selectionStart = inp.value.length;
-      inp.onblur = () => saveTaskEdit(editingTaskId, inp.value);
+      inp.onblur = () => {
+        const id = inp.dataset.id;
+        const val = inp.value;
+        // Задержка позволяет клику по кнопке "удалить" сработать до перерисовки
+        setTimeout(() => {
+          if (editingTaskId === id) saveTaskEdit(id, val);
+        }, 150);
+      };
       inp.onkeydown = (e) => {
-        if (e.key === 'Enter') inp.blur();
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          inp.blur();
+        }
         if (e.key === 'Escape') { editingTaskId = null; render(); }
       };
     }
@@ -1192,7 +1233,10 @@ function render(){
     const amt=parseFloat(document.getElementById('expenseAmount').value);
     const comm=document.getElementById('expenseComment').value.trim();
     if(!amt || amt<=0) return;
+    
+    state.accountBalance -= amt;
     state.expenses.unshift({id:uid(), amount:amt, categoryId:document.getElementById('expenseCategory').value, date:Date.now(), comment:comm});
+    
     save(); render();
   };
 
@@ -1223,7 +1267,7 @@ function render(){
     const name=document.getElementById('incomeName').value.trim();
     const amt=parseFloat(document.getElementById('incomeAmount').value);
     const date=document.getElementById('incomeDate').value;
-    if(!name || !amt || amt<=0) return;
+    if(!name || !amt || amt<=0 || !date) return;
     state.incomes.push({id:uid(), name:name, amount:amt, date:date, isReceived:false});
     save(); render();
   };
@@ -1240,7 +1284,6 @@ function render(){
   };
 }
 
-// === ФУНКЦИИ РЕДАКТИРОВАНИЯ ===
 function saveTaskEdit(id, val) {
   const t = state.tasks.find(x => x.id === id);
   if (t && val.trim()) t.text = val.trim();
@@ -1274,260 +1317,8 @@ function openModal(type, id) {
     const i = state.incomes.find(x=>x.id===id);
     if (!i) return;
     title = 'Редактировать поступление';
-    data = { name: i.name, amount: i.amount };
+    data = { name: i.name, amount: i.amount, date: i.date || '' };
     fieldsHtml = `
       <input type="text" id="modal-in-name" class="modal-input" value="${esc(data.name)}" placeholder="Откуда">
       <input type="number" id="modal-in-amount" class="modal-input" value="${data.amount}" placeholder="Сумма ₽">
-    `;
-  } else if (type === 'balance') {
-    title = 'Текущий счет';
-    data = { amount: state.accountBalance };
-    fieldsHtml = `<input type="number" id="modal-in-amount" class="modal-input" value="${data.amount}" placeholder="Сумма ₽">`;
-  }
-
-  document.getElementById('modal-title').textContent = title;
-  document.getElementById('modal-body').innerHTML = fieldsHtml;
-  
-  const saveBtn = document.getElementById('modal-save-btn');
-  saveBtn.onclick = () => {
-    const amtStr = document.getElementById('modal-in-amount')?.value;
-    const amt = amtStr ? parseFloat(amtStr) : 0;
-    const name = document.getElementById('modal-in-name')?.value.trim();
-    const comm = document.getElementById('modal-in-comment')?.value.trim();
-
-    if (type === 'expense') {
-      const e = state.expenses.find(x=>x.id===id);
-      if (e) { e.amount = amt; e.comment = comm; }
-    } else if (type === 'debt') {
-      const d = state.debts.find(x=>x.id===id);
-      if (d) { d.name = name || d.name; d.amount = amt; }
-    } else if (type === 'income') {
-      const i = state.incomes.find(x=>x.id===id);
-      if (i) { i.name = name || i.name; i.amount = amt; }
-    } else if (type === 'balance') {
-      state.accountBalance = amt;
-    }
-    
-    save(); render(); closeModal();
-  };
-
-  document.getElementById('edit-modal').classList.add('open');
-}
-
-function closeModal() {
-  document.getElementById('edit-modal').classList.remove('open');
-  modalContext = null;
-}
-
-function handle(act,id){
-  const now=Date.now();
-  navigator.vibrate && navigator.vibrate(8);
-  switch(act){
-    case 'toggle-menu': toggleMenu(); return; 
-    case 'toggle-dd': toggleDropdown(); return; 
-    case 'pick-status': selectStatus(id); return;
-    case 'theme': 
-      state.theme = state.theme==='light' ? 'dark' : 'light'; 
-      applyTheme(); applyBg(); applyAccentColor(); render();
-      break;
-    case 'bg-upload': document.getElementById('bgUploadInput').click(); return;
-    case 'bg-reset':
-      state.bgImage = null; 
-      state.extractedColor = null;
-      applyBg(); save(); render(); 
-      break;
-    case 'start':
-      if(state.current && state.current.activityId===id){ stopTimer(now); }
-      else { stopTimer(now); state.current={activityId:id,start:now}; }
-      break;
-    case 'stop': stopTimer(now); break;
-    case 'act-del':
-      const a=state.activities.find(x=>x.id===id); if(!a) break;
-      if(state.current && state.current.activityId===id) stopTimer(now);
-      state.activities=state.activities.filter(x=>x.id!==id);
-      state.sessions=state.sessions.filter(s=>s.activityId!==id);
-      break;
-    case 'actsec-del':
-      const sec=state.activitySections.find(s=>s.id===id); if(!sec) break;
-      if(state.activitySections.length<=1){ alert('Последний раздел'); break; }
-      const ids=state.activities.filter(a=>a.section===id).map(a=>a.id);
-      if(state.current && ids.includes(state.current.activityId)) stopTimer(now);
-      state.activities=state.activities.filter(a=>a.section!==id);
-      state.sessions=state.sessions.filter(s=>!ids.includes(s.activityId));
-      state.activitySections=state.activitySections.filter(s=>s.id!==id);
-      break;
-    case 'filter': state.taskFilter=id; break;
-    case 'section-del':
-      const tsec=state.sections.find(s=>s.id===id); if(!tsec) break;
-      if(state.sections.length<=1){ alert('Последний раздел'); break; }
-      state.sections=state.sections.filter(s=>s.id!==id);
-      state.tasks=state.tasks.filter(t=>t.section!==id);
-      if(state.taskFilter===id) state.taskFilter='all';
-      break;
-    case 'cig+': state.cigarettes.push(now); break;
-    case 'cig-': 
-      const ds = dayStart();
-      const todayCigs = state.cigarettes.filter(t => t >= ds);
-      if (todayCigs.length > 0) {
-        const idx = state.cigarettes.lastIndexOf(todayCigs[todayCigs.length - 1]);
-        if (idx !== -1) state.cigarettes.splice(idx, 1);
-      }
-      break;
-    case 'task-toggle':{ const t=state.tasks.find(x=>x.id===id); if(t) t.done=!t.done; break; }
-    case 'task-priority':{ const t=state.tasks.find(x=>x.id===id); if(t) { t.priority = (t.priority || 0) + 1; if(t.priority > 3) t.priority = 0; } break; }
-    
-    case 'task-edit': 
-      editingTaskId = id; 
-      render(); 
-      return; // render is called inside
-      
-    case 'task-del': state.tasks=state.tasks.filter(x=>x.id!==id); break;
-    case 'wish-toggle':{ const b=state.backlog.find(x=>x.id===id); if(b) b.done=!b.done; break; }
-    case 'wish-del': state.backlog=state.backlog.filter(x=>x.id!==id); break;
-    
-    case 'edit-balance': openModal('balance', null); return;
-    case 'exp-edit': openModal('expense', id); return;
-    case 'exp-del': state.expenses=state.expenses.filter(x=>x.id!==id); break;
-    
-    case 'cat-edit':
-      const cat = state.financeCategories.find(c => c.id === id);
-      if(!cat) break;
-      const newName = prompt('Название категории:', cat.name);
-      if(newName === null) break;
-      const newEmoji = prompt('Эмодзи категории:', cat.emoji);
-      if(newEmoji === null) break;
-      cat.name = newName.trim() || cat.name;
-      cat.emoji = newEmoji.trim() || cat.emoji;
-      break;
-    case 'cat-del':
-      state.expenses.forEach(e => { if(e.categoryId === id) e.categoryId = '__other'; });
-      state.financeCategories = state.financeCategories.filter(c => c.id !== id);
-      break;
-    
-    case 'debt-edit': openModal('debt', id); return;
-    case 'debt-toggle':{ const d=state.debts.find(x=>x.id===id); if(d) d.isPaid=!d.isPaid; break; }
-    case 'debt-del': state.debts=state.debts.filter(x=>x.id!==id); break;
-
-    case 'income-edit': openModal('income', id); return;
-    case 'income-toggle':{ const i=state.incomes.find(x=>x.id===id); if(i) i.isReceived=!i.isReceived; break; }
-    case 'income-del': state.incomes=state.incomes.filter(x=>x.id!==id); break;
-
-    case 'pay-toggle':{ const p=state.payments.find(x=>x.id===id); if(p) p.isPaid=!p.isPaid; break; }
-    case 'pay-del': state.payments=state.payments.filter(x=>x.id!==id); break;
-  }
-  save(); render();
-}
-
-function exportData() {
-  if(!state) return;
-  const dataStr = JSON.stringify(state, null, 2);
-  const blob = new Blob([dataStr], {type: "application/json"});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = `lifeos-backup-${new Date().toISOString().slice(0,10)}.json`;
-  a.click(); URL.revokeObjectURL(url);
-}
-
-document.getElementById('importInput').addEventListener('change', function(e) {
-  const file = e.target.files[0]; if (!file) return;
-  const reader = new FileReader();
-  reader.onload = (ev) => {
-    try {
-      const imported = JSON.parse(ev.target.result);
-      if (imported && Array.isArray(imported.activities)) {
-        state = imported; 
-        save(); applyTheme(); applyBg(); applyAccentColor(); render();
-      } else alert('Неверный файл');
-    } catch (err) { alert('Ошибка чтения'); }
-  };
-  reader.readAsText(file); e.target.value = '';
-});
-
-document.getElementById('bgUploadInput').addEventListener('change', function(e) {
-  const file = e.target.files[0]; if (!file) return;
-  const reader = new FileReader();
-  reader.onload = (ev) => {
-    const img = new Image();
-    img.onload = () => {
-      const canvas = document.createElement('canvas');
-      const MAX = 1920; let w = img.width, h = img.height;
-      if (w > h) { if (w > MAX) { h *= MAX / w; w = MAX; } } 
-      else { if (h > MAX) { w *= MAX / h; h = MAX; } }
-      canvas.width = w; canvas.height = h;
-      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-      state.bgImage = canvas.toDataURL('image/jpeg', 0.8);
-      state.extractedColor = null; 
-      applyBg(); save(); render();
-    };
-    img.src = ev.target.result;
-  };
-  reader.readAsDataURL(file); this.value = '';
-});
-
-document.body.addEventListener('click',e=>{
-  const el=e.target.closest('[data-act]');
-  if(el) handle(el.dataset.act,el.dataset.id);
-  
-  const menu = document.getElementById('burgerMenu');
-  if(menu && menu.classList.contains('open') && !e.target.closest('.menu-wrap')){
-    menu.classList.remove('open');
-  }
-  const wrap = document.querySelector('.dropdown-wrap');
-  if(wrap && !wrap.contains(e.target)){
-    document.getElementById('statusMenu')?.classList.remove('open');
-    document.getElementById('statusTrigger')?.classList.remove('open');
-  }
-});
-
-document.getElementById('tabbar').addEventListener('click',e=>{
-  const b=e.target.closest('button'); if(!b || !state) return;
-  if(editingTaskId) { editingTaskId = null; } // Сброс редактирования при смене вкладки
-  state.tab=b.dataset.tab; save(); render(); window.scrollTo(0,0);
-});
-
-let touchStartX = 0;
-let touchStartY = 0;
-document.addEventListener('touchstart', e => {
-  if (e.target.closest('.chips') || e.target.closest('.menu-dropdown')) return; 
-  touchStartX = e.changedTouches[0].screenX;
-  touchStartY = e.changedTouches[0].screenY;
-}, { passive: true });
-
-document.addEventListener('touchend', e => {
-  if (e.target.closest('.chips') || e.target.closest('.menu-dropdown')) return;
-  const touchEndX = e.changedTouches[0].screenX;
-  const touchEndY = e.changedTouches[0].screenY;
-  const dx = touchEndX - touchStartX;
-  const dy = touchEndY - touchStartY;
-
-  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-    const tabs = ['dash', 'time', 'tasks', 'finance'];
-    const currentIndex = tabs.indexOf(state.tab);
-
-    if (dx > 0 && currentIndex > 0) {
-      if(editingTaskId) { editingTaskId = null; }
-      state.tab = tabs[currentIndex - 1];
-      save(); render(); window.scrollTo(0, 0);
-    } else if (dx < 0 && currentIndex < tabs.length - 1) {
-      if(editingTaskId) { editingTaskId = null; }
-      state.tab = tabs[currentIndex + 1];
-      save(); render(); window.scrollTo(0, 0);
-    }
-  }
-}, { passive: true });
-
-setInterval(()=>{
-  const timeStr = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-  document.querySelectorAll('[data-live-clock]').forEach(el => el.textContent = timeStr);
-
-  if(!state || !state.current) return;
-  const ms=Date.now()-state.current.start;
-  document.querySelectorAll('[data-live]').forEach(el=>el.textContent=fmtClock(ms));
-},1000);
-
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden && state) render(); });
-
-render();
-</script>
-</body>
-</html>
+      <input
