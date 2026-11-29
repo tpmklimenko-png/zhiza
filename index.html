@@ -320,7 +320,7 @@ html[data-theme="light"] select.sel { background-image: var(--chevron-light); }
 .row-ico{width:36px;height:36px;border-radius:var(--radius-sm);display:grid;place-items:center;font-size:1.2rem;flex:0 0 auto;background:var(--surface-alt); margin-top: 2px;}
 .row-main{flex:1;min-width:0; cursor: pointer; padding: 4px 0;}
 .row-title{font-size:.95rem;line-height:1.4;font-weight:400; word-break:break-word; overflow-wrap:anywhere;}
-.row.done .row-title{color:var(--text-muted);text-decoration:line-through; opacity: 0.6;}
+.row.done .row-title{color:var(--text-muted);text-decoration:line-through;}
 
 .priority-dot{position:relative;width:36px;height:44px;flex:0 0 36px;margin:0;border:0;border-radius:var(--radius-sm);background:transparent;display:grid;place-items:center;cursor:pointer;padding:0}
 .priority-dot::before{content:'';width:13px;height:13px;border-radius:50%;border:1px solid var(--border-light);background:transparent;transition:all .2s}
@@ -1557,6 +1557,29 @@ function render(){
               : state.tab==='time'?viewTime()
               : state.tab==='tasks'?viewTasks()
               : viewFinance();
+
+  c.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(el=>{
+    if(!el.hasAttribute('aria-label')) el.setAttribute('aria-label',el.getAttribute('placeholder'));
+  });
+  const actionLabels={
+    'task-toggle':['Отметить задачу выполненной','Вернуть задачу в работу'],
+    'wish-toggle':['Отметить желание выполненным','Вернуть желание в список'],
+    'debt-toggle':['Отметить долг погашенным','Вернуть долг в активные'],
+    'income-toggle':['Отметить поступление полученным','Вернуть поступление в ожидаемые'],
+    'pay-toggle':['Отметить платёж оплаченным','Вернуть платёж в предстоящие']
+  };
+  c.querySelectorAll('button[data-act]').forEach(b=>{
+    if(b.hasAttribute('aria-label')) return;
+    const action=b.dataset.act;
+    if(b.classList.contains('x')) b.setAttribute('aria-label','Удалить');
+    else if(b.classList.contains('edit-btn')) b.setAttribute('aria-label','Редактировать категорию');
+    else if(b.classList.contains('icon-btn')) b.setAttribute('aria-label','Редактировать сессии');
+    else if(b.classList.contains('priority-dot')) b.setAttribute('aria-label','Изменить приоритет');
+    else if(b.classList.contains('check') && actionLabels[action]){
+      const labels=actionLabels[action];
+      b.setAttribute('aria-label',b.classList.contains('on')?labels[1]:labels[0]);
+    }
+  });
 
   if(nextPageMotion){
     const motion=nextPageMotion;
