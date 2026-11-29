@@ -898,7 +898,7 @@ async function registerCloud() {
   } catch (error) {
     if (status) status.textContent = cloudAuthErrorText(error);
   } finally {
-    if (send) { send.disabled = false; send.textContent = 'Регистрация'; }
+    if (send) { send.disabled = false; send.textContent = 'Создать аккаунт'; }
   }
 }
 async function signOutCloud() {
