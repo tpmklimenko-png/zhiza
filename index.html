@@ -120,7 +120,12 @@ a,input,select,textarea{touch-action:manipulation}
 .date{color:var(--text-secondary);font-size:.85rem;line-height:1.4;text-transform:capitalize;font-weight:500;}
 .time-live{font-size: 1.6rem; font-weight: 500; letter-spacing: -0.02em; line-height: 1.2; margin-top: 2px;}
 
-.menu-wrap { position: relative; }
+.menu-wrap { position: relative; display:flex; align-items:center; gap:8px; }
+.cig-quick-btn{width:38px;height:38px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);display:grid;place-items:center;font-size:1.05rem;cursor:pointer;transition:transform .12s,background .12s;}
+.cig-quick-btn:active,.inline-plus:active{transform:scale(.92);}
+.inline-plus{width:32px;height:32px;flex:0 0 32px;border-radius:10px;border:1px dashed var(--border);background:var(--surface-alt);color:var(--accent);font-size:1.35rem;line-height:1;display:grid;place-items:center;cursor:pointer;}
+.sec-actions{display:flex;align-items:center;gap:8px;}
+
 .menu-btn {
   width: 44px; height: 44px; border-radius: var(--radius-md);
   background: var(--surface); border: 1px solid var(--border); border-top-color: var(--border-top);
@@ -1522,9 +1527,8 @@ function viewDash(){
   const created=state.tasks.filter(task=>Number(task.ts)>=range.start&&Number(task.ts)<=range.end).length;
   const expenses=state.expenses.filter(item=>Number(item.date)>=range.start&&Number(item.date)<=range.end).reduce((sum,item)=>sum+(Number(item.amount)||0),0);
   const income=state.incomes.filter(item=>item.isReceived&&Number(item.receivedAt)>=range.start&&Number(item.receivedAt)<=range.end).reduce((sum,item)=>sum+(Number(item.amount)||0),0);
+  const cigarettes=state.cigarettes.filter(t=>t>=range.start&&t<=range.end).length;
   const openTasks=state.tasks.filter(task=>!task.done).length;
-  const cigToday=state.cigarettes.filter(t=>t>=dayStart()).length;
-  const lastCig=state.cigarettes.length?state.cigarettes[state.cigarettes.length-1]:null;
   const themeIcon=state.theme==='light'?'🌙':'☀️';
   const periods=[['day','День'],['week','Неделя'],['month','Месяц'],['year','Год']];
   return `
@@ -1552,16 +1556,8 @@ function viewDash(){
     <div class="row"><div class="row-main"><div class="row-title">Расходы</div><div class="muted small">Все категории вместе</div></div><strong>${Math.round(expenses).toLocaleString('ru-RU')} ₽</strong></div>
     <div class="row"><div class="row-main"><div class="row-title">Поступления</div><div class="muted small">Полученные за период</div></div><strong>${Math.round(income).toLocaleString('ru-RU')} ₽</strong></div>
   </div>
-  <div class="card cig">
-    <div class="cig-left">
-      <div class="cig-ico">🚬</div>
-      <div><div class="cig-num">${cigToday}</div><div class="muted small">${lastCig?'последняя '+timeAgo(lastCig):'сегодня не было'}</div></div>
-    </div>
-    <div class="cig-btns"><button class="rnd" data-act="cig-">−</button><button class="rnd plus" data-act="cig+">+</button></div>
-  </div>`;
-}
-
-function viewTime(){
+    <div class="row"><div class="row-main"><div class="row-title">Сигареты</div><div class="muted small">Выкурено за период</div></div><strong>🚬 ${cigarettes}</strong></div>
+  </div>`;function viewTime(){
   const totals=totalsToday();
   const cur=state.current?state.activities.find(a=>a.id===state.current.activityId):null;
   const total=Object.values(totals).reduce((a,b)=>a+b,0);
@@ -1608,36 +1604,22 @@ function viewTime(){
     <div class="dropdown-menu" id="statusMenu">${statusMenuHtml}</div>
   </div>
 
+  <div class="sec-head" style="margin:var(--space-4) 2px var(--space-2);">
+    <div class="sec-name">Разделы времени</div>
+    <button class="inline-plus" type="button" data-act="actsec-add" aria-label="Добавить раздел" title="Добавить раздел">+</button>
+  </div>
   ${groups.map(({sec,acts})=>`
     <div class="card">
       <div class="sec-head">
         <div class="sec-name">${esc(sec.name)}</div>
-        ${sec.id!=='__orphan'?`<button class="x" data-act="actsec-del" data-id="${esc(sec.id)}">×</button>`:''}
+        <div class="sec-actions">
+          ${sec.id!=='__orphan'?'<button class="inline-plus" type="button" data-act="act-add" data-id="'+esc(sec.id)+'" aria-label="Добавить занятие" title="Добавить занятие">+</button><button class="x" data-act="actsec-del" data-id="'+esc(sec.id)+'">×</button>':''}
+        </div>
       </div>
-      ${acts.length?acts.map(actRow).join(''):`<div class="empty">Пусто</div>`}
+      ${acts.length?acts.map(actRow).join(''):`<div class="empty">Пока нет занятий. Нажми +, чтобы добавить</div>`}
     </div>
-  `).join('')}
-
-  <div class="card">
-    <div class="muted small" style="margin-bottom:var(--space-3)">Добавить действие</div>
-    <form id="actForm" class="form-row">
-      <input id="actName" placeholder="Название" maxlength="24" autocomplete="off" style="flex:2;">
-      <select id="actSection" class="sel" style="flex:1;">
-        ${state.activitySections.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}
-      </select>
-      <button class="btn">+</button>
-    </form>
-  </div>
-
-  <div class="card">
-    <div class="muted small" style="margin-bottom:var(--space-3)">Новый раздел</div>
-    <form id="actsecForm" class="form-row">
-      <input id="actsecInput" placeholder="Название" maxlength="20" autocomplete="off">
-      <button class="btn text-btn ghost">Создать</button>
-    </form>
-  </div>`;
+  `).join('')}`;
 }
-
 function viewTasks(){
   const f=state.taskFilter;
   let list = f==='all' ? [...state.tasks] : state.tasks.filter(t=>t.section===f);
@@ -2020,28 +2002,6 @@ function render(){
     state.backlog.unshift({id:uid(),text:t,price:p,done:false,ts:Date.now()}); save(); render();
   };
 
-  const af=document.getElementById('actForm');
-  if(af) af.onsubmit=e=>{
-    e.preventDefault();
-    const v=document.getElementById('actName').value.trim(); if(!v) return;
-    const colors=['#A38560','#c9a87c','#E0E0E0','#fb7185','#4ade80','#60a5fa'];
-    const emojis=['✦', '⭐', '🔥', '💎', '🎯', '📌'];
-    state.activities.push({
-      id:uid(), name:v, emoji: emojis[state.activities.length%emojis.length], 
-      color:colors[state.activities.length%colors.length], 
-      section:document.getElementById('actSection').value
-    });
-    save(); render();
-  };
-
-  const asf=document.getElementById('actsecForm');
-  if(asf) asf.onsubmit=e=>{
-    e.preventDefault();
-    const v=document.getElementById('actsecInput').value.trim(); if(!v) return;
-    if(state.activitySections.some(s=>s.name.toLowerCase()===v.toLowerCase())){ uiAlert('Такой раздел уже существует.'); return; }
-    state.activitySections.push({id:uid(),name:v}); save(); render();
-  };
-
   const ef=document.getElementById('expenseForm');
   if(ef) ef.onsubmit=e=>{
     e.preventDefault();
@@ -2282,6 +2242,28 @@ async function handle(act,id){
       state.activities=state.activities.filter(x=>x.id!==id);
       state.sessions=state.sessions.filter(s=>s.activityId!==id);
       break;
+    case 'actsec-add': {
+      const rawName=await uiPrompt('Название нового раздела времени','','Новый раздел');
+      if(rawName===null) return;
+      const name=rawName.trim();
+      if(!name) return;
+      if(state.activitySections.some(section=>section.name.trim().toLocaleLowerCase()===name.toLocaleLowerCase())){uiAlert('Такой раздел уже существует.');return;}
+      state.activitySections.push({id:uid(),name:name.slice(0,30)});
+      break;
+    }
+    case 'act-add': {
+      const section=state.activitySections.find(item=>item.id===id);
+      if(!section) break;
+      const rawName=await uiPrompt('Название занятия','','Новое занятие');
+      if(rawName===null) return;
+      const name=rawName.trim();
+      if(!name) return;
+      if(state.activities.some(activity=>activity.section===id&&activity.name.trim().toLocaleLowerCase()===name.toLocaleLowerCase())){uiAlert('Такое занятие уже есть в этом разделе.');return;}
+      const colors=['#A38560','#c9a87c','#E0E0E0','#fb7185','#4ade80','#60a5fa'];
+      const emojis=['✦','⭐','🔥','💎','🎯','📌'];
+      state.activities.push({id:uid(),name:name.slice(0,24),emoji:emojis[state.activities.length%emojis.length],color:colors[state.activities.length%colors.length],section:id});
+      break;
+    }
     case 'actsec-del':
       const sec=state.activitySections.find(s=>s.id===id); if(!sec) break;
       if(state.activitySections.length<=1){ uiAlert('Нельзя удалить последний раздел.'); break; }
@@ -2317,14 +2299,6 @@ async function handle(act,id){
       if(state.taskFilter===id) state.taskFilter='all';
       break;
     case 'cig+': state.cigarettes.push(now); break;
-    case 'cig-': 
-      const ds = dayStart();
-      const todayCigs = state.cigarettes.filter(t => t >= ds);
-      if (todayCigs.length > 0) {
-        const idx = state.cigarettes.lastIndexOf(todayCigs[todayCigs.length - 1]);
-        if (idx !== -1) state.cigarettes.splice(idx, 1);
-      }
-      break;
     case 'task-toggle':{ const t=state.tasks.find(x=>x.id===id); if(t){ t.done=!t.done; t.completedAt=t.done?now:null; } break; }
     case 'task-priority':{ const t=state.tasks.find(x=>x.id===id); if(t) { t.priority = (t.priority || 0) + 1; if(t.priority > 3) t.priority = 0; } break; }
     
