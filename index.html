@@ -886,7 +886,7 @@ function toggleCloudPassword() {
   button.title = showing ? 'Скрыть пароль' : 'Показать пароль';
 }
 function normalizeCloudLogin(value) {
-  const login = String(value || '').normalize('NFKC').replace(/\\s+/gu, '').toLowerCase();
+  const login = String(value || '').normalize('NFKC').replace(/\s+/gu, '').toLowerCase();
   const length = Array.from(login).length;
   if (length < 3 || length > 32 || !/^[\p{L}\p{N}_.-]+$/u.test(login)) {
     throw new Error('Логин должен содержать 3–32 символа: буквы, цифры, точку, дефис или подчёркивание. Пробелы игнорируются.');
