@@ -2473,7 +2473,7 @@ function exportData() {
   }, 1000);
 }
 
-document.getElementById('importInput').addEventListener('change', function(e) {
+document.getElementById('importInput').addEventListener('change', async function(e) {
   const file = e.target.files && e.target.files[0];
   if (!file) return;
   const importWarning = cloudUser && cloudReady
