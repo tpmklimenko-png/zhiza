@@ -407,6 +407,9 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
 .modal-btn.ghost { background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); }
 
 /* Переходы между разделами */
+#content{touch-action:pan-y}
+#content.swipe-tracking{transition:none!important;will-change:transform}
+#content.swipe-return{transition:transform .18s cubic-bezier(.2,.7,.2,1)}
 #content.page-motion{will-change:opacity,transform}
 #content.page-motion.motion-next{animation:page-in-next .24s cubic-bezier(.2,.7,.2,1) both}
 #content.page-motion.motion-prev{animation:page-in-prev .24s cubic-bezier(.2,.7,.2,1) both}
@@ -2088,9 +2091,16 @@ document.getElementById('tabbar').addEventListener('click',e=>{
   navigateToTab(b.dataset.tab,'fade');
 });
 
-let touchStartX = 0;
-let touchStartY = 0;
-let touchStartTarget = null;
+// Свайп между разделами: жест начинается только в рабочей области контента.
+const swipeArea = document.getElementById('content');
+const swipeState = {
+  pointerId: null, startX: 0, startY: 0, lastX: 0, lastTime: 0,
+  startTarget: null, axis: null, deltaX: 0, velocityX: 0
+};
+const SWIPE_LOCK_DISTANCE = 8;       // отделяем жест от случайного касания
+const SWIPE_COMMIT_DISTANCE = 42;    // короткий осознанный свайп
+const SWIPE_FLICK_DISTANCE = 20;     // короткий быстрый flick
+const SWIPE_FLICK_VELOCITY = 0.38;   // px/ms
 
 function isSwipeBlocked(target) {
   if (!target || !target.closest) return true;
@@ -2098,44 +2108,97 @@ function isSwipeBlocked(target) {
     'button, input, select, textarea, a, [contenteditable="true"], [data-act], .chips, .menu-dropdown, .modal-overlay.open, #cloud-auth.open, [data-no-swipe]'
   );
 }
-
-document.addEventListener('touchstart', e => {
-  if (e.touches.length !== 1 || isSwipeBlocked(e.target)) {
-    touchStartTarget = null;
-    return;
+function resetSwipeVisual(animate=true) {
+  if (!swipeArea) return;
+  swipeArea.classList.remove('swipe-tracking');
+  if (animate) {
+    swipeArea.classList.add('swipe-return');
+    swipeArea.style.transform = 'translate3d(0,0,0)';
+    swipeArea.addEventListener('transitionend', () => {
+      swipeArea.classList.remove('swipe-return');
+      swipeArea.style.transform = '';
+    }, {once:true});
+  } else {
+    swipeArea.classList.remove('swipe-return');
+    swipeArea.style.transform = '';
   }
-  touchStartTarget = e.target;
-  touchStartX = e.changedTouches[0].screenX;
-  touchStartY = e.changedTouches[0].screenY;
-}, { passive: true });
+}
+function clearSwipeState() {
+  swipeState.pointerId = null;
+  swipeState.startTarget = null;
+  swipeState.axis = null;
+  swipeState.deltaX = 0;
+  swipeState.velocityX = 0;
+}
+if (swipeArea) {
+  swipeArea.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' || !e.isPrimary || isSwipeBlocked(e.target)) return;
+    clearSwipeState();
+    swipeState.pointerId = e.pointerId;
+    swipeState.startTarget = e.target;
+    swipeState.startX = swipeState.lastX = e.clientX;
+    swipeState.startY = e.clientY;
+    swipeState.lastTime = performance.now();
+    try { swipeArea.setPointerCapture(e.pointerId); } catch (_) {}
+  });
 
-document.addEventListener('touchend', e => {
-  if (!touchStartTarget || e.changedTouches.length !== 1 || isSwipeBlocked(e.target)) {
-    touchStartTarget = null;
-    return;
-  }
-  const touchEndX = e.changedTouches[0].screenX;
-  const touchEndY = e.changedTouches[0].screenY;
-  const dx = touchEndX - touchStartX;
-  const dy = touchEndY - touchStartY;
-  touchStartTarget = null;
+  swipeArea.addEventListener('pointermove', e => {
+    if (swipeState.pointerId !== e.pointerId) return;
+    const dx = e.clientX - swipeState.startX;
+    const dy = e.clientY - swipeState.startY;
+    const now = performance.now();
+    const dt = Math.max(1, now - swipeState.lastTime);
+    swipeState.velocityX = (e.clientX - swipeState.lastX) / dt;
+    swipeState.lastX = e.clientX;
+    swipeState.lastTime = now;
 
-  if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5 && state) {
-    const tabs = ['dash', 'time', 'tasks', 'finance'];
-    const currentIndex = tabs.indexOf(state.tab);
-
-    if (dx > 0 && currentIndex > 0) {
-      navigateToTab(tabs[currentIndex - 1],'prev');
-    } else if (dx < 0 && currentIndex < tabs.length - 1) {
-      navigateToTab(tabs[currentIndex + 1],'next');
+    if (!swipeState.axis && Math.max(Math.abs(dx), Math.abs(dy)) >= SWIPE_LOCK_DISTANCE) {
+      swipeState.axis = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'x' : 'y';
     }
-  }
-}, { passive: true });
+    if (swipeState.axis !== 'x') return;
+    swipeState.deltaX = dx;
+    e.preventDefault();
+    swipeArea.classList.add('swipe-tracking');
+    swipeArea.classList.remove('swipe-return');
+    // Небольшое следование за пальцем, как в Tinder, без сдвига всего экрана.
+    const previewX = Math.max(-34, Math.min(34, dx * 0.28));
+    swipeArea.style.transform = 'translate3d(' + previewX + 'px,0,0)';
+  });
 
-document.addEventListener('touchcancel', () => {
-  touchStartTarget = null;
-}, { passive: true });
+  const finishSwipe = e => {
+    if (swipeState.pointerId !== e.pointerId) return;
+    const dx = swipeState.deltaX;
+    const velocity = swipeState.velocityX;
+    const wasHorizontal = swipeState.axis === 'x';
+    const tabs = ['dash', 'time', 'tasks', 'finance'];
+    const currentIndex = state ? tabs.indexOf(state.tab) : -1;
+    const direction = dx > 0 ? -1 : 1;
+    const canNavigate = currentIndex >= 0 &&
+      ((direction < 0 && currentIndex > 0) || (direction > 0 && currentIndex < tabs.length - 1));
+    const shouldNavigate = wasHorizontal && canNavigate &&
+      (Math.abs(dx) >= SWIPE_COMMIT_DISTANCE ||
+       (Math.abs(dx) >= SWIPE_FLICK_DISTANCE && Math.abs(velocity) >= SWIPE_FLICK_VELOCITY));
 
+    clearSwipeState();
+    if (shouldNavigate) {
+      resetSwipeVisual(false);
+      navigateToTab(tabs[currentIndex + direction], direction > 0 ? 'next' : 'prev');
+    } else {
+      resetSwipeVisual(wasHorizontal);
+    }
+  };
+  swipeArea.addEventListener('pointerup', finishSwipe);
+  swipeArea.addEventListener('pointercancel', () => {
+    resetSwipeVisual(true);
+    clearSwipeState();
+  });
+  swipeArea.addEventListener('lostpointercapture', () => {
+    if (swipeState.pointerId !== null) {
+      resetSwipeVisual(true);
+      clearSwipeState();
+    }
+  });
+}
 setInterval(()=>{
   const timeStr = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
   document.querySelectorAll('[data-live-clock]').forEach(el => el.textContent = timeStr);
