@@ -424,10 +424,19 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
 
 /* Облачная синхронизация */
 #cloud-access{position:fixed;top:12px;right:12px;z-index:1200;display:flex;align-items:center;gap:7px}
-#cloud-access button{border:1px solid var(--border-light);background:var(--surface-solid);color:var(--text);border-radius:12px;padding:8px 11px;font:inherit;font-size:12px;box-shadow:0 4px 18px rgba(0,0,0,.18)}
-#cloud-dot{width:7px;height:7px;border-radius:50%;background:#eab308;display:inline-block;margin-right:5px}
-#cloud-dot.online{background:#4ade80}
-#cloud-dot.error{background:#fb7185}
+#cloud-access button{width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--border-light);background:var(--surface-solid);color:var(--text);border-radius:14px;padding:0;box-shadow:0 4px 18px rgba(0,0,0,.18);cursor:pointer}
+#cloud-access button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#cloud-account-panel{margin-top:16px}
+.cloud-account-row,.cloud-account-sync{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid var(--border-light);border-radius:14px;background:var(--surface-alt);margin-bottom:10px}
+.cloud-account-row strong,.cloud-account-sync strong{display:block;font-size:14px;font-weight:600}
+.cloud-account-row small,.cloud-account-sync small{display:block;color:var(--text-secondary);font-size:12px;margin-top:3px}
+.cloud-account-avatar{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:var(--accent-grad);color:var(--accent-fg);font-size:17px}
+.cloud-account-sync-dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#eab308}
+.cloud-account-sync-dot.online{background:#4ade80}
+.cloud-account-sync-dot.error{background:#fb7185}
+.cloud-account-actions{display:grid;gap:8px;margin-top:14px}
+.cloud-account-actions button{min-height:46px;border:0;border-radius:12px;padding:12px;font:inherit;font-size:14px;background:var(--accent-grad);color:var(--accent-fg);cursor:pointer}
+.cloud-account-actions button.secondary{background:var(--surface-alt);color:var(--text);border:1px solid var(--border-light)}
 #cloud-auth{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:1300;display:none;align-items:center;justify-content:center;padding:20px}
 #cloud-auth.open{display:flex}
 #cloud-auth .auth-card{position:relative;width:min(100%,390px);background:var(--surface-solid);color:var(--text);border:1px solid var(--border-light);border-radius:20px;padding:24px;box-shadow:0 20px 70px rgba(0,0,0,.4)}
@@ -462,7 +471,9 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
 <div id="bg-layer"></div>
 
 <div id="cloud-access">
-  <button type="button" onclick="openCloudAuth()"><span id="cloud-dot"></span><span id="cloud-label">Локально</span></button>
+  <button type="button" onclick="openCloudAuth()" aria-label="Личный кабинет" title="Личный кабинет">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 21a8 8 0 0 0-16 0"></path><circle cx="12" cy="8" r="4"></circle></svg>
+  </button>
 </div>
 <div id="cloud-notice" role="status" aria-live="polite"></div>
 <div id="cloud-auth" role="dialog" aria-modal="true" aria-labelledby="cloud-auth-title" onclick="if(event.target===this)closeCloudAuth()">
@@ -472,6 +483,14 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
       <button id="cloud-close-btn" type="button" onclick="closeCloudAuth()" aria-label="Закрыть" title="Закрыть">×</button>
     </div>
     <p id="cloud-auth-intro">Создай аккаунт, чтобы сохранить данные Жизы в облаке и синхронизировать их между устройствами. Если аккаунт уже есть — просто войди. Нужны только логин и пароль, почта не требуется.</p>
+    <section id="cloud-account-panel" style="display:none" aria-live="polite">
+      <div class="cloud-account-row"><span class="cloud-account-avatar" aria-hidden="true">●</span><div><strong id="cloud-account-name">Аккаунт</strong><small>Личный кабинет Жизы</small></div></div>
+      <div class="cloud-account-sync"><span class="cloud-account-sync-dot"></span><div><strong id="cloud-account-sync-title">Синхронизация</strong><small id="cloud-account-sync-detail">Проверяем подключение…</small></div></div>
+      <div class="cloud-account-actions">
+        <button type="button" onclick="syncCloudNow()">Синхронизировать сейчас</button>
+        <button type="button" class="secondary" onclick="signOutCloud()">Выйти из аккаунта</button>
+      </div>
+    </section>
     <div id="cloud-auth-choice">
       <button type="button" class="secondary" onclick="setCloudAuthMode('register')">Создать аккаунт</button>
       <button type="button" onclick="setCloudAuthMode('login')">Войти</button>
@@ -735,18 +754,37 @@ function cloudAccountName(user=cloudUser) {
   return user?.user_metadata?.username || 'аккаунт';
 }
 function setCloudStatus(_label='', _mode='') {
-  const text = document.getElementById('cloud-label');
-  const dot = document.getElementById('cloud-dot');
-  const signedIn = !!cloudUser;
-  if (text) text.textContent = signedIn ? 'Синхронизировано' : 'Локально';
-  if (dot) dot.className = signedIn ? 'online' : '';
   const button = document.querySelector('#cloud-access button');
-  if (button) button.title = signedIn
-    ? ('Вы вошли как ' + cloudAccountName() + '. Данные синхронизируются автоматически.')
-    : 'Данные хранятся только на этом устройстве. Нажмите, чтобы войти.';
+  if (button) button.title = cloudUser
+    ? ('Личный кабинет: ' + cloudAccountName())
+    : 'Войти или создать аккаунт';
+  refreshCloudAccountPanel();
 }
 function setSignedInStatus() {
   if (cloudUser) setCloudStatus();
+}
+function refreshCloudAccountPanel(errorText='') {
+  const panel = document.getElementById('cloud-account-panel');
+  if (!panel || !cloudUser) return;
+  const name = document.getElementById('cloud-account-name');
+  const title = document.getElementById('cloud-account-sync-title');
+  const detail = document.getElementById('cloud-account-sync-detail');
+  const dot = panel.querySelector('.cloud-account-sync-dot');
+  if (name) name.textContent = cloudAccountName();
+  if (title) title.textContent = errorText ? 'Есть проблема' : (cloudReady ? 'Синхронизация активна' : 'Подключаем синхронизацию…');
+  if (detail) detail.textContent = errorText || (cloudReady ? 'Данные сохраняются в облаке автоматически' : 'Загружаем данные аккаунта');
+  if (dot) dot.className = 'cloud-account-sync-dot' + (errorText ? ' error' : cloudReady ? ' online' : '');
+}
+async function syncCloudNow() {
+  const detail = document.getElementById('cloud-account-sync-detail');
+  if (!cloudUser) return;
+  if (!cloudReady) {
+    if (detail) detail.textContent = 'Подожди завершения подключения…';
+    return;
+  }
+  if (detail) detail.textContent = 'Сохраняю данные в облако…';
+  await writeCloudState();
+  if (cloudReady) refreshCloudAccountPanel();
 }
 let cloudAuthMode = null;
 function setCloudAuthMode(mode) {
@@ -796,19 +834,22 @@ function openCloudAuth() {
   const loginBtn = document.getElementById('cloud-login-btn');
   const registerBtn = document.getElementById('cloud-register-btn');
   const backBtn = document.getElementById('cloud-back-btn');
-  const status = document.getElementById('cloud-auth-status');
+  const panel = document.getElementById('cloud-account-panel');
   cloudAuthMode = null;
   if (status) status.textContent = '';
   if (cloudUser) {
-    if (intro) intro.textContent = 'Ты вошёл как ' + cloudAccountName() + '. ' + (cloudReady ? 'Облачная синхронизация активна.' : 'Подключаю облачные данные…');
+    if (intro) intro.textContent = 'Управление аккаунтом и облачной синхронизацией.';
     if (choice) choice.style.display = 'none';
-    if (form) form.style.display = '';
+    if (form) form.style.display = 'none';
+    if (panel) panel.style.display = '';
     if (login) login.style.display = 'none';
     if (password) password.style.display = 'none';
-    if (loginBtn) { loginBtn.textContent = 'Выйти'; loginBtn.onclick = signOutCloud; loginBtn.style.display = ''; }
+    if (loginBtn) loginBtn.style.display = 'none';
     if (registerBtn) registerBtn.style.display = 'none';
     if (backBtn) backBtn.style.display = 'none';
+    refreshCloudAccountPanel();
   } else {
+    if (panel) panel.style.display = 'none';
     if (intro) intro.textContent = 'Создай аккаунт, чтобы сохранить данные Жизы в облаке и синхронизировать их между устройствами. Если аккаунт уже есть — просто войди. Нужны только логин и пароль, почта не требуется.';
     if (choice) choice.style.display = 'flex';
     if (form) form.style.display = 'none';
@@ -843,10 +884,10 @@ function toggleCloudPassword() {
   button.title = showing ? 'Скрыть пароль' : 'Показать пароль';
 }
 function normalizeCloudLogin(value) {
-  const login = String(value || '').trim().normalize('NFKC').toLowerCase();
+  const login = String(value || '').normalize('NFKC').replace(/\\s+/gu, '').toLowerCase();
   const length = Array.from(login).length;
   if (length < 3 || length > 32 || !/^[\p{L}\p{N}_.-]+$/u.test(login)) {
-    throw new Error('Логин должен содержать 3–32 символа: буквы, цифры, точку, дефис или подчёркивание. Пробелы не допускаются.');
+    throw new Error('Логин должен содержать 3–32 символа: буквы, цифры, точку, дефис или подчёркивание. Пробелы игнорируются.');
   }
   return login;
 }
