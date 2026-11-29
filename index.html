@@ -403,11 +403,46 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
 .modal-btn.ghost { background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); }
 
 @media (prefers-reduced-motion: reduce){*{transition:none !important;animation:none !important}}
+
+/* Облачная синхронизация */
+#cloud-access{position:fixed;top:12px;right:12px;z-index:1200;display:flex;align-items:center;gap:7px}
+#cloud-access button{border:1px solid var(--border-light);background:var(--surface-solid);color:var(--text);border-radius:12px;padding:8px 11px;font:inherit;font-size:12px;box-shadow:0 4px 18px rgba(0,0,0,.18)}
+#cloud-dot{width:7px;height:7px;border-radius:50%;background:#eab308;display:inline-block;margin-right:5px}
+#cloud-dot.online{background:#4ade80}
+#cloud-dot.error{background:#fb7185}
+#cloud-auth{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:1300;display:none;align-items:center;justify-content:center;padding:20px}
+#cloud-auth.open{display:flex}
+#cloud-auth .auth-card{width:min(100%,390px);background:var(--surface-solid);color:var(--text);border:1px solid var(--border-light);border-radius:20px;padding:22px;box-shadow:0 20px 70px rgba(0,0,0,.4)}
+#cloud-auth h2{font-size:20px;font-weight:600;margin:0 0 8px}
+#cloud-auth p{font-size:13px;color:var(--text-secondary);margin:0 0 16px}
+#cloud-auth input{margin:0 0 10px}
+#cloud-auth .auth-actions{display:flex;gap:8px}
+#cloud-auth .auth-actions button{flex:1;border:0;border-radius:12px;padding:12px;font:inherit;font-size:14px;background:var(--accent-grad);color:var(--accent-fg)}
+#cloud-auth .auth-actions button.secondary{background:var(--surface-alt);color:var(--text);border:1px solid var(--border-light)}
+#cloud-auth-status{font-size:12px;color:var(--text-secondary);margin-top:12px;min-height:18px}
+
 </style>
 </head>
 <body>
 
 <div id="bg-layer"></div>
+
+<div id="cloud-access">
+  <button type="button" onclick="openCloudAuth()"><span id="cloud-dot"></span><span id="cloud-label">Локально</span></button>
+</div>
+<div id="cloud-auth" onclick="if(event.target===this)closeCloudAuth()">
+  <div class="auth-card">
+    <h2>Синхронизация «Жизы»</h2>
+    <p id="cloud-auth-intro">Войди по электронной почте, чтобы синхронизировать данные между устройствами. Если облако пустое, текущие данные этого устройства будут загружены в него.</p>
+    <input id="cloud-email" type="email" autocomplete="email" placeholder="Твоя электронная почта">
+    <div class="auth-actions">
+      <button type="button" onclick="sendCloudLogin()">Получить ссылку</button>
+      <button type="button" class="secondary" onclick="closeCloudAuth()">Закрыть</button>
+    </div>
+    <div id="cloud-auth-status" aria-live="polite"></div>
+  </div>
+</div>
+
 
 <!-- МОДАЛЬНОЕ ОКНО -->
 <div id="edit-modal" class="modal-overlay">
@@ -433,6 +468,7 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
 <input type="file" id="bgUploadInput" accept="image/*" style="display:none">
 <input type="file" id="importInput" accept=".json" style="display:none">
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const KEY = 'lifeos_v1';
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -640,10 +676,137 @@ function resetAccentColor() {
   document.documentElement.style.removeProperty('--accent-fg');
 }
 
+let cloudClient = null;
+let cloudUser = null;
+let cloudReady = false;
+let cloudSyncTimer = null;
+let cloudSyncBusy = false;
+const SUPABASE_URL = 'https://cirqqjnzexzlvhmhjkjo.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_XUX2T73GkmYtitKuswemhw_GECHhVMB';
+
+function setCloudStatus(label, mode='') {
+  const text = document.getElementById('cloud-label');
+  const dot = document.getElementById('cloud-dot');
+  if (text) text.textContent = label;
+  if (dot) dot.className = mode;
+}
+function openCloudAuth() {
+  const box = document.getElementById('cloud-auth');
+  const intro = document.getElementById('cloud-auth-intro');
+  if (cloudUser) {
+    if (intro) intro.textContent = 'Аккаунт: ' + cloudUser.email + '. Данные синхронизируются автоматически.';
+    const input = document.getElementById('cloud-email');
+    if (input) input.style.display = 'none';
+    const send = document.querySelector('#cloud-auth .auth-actions button');
+    if (send) { send.textContent = 'Выйти'; send.onclick = signOutCloud; }
+  } else {
+    if (intro) intro.textContent = 'Войди по электронной почте, чтобы синхронизировать данные между устройствами. Если облако пустое, текущие данные этого устройства будут загружены в него.';
+    const input = document.getElementById('cloud-email');
+    if (input) input.style.display = '';
+    const send = document.querySelector('#cloud-auth .auth-actions button');
+    if (send) { send.textContent = 'Получить ссылку'; send.onclick = sendCloudLogin; }
+  }
+  box?.classList.add('open');
+}
+function closeCloudAuth(){ document.getElementById('cloud-auth')?.classList.remove('open'); }
+async function sendCloudLogin() {
+  const email = document.getElementById('cloud-email')?.value.trim();
+  const status = document.getElementById('cloud-auth-status');
+  if (!email) { if(status) status.textContent = 'Введи адрес электронной почты.'; return; }
+  if(status) status.textContent = 'Отправляю ссылку…';
+  const { error } = await cloudClient.auth.signInWithOtp({
+    email,
+    options: { emailRedirectTo: window.location.origin + window.location.pathname }
+  });
+  if(status) status.textContent = error ? ('Ошибка: ' + error.message) : 'Письмо отправлено. Открой ссылку из письма на этом устройстве.';
+}
+async function signOutCloud() {
+  if (!confirm('Выйти из аккаунта? Локальная копия данных останется на этом устройстве.')) return;
+  await cloudClient.auth.signOut();
+  closeCloudAuth();
+}
+async function loadCloudState(user) {
+  cloudReady = false;
+  setCloudStatus('Подключаю…');
+  const { data, error } = await cloudClient.from('user_state').select('data').eq('user_id', user.id).maybeSingle();
+  if (error) {
+    console.error('Cloud load error', error);
+    setCloudStatus('Ошибка облака', 'error');
+    document.getElementById('cloud-auth-status').textContent = 'Не удалось загрузить облачные данные: ' + error.message;
+    return;
+  }
+  if (data && data.data && typeof data.data === 'object') {
+    state = data.data;
+    initStateAfterCloud();
+    localStorage.setItem(KEY, JSON.stringify(state));
+    applyTheme(); applyBg(); applyAccentColor(); render();
+    setCloudStatus('Синхронизировано', 'online');
+  } else {
+    await writeCloudState();
+    setCloudStatus('Синхронизировано', 'online');
+  }
+  cloudReady = true;
+  closeCloudAuth();
+}
+function initStateAfterCloud() {
+  ['activities','sessions','cigarettes','tasks','backlog','sections','activitySections','financeCategories','expenses','debts','incomes','payments'].forEach(k=>{ if(!Array.isArray(state[k])) state[k]=[]; });
+  if(!state.activities.length) state.activities = JSON.parse(JSON.stringify(DEFAULT.activities));
+  if(!state.activitySections.length) state.activitySections = JSON.parse(JSON.stringify(DEFAULT.activitySections));
+  if(!state.sections.length) state.sections = JSON.parse(JSON.stringify(DEFAULT.sections));
+  if(!state.financeCategories.length) state.financeCategories = JSON.parse(JSON.stringify(DEFAULT.financeCategories));
+  if(!['dash','time','tasks','finance'].includes(state.tab)) state.tab='dash';
+  if(!state.taskFilter) state.taskFilter='all';
+  if(!['light','dark'].includes(state.theme)) state.theme='dark';
+  if(typeof state.accountBalance!=='number' || isNaN(state.accountBalance)) state.accountBalance=0;
+}
+async function writeCloudState() {
+  if (!cloudUser || !cloudReady || cloudSyncBusy || !state) return;
+  cloudSyncBusy = true;
+  const snapshot = JSON.parse(JSON.stringify(state));
+  const { error } = await cloudClient.from('user_state').upsert({
+    user_id: cloudUser.id, data: snapshot, updated_at: new Date().toISOString()
+  }, { onConflict: 'user_id' });
+  cloudSyncBusy = false;
+  if (error) {
+    console.error('Cloud save error', error);
+    setCloudStatus('Нет синхронизации', 'error');
+  } else setCloudStatus('Синхронизировано', 'online');
+}
+function scheduleCloudSync() {
+  if (!cloudUser || !cloudReady) return;
+  setCloudStatus('Сохраняю…');
+  clearTimeout(cloudSyncTimer);
+  cloudSyncTimer = setTimeout(writeCloudState, 900);
+}
+function initCloudSync() {
+  if (!window.supabase?.createClient) {
+    setCloudStatus('Только локально', 'error');
+    return;
+  }
+  cloudClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  cloudClient.auth.onAuthStateChange((event, session) => {
+    if (session?.user) {
+      cloudUser = session.user;
+      setCloudStatus('Вход выполнен');
+      setTimeout(() => loadCloudState(session.user), 0);
+    } else {
+      cloudUser = null; cloudReady = false;
+      setCloudStatus('Локально');
+    }
+  });
+  cloudClient.auth.getSession().then(({data}) => {
+    if (data.session?.user) {
+      cloudUser = data.session.user;
+      loadCloudState(data.session.user);
+    }
+  });
+}
 const save=()=>{
   if(!state) return;
-  try { localStorage.setItem(KEY, JSON.stringify(state)); } 
-  catch(e) { alert('Ошибка сохранения. Память переполнена.'); }
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+    scheduleCloudSync();
+  } catch(e) { alert('Ошибка сохранения. Память переполнена.'); }
 };
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1716,6 +1879,7 @@ setInterval(()=>{
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden && state) render(); });
 
 render();
+initCloudSync();
 </script>
 </body>
 </html>
