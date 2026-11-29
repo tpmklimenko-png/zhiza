@@ -421,14 +421,14 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
 #cloud-auth p{font-size:13px;color:var(--text-secondary);margin:0 0 16px}
 #cloud-auth input{margin:0}
 #cloud-auth-choice{display:flex;gap:10px}
-#cloud-auth-choice button{flex:1;border:0;border-radius:12px;padding:13px 10px;font:inherit;font-size:14px;background:var(--accent-grad);color:var(--accent-fg);cursor:pointer}
+#cloud-auth-choice button{flex:1;min-height:44px;border:0;border-radius:12px;padding:13px 10px;font:inherit;font-size:14px;background:var(--accent-grad);color:var(--accent-fg);cursor:pointer}
 #cloud-auth-choice button.secondary{background:var(--surface-alt);color:var(--text);border:1px solid var(--border-light)}
 #cloud-password-wrap{position:relative;margin:0 0 10px}
 #cloud-password-wrap input{padding-right:86px}
 #cloud-password-toggle{position:absolute;right:9px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--text-secondary);font:inherit;font-size:12px;padding:8px 4px;cursor:pointer}
 #cloud-password-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
 #cloud-auth .auth-actions{display:flex;gap:8px}
-#cloud-auth .auth-actions button{flex:1;border:0;border-radius:12px;padding:12px;font:inherit;font-size:14px;background:var(--accent-grad);color:var(--accent-fg)}
+#cloud-auth .auth-actions button{flex:1;min-height:44px;border:0;border-radius:12px;padding:12px;font:inherit;font-size:14px;background:var(--accent-grad);color:var(--accent-fg)}
 #cloud-auth .auth-actions button.secondary{background:var(--surface-alt);color:var(--text);border:1px solid var(--border-light)}
 #cloud-auth-status{font-size:12px;color:var(--text-secondary);margin-top:12px;min-height:18px}
 
@@ -455,16 +455,16 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
     </div>
     <p id="cloud-auth-intro">Создай аккаунт, чтобы сохранить данные Жизы в облаке и синхронизировать их между устройствами. Если аккаунт уже есть — просто войди. Нужны только логин и пароль, почта не требуется.</p>
     <div id="cloud-auth-choice">
-      <button type="button" onclick="setCloudAuthMode('login')">Войти</button>
       <button type="button" class="secondary" onclick="setCloudAuthMode('register')">Создать аккаунт</button>
+      <button type="button" onclick="setCloudAuthMode('login')">Войти</button>
     </div>
     <div id="cloud-auth-form" style="display:none">
       <input id="cloud-login" type="text" autocomplete="username" maxlength="32" placeholder="Логин (3–32 символа)">
       <div id="cloud-password-wrap"><input id="cloud-password" type="password" autocomplete="current-password" placeholder="Пароль (не менее 8 символов)" onkeydown="if(event.key==='Enter')submitCloudAuth()"><button id="cloud-password-toggle" type="button" onclick="toggleCloudPassword()" aria-label="Показать пароль" title="Показать пароль">Показать</button></div>
       <div class="auth-actions">
+        <button id="cloud-back-btn" type="button" class="secondary" onclick="backCloudAuth()">Назад</button>
         <button id="cloud-login-btn" type="button" onclick="signInCloud()">Войти</button>
         <button id="cloud-register-btn" type="button" onclick="registerCloud()">Создать аккаунт</button>
-        <button id="cloud-back-btn" type="button" class="secondary" onclick="backCloudAuth()">Назад</button>
       </div>
     </div>
     <div id="cloud-auth-status" aria-live="polite"></div>
@@ -2029,33 +2029,54 @@ document.getElementById('tabbar').addEventListener('click',e=>{
 
 let touchStartX = 0;
 let touchStartY = 0;
+let touchStartTarget = null;
+
+function isSwipeBlocked(target) {
+  if (!target || !target.closest) return true;
+  return !!target.closest(
+    'button, input, select, textarea, a, [contenteditable="true"], [data-act], .chips, .menu-dropdown, .modal-overlay.open, #cloud-auth.open, [data-no-swipe]'
+  );
+}
+
 document.addEventListener('touchstart', e => {
-  if (e.target.closest('.chips') || e.target.closest('.menu-dropdown')) return; 
+  if (e.touches.length !== 1 || isSwipeBlocked(e.target)) {
+    touchStartTarget = null;
+    return;
+  }
+  touchStartTarget = e.target;
   touchStartX = e.changedTouches[0].screenX;
   touchStartY = e.changedTouches[0].screenY;
 }, { passive: true });
 
 document.addEventListener('touchend', e => {
-  if (e.target.closest('.chips') || e.target.closest('.menu-dropdown')) return;
+  if (!touchStartTarget || e.changedTouches.length !== 1 || isSwipeBlocked(e.target)) {
+    touchStartTarget = null;
+    return;
+  }
   const touchEndX = e.changedTouches[0].screenX;
   const touchEndY = e.changedTouches[0].screenY;
   const dx = touchEndX - touchStartX;
   const dy = touchEndY - touchStartY;
+  touchStartTarget = null;
 
-  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+  if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5 && state) {
     const tabs = ['dash', 'time', 'tasks', 'finance'];
     const currentIndex = tabs.indexOf(state.tab);
 
     if (dx > 0 && currentIndex > 0) {
-      if(editingTaskId) { editingTaskId = null; }
+      if(editingTaskId) editingTaskId = null;
       state.tab = tabs[currentIndex - 1];
       save(); render(); window.scrollTo(0, 0);
     } else if (dx < 0 && currentIndex < tabs.length - 1) {
-      if(editingTaskId) { editingTaskId = null; }
+      if(editingTaskId) editingTaskId = null;
       state.tab = tabs[currentIndex + 1];
       save(); render(); window.scrollTo(0, 0);
     }
   }
+}, { passive: true });
+
+document.addEventListener('touchcancel', () => {
+  touchStartTarget = null;
 }, { passive: true });
 
 setInterval(()=>{
