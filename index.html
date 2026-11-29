@@ -435,6 +435,7 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
 
 <script>
 const KEY = 'lifeos_v1';
+const uid=()=>Math.random().toString(36).slice(2,9);
 let state = null;
 let editingTaskId = null;
 let modalContext = null;
@@ -645,7 +646,6 @@ const save=()=>{
   catch(e) { alert('Ошибка сохранения. Память переполнена.'); }
 };
 
-const uid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dayStart=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime();};
 
