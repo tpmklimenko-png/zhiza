@@ -439,12 +439,13 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
 <div id="cloud-auth" onclick="if(event.target===this)closeCloudAuth()">
   <div class="auth-card">
     <h2>Синхронизация «Жизы»</h2>
-    <p id="cloud-auth-intro">Войди по электронной почте и паролю. При первом входе данные этого устройства будут перенесены в облако, если облачная запись ещё не создана.</p>
-    <input id="cloud-email" type="email" autocomplete="username" placeholder="Электронная почта">
-    <input id="cloud-password" type="password" autocomplete="current-password" placeholder="Пароль" onkeydown="if(event.key==='Enter')signInCloud()">
+    <p id="cloud-auth-intro">Создай аккаунт или войди по логину и паролю. Почта не нужна. При первой регистрации данные этого устройства будут сохранены в облаке.</p>
+    <input id="cloud-login" type="text" autocomplete="username" maxlength="32" placeholder="Логин (3–32 символа)">
+    <input id="cloud-password" type="password" autocomplete="current-password" placeholder="Пароль (не менее 8 символов)" onkeydown="if(event.key==='Enter')signInCloud()">
     <div class="auth-actions">
-      <button type="button" onclick="signInCloud()">Войти</button>
-      <button type="button" class="secondary" onclick="closeCloudAuth()">Закрыть</button>
+      <button id="cloud-login-btn" type="button" onclick="signInCloud()">Войти</button>
+      <button id="cloud-register-btn" type="button" class="secondary" onclick="registerCloud()">Регистрация</button>
+      <button id="cloud-close-btn" type="button" class="secondary" onclick="closeCloudAuth()">Закрыть</button>
     </div>
     <div id="cloud-auth-status" aria-live="polite"></div>
   </div>
@@ -688,10 +689,12 @@ let cloudUser = null;
 let cloudReady = false;
 let cloudSyncTimer = null;
 let cloudSyncBusy = false;
-let cloudAuthError = null;
 const SUPABASE_URL = 'https://cirqqjnzexzlvhmhjkjo.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_XUX2T73GkmYtitKuswemhw_GECHhVMB';
 
+function cloudAccountName(user=cloudUser) {
+  return user?.user_metadata?.username || 'аккаунт';
+}
 function setCloudStatus(label, mode='') {
   const text = document.getElementById('cloud-label');
   const dot = document.getElementById('cloud-dot');
@@ -699,33 +702,35 @@ function setCloudStatus(label, mode='') {
   if (dot) dot.className = mode;
   const button = document.querySelector('#cloud-access button');
   if (button) button.title = cloudUser
-    ? ('Вы вошли как ' + (cloudUser.email || 'пользователь') + '. Нажмите, чтобы открыть настройки синхронизации.')
+    ? ('Вы вошли как ' + cloudAccountName() + '. Нажмите, чтобы открыть настройки синхронизации.')
     : 'Вход в облачную синхронизацию';
 }
 function setSignedInStatus(syncLabel='Вошли') {
   if (!cloudUser) return;
-  const email = cloudUser.email || 'аккаунт';
-  setCloudStatus(syncLabel + ': ' + email, 'online');
+  setCloudStatus(syncLabel + ': ' + cloudAccountName(), 'online');
 }
 function openCloudAuth() {
   const box = document.getElementById('cloud-auth');
   const intro = document.getElementById('cloud-auth-intro');
+  const login = document.getElementById('cloud-login');
+  const password = document.getElementById('cloud-password');
+  const loginBtn = document.getElementById('cloud-login-btn');
+  const registerBtn = document.getElementById('cloud-register-btn');
+  const closeBtn = document.getElementById('cloud-close-btn');
   if (cloudUser) {
-    if (intro) intro.textContent = 'Ты вошёл как ' + (cloudUser.email || 'пользователь') + '. ' + (cloudReady ? 'Облачная синхронизация активна.' : 'Подключаю облачные данные…');
-    const input = document.getElementById('cloud-email');
-    const password = document.getElementById('cloud-password');
-    if (input) input.style.display = 'none';
+    if (intro) intro.textContent = 'Ты вошёл как ' + cloudAccountName() + '. ' + (cloudReady ? 'Облачная синхронизация активна.' : 'Подключаю облачные данные…');
+    if (login) login.style.display = 'none';
     if (password) password.style.display = 'none';
-    const send = document.querySelector('#cloud-auth .auth-actions button');
-    if (send) { send.textContent = 'Выйти'; send.onclick = signOutCloud; }
+    if (loginBtn) { loginBtn.textContent = 'Выйти'; loginBtn.onclick = signOutCloud; }
+    if (registerBtn) registerBtn.style.display = 'none';
+    if (closeBtn) closeBtn.style.display = '';
   } else {
-    if (intro) intro.textContent = 'Войди по электронной почте и паролю. Если облако пустое, данные с этого устройства будут перенесены в него.';
-    const input = document.getElementById('cloud-email');
-    const password = document.getElementById('cloud-password');
-    if (input) input.style.display = '';
+    if (intro) intro.textContent = 'Войди по логину и паролю или создай новый аккаунт. Почта не нужна. При первой регистрации данные этого устройства будут перенесены в облако.';
+    if (login) login.style.display = '';
     if (password) password.style.display = '';
-    const send = document.querySelector('#cloud-auth .auth-actions button');
-    if (send) { send.textContent = 'Войти'; send.onclick = signInCloud; }
+    if (loginBtn) { loginBtn.textContent = 'Войти'; loginBtn.onclick = signInCloud; loginBtn.style.display = ''; }
+    if (registerBtn) registerBtn.style.display = '';
+    if (closeBtn) closeBtn.style.display = '';
   }
   box?.classList.add('open');
 }
@@ -741,35 +746,82 @@ function showCloudNotice(title, message) {
   clearTimeout(cloudNoticeTimer);
   cloudNoticeTimer = setTimeout(() => notice.classList.remove('show'), 6500);
 }
+function normalizeCloudLogin(value) {
+  const login = String(value || '').trim().normalize('NFKC').toLowerCase();
+  const length = Array.from(login).length;
+  if (length < 3 || length > 32 || !/^[\p{L}\p{N}_.-]+$/u.test(login)) {
+    throw new Error('Логин должен содержать 3–32 символа: буквы, цифры, точку, дефис или подчёркивание. Пробелы не допускаются.');
+  }
+  return login;
+}
+async function cloudAuthIdentifier(login) {
+  if (!window.crypto?.subtle) throw new Error('Браузер не поддерживает безопасную авторизацию. Открой приложение по HTTPS.');
+  const bytes = new TextEncoder().encode(login);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  const hex = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+  return 'zhiza_' + hex + '@login.zhiza.invalid';
+}
+function cloudAuthErrorText(error) {
+  const message = String(error?.message || '').toLowerCase();
+  if (message.includes('invalid login credentials')) return 'Неверный логин или пароль.';
+  if (message.includes('already registered') || message.includes('already been registered') || message.includes('user already')) return 'Такой логин уже занят.';
+  if (message.includes('password')) return 'Пароль не принят. Используй не менее 8 символов.';
+  return error?.message || 'Попробуй ещё раз.';
+}
 async function signInCloud() {
-  const email = document.getElementById('cloud-email')?.value.trim();
-  const password = document.getElementById('cloud-password')?.value;
   const status = document.getElementById('cloud-auth-status');
-  const send = document.querySelector('#cloud-auth .auth-actions button');
-  if (!email || !password) {
-    if (status) status.textContent = 'Введи электронную почту и пароль.';
-    return;
-  }
-  if (!cloudClient) {
-    if (status) status.textContent = 'Облачный сервис пока не подключён. Обнови страницу и попробуй ещё раз.';
-    return;
-  }
-  if (status) status.textContent = 'Проверяю данные…';
+  const send = document.getElementById('cloud-login-btn');
+  const password = document.getElementById('cloud-password')?.value || '';
+  if (!cloudClient) { if (status) status.textContent = 'Облачный сервис не подключён. Обнови страницу.'; return; }
+  let login, identifier;
+  try {
+    login = normalizeCloudLogin(document.getElementById('cloud-login')?.value);
+    if (!password) throw new Error('Введи пароль.');
+    identifier = await cloudAuthIdentifier(login);
+  } catch (error) { if (status) status.textContent = error.message; return; }
+  if (status) status.textContent = 'Входим…';
   if (send) { send.disabled = true; send.textContent = 'Входим…'; }
   try {
-    const { error } = await cloudClient.auth.signInWithPassword({ email, password });
-    if (error) {
-      if (status) status.textContent = 'Не удалось войти: проверь почту и пароль.';
-      console.error('Cloud sign-in error', error);
-      return;
-    }
-    const passwordInput = document.getElementById('cloud-password');
-    if (passwordInput) passwordInput.value = '';
+    const { error } = await cloudClient.auth.signInWithPassword({ email: identifier, password });
+    if (error) { if (status) status.textContent = cloudAuthErrorText(error); console.error('Cloud sign-in error', error); return; }
+    document.getElementById('cloud-password').value = '';
     if (status) status.textContent = 'Вход выполнен. Загружаю данные…';
   } catch (error) {
-    if (status) status.textContent = 'Ошибка входа: ' + (error?.message || 'попробуй ещё раз.');
+    if (status) status.textContent = cloudAuthErrorText(error);
   } finally {
     if (send) { send.disabled = false; send.textContent = cloudUser ? 'Выйти' : 'Войти'; }
+  }
+}
+async function registerCloud() {
+  const status = document.getElementById('cloud-auth-status');
+  const send = document.getElementById('cloud-register-btn');
+  const password = document.getElementById('cloud-password')?.value || '';
+  if (!cloudClient) { if (status) status.textContent = 'Облачный сервис не подключён. Обнови страницу.'; return; }
+  let login, identifier;
+  try {
+    login = normalizeCloudLogin(document.getElementById('cloud-login')?.value);
+    if (password.length < 8) throw new Error('Пароль должен содержать не менее 8 символов.');
+    identifier = await cloudAuthIdentifier(login);
+  } catch (error) { if (status) status.textContent = error.message; return; }
+  if (status) status.textContent = 'Создаю аккаунт…';
+  if (send) { send.disabled = true; send.textContent = 'Создаём…'; }
+  try {
+    const { data, error } = await cloudClient.auth.signUp({
+      email: identifier,
+      password,
+      options: { data: { username: login } }
+    });
+    if (error) { if (status) status.textContent = cloudAuthErrorText(error); console.error('Cloud sign-up error', error); return; }
+    if (!data?.session) {
+      if (status) status.textContent = 'Регистрация не завершена. В Supabase нужно отключить подтверждение email: Authentication → Providers → Email → Confirm email. После этого регистрация будет без писем.';
+      return;
+    }
+    document.getElementById('cloud-password').value = '';
+    if (status) status.textContent = 'Аккаунт создан. Переношу данные в облако…';
+  } catch (error) {
+    if (status) status.textContent = cloudAuthErrorText(error);
+  } finally {
+    if (send) { send.disabled = false; send.textContent = 'Регистрация'; }
   }
 }
 async function signOutCloud() {
@@ -785,7 +837,7 @@ async function loadCloudState(user) {
     console.error('Cloud load error', error);
     setCloudStatus('Вошли · ошибка синхронизации', 'error');
     const status = document.getElementById('cloud-auth-status');
-    if (status) status.textContent = 'Вход выполнен (' + (user.email || 'аккаунт') + '), но не удалось загрузить данные: ' + error.message;
+    if (status) status.textContent = 'Вход выполнен (' + cloudAccountName(user) + '), но не удалось загрузить данные: ' + error.message;
     return;
   }
   if (data && data.data && typeof data.data === 'object') {
@@ -827,22 +879,6 @@ function scheduleCloudSync() {
   cloudSyncTimer = setTimeout(writeCloudState, 900);
 }
 function initCloudSync() {
-  // Supabase returns email-link errors in the URL fragment (for example otp_expired).
-  // Show a readable message and remove the sensitive/error fragment from the address bar.
-  const authParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
-  const authError = authParams.get('error');
-  const authErrorCode = authParams.get('error_code');
-  if (authError || authErrorCode) {
-    const descriptions = {
-      otp_expired: 'Ссылка для входа устарела или уже была использована. Запроси новую ссылку на почту.',
-      access_denied: 'Не удалось подтвердить вход. Запроси новую ссылку и открой её один раз.',
-      flow_state_expired: 'Сессия подтверждения истекла. Запроси новую ссылку для входа.'
-    };
-    cloudAuthError = descriptions[authErrorCode] || authParams.get('error_description') || 'Не удалось подтвердить ссылку для входа. Запроси новую.';
-    window.history.replaceState(null, document.title, window.location.pathname + window.location.search);
-    setCloudStatus(authErrorCode === 'otp_expired' ? 'Ссылка истекла' : 'Ошибка входа', 'error');
-    showCloudNotice('Не удалось войти', cloudAuthError);
-  }
   if (!window.supabase?.createClient) {
     setCloudStatus('Только локально', 'error');
     return;
@@ -854,8 +890,7 @@ function initCloudSync() {
     if (!user) {
       cloudUser = null;
       cloudReady = false;
-      if (cloudAuthError) setCloudStatus('Ссылка истекла', 'error');
-      else setCloudStatus('Локально');
+      setCloudStatus('Локально');
       return;
     }
     cloudUser = user;
@@ -865,7 +900,6 @@ function initCloudSync() {
     }
     handledUserId = user.id;
     setSignedInStatus('Вошли');
-    // Defer network work outside the auth callback to avoid auth-lock deadlocks.
     setTimeout(() => loadCloudState(user), 0);
   };
   cloudClient.auth.onAuthStateChange((_event, session) => handleSession(session));
