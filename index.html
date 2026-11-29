@@ -210,6 +210,19 @@ a,input,select,textarea{touch-action:manipulation}
   transition:all .25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .dropdown-menu.open{opacity:1;visibility:visible;transform:translateY(0)}
+.time-dropdown{max-height:min(68vh,620px);max-height:min(68dvh,620px);overflow-y:auto;overscroll-behavior:contain;padding:var(--space-2) var(--space-3);}
+.time-dropdown .time-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 2px 10px;}
+.time-dropdown .time-panel-title{font-size:.75rem;color:var(--text-muted);font-weight:600;letter-spacing:.04em;text-transform:uppercase;}
+.time-dropdown .time-group{padding:8px 0;}
+.time-dropdown .time-group+.time-group{border-top:1px solid var(--border);}
+.time-dropdown .time-group-head{margin:0 0 4px;padding:0 2px;}
+.time-dropdown .row{padding:5px 0;gap:6px;min-height:44px;}
+.time-dropdown .row-ico{width:32px;height:32px;font-size:1rem;margin-top:0;}
+.time-dropdown .row-main{padding:2px 0;}
+.time-dropdown .icon-btn,.time-dropdown .x{width:36px;height:36px;min-width:36px;}
+.time-dropdown button.dd-item{width:100%;border:0;background:transparent;text-align:left;font:inherit;}
+.dropdown-trigger .trigger-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;}
+.dropdown-trigger .trigger-meta{font-size:.8rem;color:var(--text-secondary);font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:10px;}
 .dd-group{font-size:.65rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;font-weight:500;margin:var(--space-3) var(--space-2) var(--space-1)}
 .dd-item{
   display:flex;align-items:center;justify-content:space-between;
@@ -597,6 +610,7 @@ const KEY = 'lifeos_v1';
 const OWNER_KEY = 'lifeos_cloud_owner_v1';
 const uid=()=>Math.random().toString(36).slice(2,9);
 let state = null;
+let timePanelOpen = false;
 let nextPageMotion = null;
 let editingTaskId = null;
 let modalContext = null;
@@ -1453,9 +1467,10 @@ function selectStatus(id){
   const now=Date.now();
   if(!id || id==='__idle'){ if(state.current) stopTimer(now); } 
   else {
-    if(state.current && state.current.activityId===id) return;
+    if(state.current && state.current.activityId===id){ timePanelOpen=false; return; }
     stopTimer(now); state.current={activityId:id,start:now};
   }
+  timePanelOpen=false;
   save(); render();
 }
 
@@ -1463,8 +1478,14 @@ const sectionName=id=>{ const s=state.sections.find(x=>x.id===id); return s?s.na
 
 function toggleMenu() { document.getElementById('burgerMenu').classList.toggle('open'); }
 function toggleDropdown(){
-  document.getElementById('statusMenu').classList.toggle('open');
-  document.getElementById('statusTrigger').classList.toggle('open');
+  timePanelOpen=!timePanelOpen;
+  const menu=document.getElementById('statusMenu');
+  const trigger=document.getElementById('statusTrigger');
+  if(menu) menu.classList.toggle('open',timePanelOpen);
+  if(trigger){
+    trigger.classList.toggle('open',timePanelOpen);
+    trigger.setAttribute('aria-expanded',timePanelOpen?'true':'false');
+  }
 }
 
 function formatDeadline(dlStr) {
@@ -1568,13 +1589,15 @@ function viewTime(){
   const totals=totalsToday();
   const cur=state.current?state.activities.find(a=>a.id===state.current.activityId):null;
   const total=Object.values(totals).reduce((a,b)=>a+b,0);
+  const currentTotal=cur?(totals[cur.id]||0):0;
+  const currentRecorded=Math.max(0,currentTotal-(cur?Date.now()-state.current.start:0));
 
-  const groups = state.activitySections.map(sec=>({ sec, acts: state.activities.filter(a=>a.section===sec.id) }));
-  const orphans = state.activities.filter(a=>!state.activitySections.some(s=>s.id===a.section));
+  const groups=state.activitySections.map(sec=>({sec,acts:state.activities.filter(a=>a.section===sec.id)}));
+  const orphans=state.activities.filter(a=>!state.activitySections.some(sec=>sec.id===a.section));
   if(orphans.length) groups.push({sec:{id:'__orphan',name:'Без раздела'},acts:orphans});
 
-  const actRow = a=>{
-    const isCur=cur&&cur.id===a.id;
+  const actRow=a=>{
+    const isCur=!!(cur&&cur.id===a.id);
     const totalMs=totals[a.id]||0;
     const liveMs=isCur?Math.max(0,Date.now()-state.current.start):0;
     const recordedMs=Math.max(0,totalMs-liveMs);
@@ -1591,38 +1614,37 @@ function viewTime(){
     </div>`;
   };
 
-  const statusMenuHtml = (() => {
-    let html = `<div class="dd-item ${!cur?'on':''}" data-act="pick-status" data-id="__idle"><span>Неактивен</span>${!cur?'<span class="check">✓</span>':''}</div>`;
-    state.activitySections.forEach(sec=>{
-      const acts=state.activities.filter(a=>a.section===sec.id);
-      if(!acts.length) return;
-      html+=`<div class="dd-group">${esc(sec.name)}</div>`+acts.map(a=>`<div class="dd-item ${cur&&cur.id===a.id?'on':''}" data-act="pick-status" data-id="${esc(a.id)}"><span>${esc(a.emoji)} ${esc(a.name)}</span>${cur&&cur.id===a.id?'<span class="check">✓</span>':''}</div>`).join('');
-    });
-    return html;
-  })();
-  return `
-  <div class="page-head"><h1>Время</h1><div style="display:flex;align-items:center;gap:8px;"><div class="muted small">${fmtShort(total)}</div>${menuMarkup()}</div></div>
-
-  <div class="dropdown-wrap">
-    <button class="dropdown-trigger" id="statusTrigger" data-act="toggle-dd"><span>${cur?esc(cur.emoji)+' '+esc(cur.name):'⏸ Неактивен'}</span><span class="chev">▼</span></button>
-    <div class="dropdown-menu" id="statusMenu">${statusMenuHtml}</div>
-  </div>
-
-  <div class="sec-head" style="margin:var(--space-4) 2px var(--space-2);">
-    <div class="sec-name">Разделы времени</div>
-    <button class="inline-plus" type="button" data-act="actsec-add" aria-label="Добавить раздел" title="Добавить раздел">+</button>
-  </div>
-  ${groups.map(({sec,acts})=>`
-    <div class="card">
-      <div class="sec-head">
+  const groupsHtml=groups.map(({sec,acts})=>`
+    <div class="time-group">
+      <div class="sec-head time-group-head">
         <div class="sec-name">${esc(sec.name)}</div>
         <div class="sec-actions">
           ${sec.id!=='__orphan'?'<button class="inline-plus" type="button" data-act="act-add" data-id="'+esc(sec.id)+'" aria-label="Добавить занятие" title="Добавить занятие">+</button><button class="x" data-act="actsec-del" data-id="'+esc(sec.id)+'">×</button>':''}
         </div>
       </div>
       ${acts.length?acts.map(actRow).join(''):`<div class="empty">Пока нет занятий. Нажми +, чтобы добавить</div>`}
+    </div>`).join('');
+
+  return `
+  <div class="page-head"><h1>Время</h1><div style="display:flex;align-items:center;gap:8px;"><div class="muted small">${fmtShort(total)}</div>${menuMarkup()}</div></div>
+
+  <div class="dropdown-wrap">
+    <button class="dropdown-trigger ${timePanelOpen?'open':''}" id="statusTrigger" data-act="toggle-dd" aria-expanded="${timePanelOpen?'true':'false'}" aria-controls="statusMenu">
+      <span class="trigger-label">${cur?esc(cur.emoji)+' '+esc(cur.name):'⏸ Неактивен'}</span>
+      <span class="trigger-meta">${cur?`<span data-live-activity="${esc(cur.id)}" data-live-base="${currentRecorded}" data-live-start="${state.current.start}">${fmtClock(currentTotal)}</span>`:`Сегодня · ${fmtShort(total)}`}</span>
+      <span class="chev">▼</span>
+    </button>
+    <div class="dropdown-menu time-dropdown ${timePanelOpen?'open':''}" id="statusMenu" aria-label="Функции учёта времени">
+      <div class="time-panel-head">
+        <span class="time-panel-title">Статусы и занятия</span>
+        <button class="inline-plus" type="button" data-act="actsec-add" aria-label="Добавить раздел" title="Добавить раздел">+</button>
+      </div>
+      <button class="dd-item ${!cur?'on':''}" type="button" data-act="pick-status" data-id="__idle">
+        <span>⏸ Неактивен</span>${!cur?'<span class="check">✓</span>':''}
+      </button>
+      ${groupsHtml}
     </div>
-  `).join('')}`;
+  </div>`;
 }
 function viewTasks(){
   const f=state.taskFilter;
@@ -2492,16 +2514,21 @@ document.body.addEventListener('click',e=>{
   }
   const wrap = document.querySelector('.dropdown-wrap');
   if(wrap && !wrap.contains(e.target)){
+    timePanelOpen=false;
     var statusMenu = document.getElementById('statusMenu');
     var statusTrigger = document.getElementById('statusTrigger');
     if (statusMenu) statusMenu.classList.remove('open');
-    if (statusTrigger) statusTrigger.classList.remove('open');
+    if (statusTrigger) {
+      statusTrigger.classList.remove('open');
+      statusTrigger.setAttribute('aria-expanded','false');
+    }
   }
 });
 
 function navigateToTab(tab,motion='fade'){
   if(!state || !['dash','time','tasks','finance'].includes(tab) || tab===state.tab) return;
   if(editingTaskId) editingTaskId=null;
+  timePanelOpen=false;
   state.tab=tab;
   nextPageMotion=motion;
   save();render();window.scrollTo(0,0);
