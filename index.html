@@ -1477,6 +1477,7 @@ function formatDeadline(dlStr) {
 function menuMarkup(){
   const themeIcon = state.theme === 'light' ? '🌙' : '☀️';
   return `<div class="menu-wrap">
+    <button class="cig-quick-btn" type="button" data-act="cig+" aria-label="Отметить выкуренную сигарету" title="Отметить сигарету">🚬</button>
     <button class="menu-btn" type="button" data-act="toggle-menu" aria-label="Открыть меню" aria-haspopup="true" aria-controls="burgerMenu">☰</button>
     <div class="menu-dropdown" id="burgerMenu">
       <button class="menu-item" type="button" onclick="openCloudAuth(); document.getElementById('burgerMenu').classList.remove('open')"><span class="emoji">👤</span> Личный кабинет</button>
@@ -1555,9 +1556,11 @@ function viewDash(){
     <div class="row"><div class="row-main"><div class="row-title">Задачи</div><div class="muted small">Создано за период: ${created} · Сейчас осталось: ${openTasks}</div></div><strong>${completed} / ${created}</strong></div>
     <div class="row"><div class="row-main"><div class="row-title">Расходы</div><div class="muted small">Все категории вместе</div></div><strong>${Math.round(expenses).toLocaleString('ru-RU')} ₽</strong></div>
     <div class="row"><div class="row-main"><div class="row-title">Поступления</div><div class="muted small">Полученные за период</div></div><strong>${Math.round(income).toLocaleString('ru-RU')} ₽</strong></div>
-  </div>
     <div class="row"><div class="row-main"><div class="row-title">Сигареты</div><div class="muted small">Выкурено за период</div></div><strong>🚬 ${cigarettes}</strong></div>
-  </div>`;function viewTime(){
+  </div>`;
+}
+
+function viewTime(){
   const totals=totalsToday();
   const cur=state.current?state.activities.find(a=>a.id===state.current.activityId):null;
   const total=Object.values(totals).reduce((a,b)=>a+b,0);
