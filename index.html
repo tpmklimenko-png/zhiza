@@ -545,10 +545,10 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
 <main id="content" role="main"></main>
 
 <nav class="tabbar" id="tabbar" aria-label="Основные разделы">
-  <button data-tab="dash" aria-label="Дашборд"><span>◉</span></button>
   <button data-tab="time" aria-label="Время"><span>⏱</span></button>
   <button data-tab="tasks" aria-label="Задачи"><span>✓</span></button>
-  <button data-tab="finance" aria-label="Финансы"><span>₽</span></button>
+  <button data-tab="finance" aria-label="Деньги"><span>₽</span></button>
+  <button data-tab="dash" aria-label="Дашборд"><span>◉</span></button>
 </nav>
 
 <input type="file" id="bgUploadInput" accept="image/*" style="display:none">
@@ -603,7 +603,7 @@ const DEFAULT = {
   ],
   sections:[ {id:'s_personal',name:'Личное'}, {id:'s_work',name:'Работа'} ],
   current:null, sessions:[], cigarettes:[], tasks:[], backlog:[],
-  taskFilter:'all', tab:'dash', theme:'dark', bgImage:null, extractedColor:null,
+  taskFilter:'all', tab:'time', dashboardPeriod:'day', theme:'dark', bgImage:null, extractedColor:null,
   
   accountBalance: 0,
   financeCategories: [
@@ -643,7 +643,8 @@ function initState() {
   if(!state.sections.length) state.sections = JSON.parse(JSON.stringify(DEFAULT.sections));
   if(!state.financeCategories.length) state.financeCategories = JSON.parse(JSON.stringify(DEFAULT.financeCategories));
   
-  if(!['dash','time','tasks','finance'].includes(state.tab)) state.tab = 'dash';
+  if(!['dash','time','tasks','finance'].includes(state.tab)) state.tab = 'time';
+  if(!['day','week','month','year'].includes(state.dashboardPeriod)) state.dashboardPeriod='day';
   if(!state.taskFilter) state.taskFilter='all';
   if(state.current===undefined) state.current=null;
   if(!['light','dark'].includes(state.theme)) state.theme='dark';
@@ -1486,110 +1487,75 @@ function menuMarkup(){
   </div>`;
 }
 
+function dashboardRange(period){
+  const now=new Date(), start=new Date(now), end=new Date(now);
+  start.setHours(0,0,0,0);
+  if(period==='week'){
+    const day=(start.getDay()+6)%7;
+    start.setDate(start.getDate()-day);
+  } else if(period==='month'){
+    start.setDate(1);
+  } else if(period==='year'){
+    start.setMonth(0,1);
+  }
+  end.setHours(23,59,59,999);
+  if(period==='day') end.setTime(start.getTime()+86400000-1);
+  else if(period==='week') end.setTime(start.getTime()+7*86400000-1);
+  else if(period==='month'){ end.setMonth(start.getMonth()+1,0); end.setHours(23,59,59,999); }
+  else { end.setMonth(11,31); end.setHours(23,59,59,999); }
+  return {start:start.getTime(),end:Math.min(end.getTime(),Date.now())};
+}
+
+function periodLabel(period){
+  return ({day:'Сегодня',week:'Эта неделя',month:'Этот месяц',year:'Этот год'})[period]||'Сегодня';
+}
+
 function viewDash(){
-  const ds=dayStart(),now=Date.now();
-  const cur=state.current?state.activities.find(a=>a.id===state.current.activityId):null;
-  const totals=totalsToday();
-  const totalMs=Object.values(totals).reduce((a,b)=>a+b,0);
-  const cigToday=state.cigarettes.filter(t=>t>=ds).length;
+  const period=state.dashboardPeriod||'day';
+  const range=dashboardRange(period), now=Date.now();
+  const timeMs=state.sessions.reduce((sum,session)=>{
+    const from=Math.max(Number(session.start)||0,range.start);
+    const to=Math.min(Number(session.end)||now,range.end,now);
+    return sum+Math.max(0,to-from);
+  },0)+(state.current?Math.max(0,Math.min(now,range.end)-Math.max(state.current.start,range.start)):0);
+  const completed=state.tasks.filter(task=>task.done&&Number(task.completedAt)>=range.start&&Number(task.completedAt)<=range.end).length;
+  const created=state.tasks.filter(task=>Number(task.ts)>=range.start&&Number(task.ts)<=range.end).length;
+  const expenses=state.expenses.filter(item=>Number(item.date)>=range.start&&Number(item.date)<=range.end).reduce((sum,item)=>sum+(Number(item.amount)||0),0);
+  const openTasks=state.tasks.filter(task=>!task.done).length;
+  const cigToday=state.cigarettes.filter(t=>t>=dayStart()).length;
   const lastCig=state.cigarettes.length?state.cigarettes[state.cigarettes.length-1]:null;
-  const tasksLeft=state.tasks.filter(t=>!t.done).length;
-  const wishLeft=state.backlog.filter(b=>!b.done).length;
-  const segs=state.activities.map(a=>({a,ms:totals[a.id]||0})).filter(x=>x.ms>0).sort((x,y)=>y.ms-x.ms);
-  const sectionTotals=state.activitySections.map(sec=>({name:sec.name,ms:segs.filter(x=>x.a.section===sec.id).reduce((sum,x)=>sum+x.ms,0)}));
-  const orphanMs=segs.filter(x=>!state.activitySections.some(sec=>sec.id===x.a.section)).reduce((sum,x)=>sum+x.ms,0);
-  if(orphanMs>0) sectionTotals.push({name:'Без раздела',ms:orphanMs});
-
-  const workSecIds = state.activitySections.filter(s => s.name.toLowerCase().includes('работ')).map(s => s.id);
-  let workMs = 0;
-  segs.forEach(s => { if (workSecIds.includes(s.a.section)) workMs += s.ms; });
-  let personalMs = totalMs - workMs;
-
-  let menuHtml = `<div class="dd-item ${!cur?'on':''}" data-act="pick-status" data-id="__idle"><span>Неактивен</span>${!cur?'<span class="check">✓</span>':''}</div>`;
-  state.activitySections.forEach(sec=>{
-    const acts = state.activities.filter(a=>a.section===sec.id);
-    if(!acts.length) return;
-    menuHtml += `<div class="dd-group">${esc(sec.name)}</div>`;
-    menuHtml += acts.map(a=>`
-      <div class="dd-item ${cur&&cur.id===a.id?'on':''}" data-act="pick-status" data-id="${esc(a.id)}">
-        <span style="display:flex;align-items:center;gap:8px;">${esc(a.emoji)} ${esc(a.name)}</span>
-        ${cur&&cur.id===a.id?'<span class="check">✓</span>':''}
-      </div>
-    `).join('');
-  });
-
-  const themeIcon = state.theme === 'light' ? '🌙' : '☀️';
-
+  const themeIcon=state.theme==='light'?'🌙':'☀️';
+  const periods=[['day','День'],['week','Неделя'],['month','Месяц'],['year','Год']];
   return `
   <div class="top">
     <div>
       <div class="date">${new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}</div>
-      <div class="time-live" data-live-clock>${new Date().toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'})}</div>
+      <div class="time-live" data-live-clock>${new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</div>
     </div>
     ${menuMarkup()}
   </div>
-
-  <div class="card hero ${cur?'live':''}">
-    <div class="hero-content">
-      ${cur?`
-        <div class="hero-head"><span class="dot"></span><span>сейчас идёт</span></div>
-        <div class="hero-name">${esc(cur.emoji)} ${esc(cur.name)}</div>
-        <div class="hero-time" data-live>${fmtClock(now-state.current.start)}</div>
-      `:`
-        <div class="hero-head"><span class="dot idle"></span><span>таймер не запущен</span></div>
-        <div class="hero-name idle-txt">Неактивен</div>
-        <div class="hero-hint">Выбери статус ниже 👇</div>
-      `}
-    </div>
+  <div class="page-head"><h1>Дашборд</h1></div>
+  <div class="chips" aria-label="Период статистики">
+    ${periods.map(([id,label])=>`<button class="chip ${period===id?'on':''}" type="button" data-act="dash-period" data-id="${id}">${label}</button>`).join('')}
   </div>
-
-  <div class="dropdown-wrap">
-    <button class="dropdown-trigger" id="statusTrigger" data-act="toggle-dd">
-      <span>${cur ? cur.emoji + ' ' + esc(cur.name) : '⏸ Неактивен'}</span>
-      <span class="chev">▼</span>
-    </button>
-    <div class="dropdown-menu" id="statusMenu">${menuHtml}</div>
-  </div>
-
+  <div class="muted small" style="margin:0 0 10px 2px;">${periodLabel(period)}</div>
   <div class="grid3">
-    <div class="mini"><div class="mini-val">${fmtShort(workMs)}</div><div class="mini-lbl">работа</div></div>
-    <div class="mini"><div class="mini-val">${fmtShort(personalMs)}</div><div class="mini-lbl">личное</div></div>
-    <div class="mini"><div class="mini-val">${tasksLeft}</div><div class="mini-lbl">задач</div></div>
+    <div class="mini"><div class="mini-val">${fmtShort(timeMs)}</div><div class="mini-lbl">время</div></div>
+    <div class="mini"><div class="mini-val">${completed}</div><div class="mini-lbl">задач выполнено</div></div>
+    <div class="mini"><div class="mini-val">${Math.round(expenses).toLocaleString('ru-RU')} ₽</div><div class="mini-lbl">расходы</div></div>
   </div>
-
+  <div class="card">
+    <div class="sec-title" style="margin-top:0;">Общая статистика</div>
+    <div class="row"><div class="row-main"><div class="row-title">Время по занятиям</div><div class="muted small">Суммарно за выбранный период</div></div><strong>${fmtShort(timeMs)}</strong></div>
+    <div class="row"><div class="row-main"><div class="row-title">Задачи</div><div class="muted small">Создано за период: ${created} · Сейчас осталось: ${openTasks}</div></div><strong>${completed} / ${created}</strong></div>
+    <div class="row"><div class="row-main"><div class="row-title">Расходы</div><div class="muted small">Все категории вместе</div></div><strong>${Math.round(expenses).toLocaleString('ru-RU')} ₽</strong></div>
+  </div>
   <div class="card cig">
     <div class="cig-left">
       <div class="cig-ico">🚬</div>
-      <div>
-        <div class="cig-num">${cigToday}</div>
-        <div class="muted small">${lastCig?'последняя '+timeAgo(lastCig):'сегодня не было'}</div>
-      </div>
+      <div><div class="cig-num">${cigToday}</div><div class="muted small">${lastCig?'последняя '+timeAgo(lastCig):'сегодня не было'}</div></div>
     </div>
-    <div class="cig-btns">
-      <button class="rnd" data-act="cig-">−</button>
-      <button class="rnd plus" data-act="cig+">+</button>
-    </div>
-  </div>
-
-  <div class="sec-title">Время сегодня</div>
-  <div class="card">
-    <div class="small muted" style="margin-bottom:8px;">По разделам</div>
-    ${sectionTotals.map(sec=>`
-      <div class="row" style="min-height:38px;padding:6px 0;">
-        <div class="row-main"><div class="row-title">${esc(sec.name)}</div></div>
-        <div class="small" style="margin-top:4px;font-weight:500;">${fmtShort(sec.ms)}</div>
-      </div>`).join('')}
-    ${segs.length?`
-      <div class="divider" style="height:1px;background:var(--border);margin:12px 0;"></div>
-      <div class="small muted" style="margin-bottom:8px;">По занятиям</div>
-      <div class="stack">${segs.map(s=>`<div style="flex:${s.ms};background:${safeColor(s.a.color)}"></div>`).join('')}</div>
-      ${segs.map(s=>`
-        <div class="row">
-          <div class="row-ico" style="background:${safeColor(s.a.color)}22">${esc(s.a.emoji)}</div>
-          <div class="row-main"><div class="row-title">${esc(s.a.name)}</div></div>
-          <div class="muted small" style="margin-top:4px;">${fmtShort(s.ms)}</div>
-        </div>`).join('')}
-    `:`<div class="empty">Нет данных по занятиям за сегодня.</div>`}
+    <div class="cig-btns"><button class="rnd" data-act="cig-">−</button><button class="rnd plus" data-act="cig+">+</button></div>
   </div>`;
 }
 
@@ -1618,8 +1584,27 @@ function viewTime(){
     </div>`;
   };
 
+  const statusMenuHtml = (() => {
+    let html = `<div class="dd-item ${!cur?'on':''}" data-act="pick-status" data-id="__idle"><span>Неактивен</span>${!cur?'<span class="check">✓</span>':''}</div>`;
+    state.activitySections.forEach(sec=>{
+      const acts=state.activities.filter(a=>a.section===sec.id);
+      if(!acts.length) return;
+      html+=`<div class="dd-group">${esc(sec.name)}</div>`+acts.map(a=>`<div class="dd-item ${cur&&cur.id===a.id?'on':''}" data-act="pick-status" data-id="${esc(a.id)}"><span>${esc(a.emoji)} ${esc(a.name)}</span>${cur&&cur.id===a.id?'<span class="check">✓</span>':''}</div>`).join('');
+    });
+    return html;
+  })();
   return `
   <div class="page-head"><h1>Время</h1><div style="display:flex;align-items:center;gap:8px;"><div class="muted small">${fmtShort(total)}</div>${menuMarkup()}</div></div>
+
+  <div class="card hero ${cur?'live':''}">
+    <div class="hero-content">
+      ${cur?`<div class="hero-head"><span class="dot"></span><span>сейчас идёт</span></div><div class="hero-name">${esc(cur.emoji)} ${esc(cur.name)}</div><div class="hero-time" data-live>${fmtClock(Date.now()-state.current.start)}</div>`:`<div class="hero-head"><span class="dot idle"></span><span>таймер не запущен</span></div><div class="hero-name idle-txt">Неактивен</div><div class="hero-hint">Выбери занятие ниже</div>`}
+    </div>
+  </div>
+  <div class="dropdown-wrap">
+    <button class="dropdown-trigger" id="statusTrigger" data-act="toggle-dd"><span>${cur?esc(cur.emoji)+' '+esc(cur.name):'⏸ Неактивен'}</span><span class="chev">▼</span></button>
+    <div class="dropdown-menu" id="statusMenu">${statusMenuHtml}</div>
+  </div>
 
   ${groups.map(({sec,acts})=>`
     <div class="card">
@@ -2306,6 +2291,7 @@ async function handle(act,id){
       state.activitySections=state.activitySections.filter(s=>s.id!==id);
       break;
     case 'filter': state.taskFilter=id; break;
+    case 'dash-period': if(['day','week','month','year'].includes(id)) state.dashboardPeriod=id; break;
     case 'section-add': {
       const rawName = await uiPrompt('Название нового раздела:');
       if (rawName === null) return;
@@ -2337,7 +2323,7 @@ async function handle(act,id){
         if (idx !== -1) state.cigarettes.splice(idx, 1);
       }
       break;
-    case 'task-toggle':{ const t=state.tasks.find(x=>x.id===id); if(t) t.done=!t.done; break; }
+    case 'task-toggle':{ const t=state.tasks.find(x=>x.id===id); if(t){ t.done=!t.done; t.completedAt=t.done?now:null; } break; }
     case 'task-priority':{ const t=state.tasks.find(x=>x.id===id); if(t) { t.priority = (t.priority || 0) + 1; if(t.priority > 3) t.priority = 0; } break; }
     
     case 'task-edit': 
@@ -2542,7 +2528,7 @@ function navigateToTab(tab,motion='fade'){
 
 document.getElementById('tabbar').addEventListener('click',e=>{
   const b=e.target.closest('button[data-tab]');if(!b||!state)return;
-  const tabs=['dash','time','tasks','finance'];
+  const tabs=['time','tasks','finance','dash'];
   navigateToTab(b.dataset.tab,'fade');
 });
 
@@ -2628,7 +2614,7 @@ if (swipeArea) {
     const elapsed = Math.max(1, performance.now() - swipeState.startTime);
     const velocity = dx / elapsed;
     const wasHorizontal = swipeState.axis === 'x';
-    const tabs = ['dash', 'time', 'tasks', 'finance'];
+    const tabs = ['time', 'tasks', 'finance', 'dash'];
     const currentIndex = state ? tabs.indexOf(state.tab) : -1;
     const direction = dx > 0 ? -1 : 1;
     const canNavigate = currentIndex >= 0 &&
