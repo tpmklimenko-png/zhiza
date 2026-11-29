@@ -742,6 +742,7 @@ async function loadCloudState(user) {
     applyTheme(); applyBg(); applyAccentColor(); render();
     setCloudStatus('Синхронизировано', 'online');
   } else {
+    cloudReady = true;
     await writeCloudState();
     setCloudStatus('Синхронизировано', 'online');
   }
@@ -749,15 +750,9 @@ async function loadCloudState(user) {
   closeCloudAuth();
 }
 function initStateAfterCloud() {
-  ['activities','sessions','cigarettes','tasks','backlog','sections','activitySections','financeCategories','expenses','debts','incomes','payments'].forEach(k=>{ if(!Array.isArray(state[k])) state[k]=[]; });
-  if(!state.activities.length) state.activities = JSON.parse(JSON.stringify(DEFAULT.activities));
-  if(!state.activitySections.length) state.activitySections = JSON.parse(JSON.stringify(DEFAULT.activitySections));
-  if(!state.sections.length) state.sections = JSON.parse(JSON.stringify(DEFAULT.sections));
-  if(!state.financeCategories.length) state.financeCategories = JSON.parse(JSON.stringify(DEFAULT.financeCategories));
-  if(!['dash','time','tasks','finance'].includes(state.tab)) state.tab='dash';
-  if(!state.taskFilter) state.taskFilter='all';
-  if(!['light','dark'].includes(state.theme)) state.theme='dark';
-  if(typeof state.accountBalance!=='number' || isNaN(state.accountBalance)) state.accountBalance=0;
+  // Reuse the app's existing migration/normalization logic without discarding cloud data.
+  localStorage.setItem(KEY, JSON.stringify(state));
+  initState();
 }
 async function writeCloudState() {
   if (!cloudUser || !cloudReady || cloudSyncBusy || !state) return;
