@@ -467,6 +467,19 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
 #cloud-notice strong{display:block;margin-bottom:3px;font-size:14px}
 
 
+
+#app-dialog{position:fixed;inset:0;z-index:1600;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.68);backdrop-filter:blur(5px)}
+#app-dialog.open{display:flex}
+#app-dialog .dialog-card{width:min(100%,380px);padding:22px;border-radius:20px;background:var(--surface-solid);color:var(--text);border:1px solid var(--border-light);box-shadow:0 20px 70px rgba(0,0,0,.5)}
+#app-dialog-title{font-size:18px;font-weight:600;margin:0 0 8px}
+#app-dialog-message{font-size:14px;line-height:1.5;color:var(--text-secondary);white-space:pre-wrap;margin:0 0 16px}
+#app-dialog-input{display:none;margin:0 0 16px}
+#app-dialog-input.show{display:block}
+#app-dialog-actions{display:flex;justify-content:flex-end;gap:8px}
+#app-dialog-actions button{min-height:42px;padding:10px 16px;border:1px solid var(--border-light);border-radius:11px;background:var(--surface-alt);color:var(--text);font:inherit;cursor:pointer}
+#app-dialog-ok{background:var(--accent-grad)!important;color:var(--accent-fg)!important;border:0!important}
+#app-dialog.danger #app-dialog-ok{background:#b83d4d!important;color:white!important}
+
 </style>
 </head>
 <body>
@@ -515,6 +528,18 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
     <div class="modal-actions">
       <button class="modal-btn ghost" onclick="closeModal()">Отмена</button>
       <button class="modal-btn primary" id="modal-save-btn">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<div id="app-dialog" role="dialog" aria-modal="true" aria-labelledby="app-dialog-title">
+  <div class="dialog-card">
+    <div id="app-dialog-title">Подтверждение</div>
+    <div id="app-dialog-message"></div>
+    <input id="app-dialog-input" type="text" autocomplete="off">
+    <div id="app-dialog-actions">
+      <button id="app-dialog-cancel" type="button">Отмена</button>
+      <button id="app-dialog-ok" type="button">ОК</button>
     </div>
   </div>
 </div>
@@ -1105,8 +1130,66 @@ async function registerCloud() {
     if (send) { send.disabled = false; send.textContent = 'Создать аккаунт'; }
   }
 }
+
+let appDialogResolver = null;
+function showAppDialog(options={}) {
+  const overlay=document.getElementById('app-dialog');
+  const title=document.getElementById('app-dialog-title');
+  const message=document.getElementById('app-dialog-message');
+  const input=document.getElementById('app-dialog-input');
+  const cancel=document.getElementById('app-dialog-cancel');
+  const ok=document.getElementById('app-dialog-ok');
+  if(appDialogResolver) appDialogResolver(null);
+  title.textContent=options.title||'Жиза';
+  message.textContent=options.message||'';
+  input.value=options.value==null?'':String(options.value);
+  input.placeholder=options.placeholder||'';
+  input.classList.toggle('show',options.type==='prompt');
+  cancel.style.display=options.type==='alert'?'none':'';
+  cancel.textContent='Отмена';
+  ok.textContent=options.okText||(options.type==='confirm'?'Подтвердить':'ОК');
+  overlay.classList.toggle('danger',!!options.danger);
+  overlay.classList.add('open');
+  return new Promise(resolve=>{
+    let finished=false;
+    const finish=value=>{
+      if(finished)return;
+      finished=true;
+      overlay.classList.remove('open','danger');
+      cancel.removeEventListener('click',onCancel);
+      ok.removeEventListener('click',onOk);
+      overlay.removeEventListener('click',onBackdrop);
+      input.removeEventListener('keydown',onKey);
+      appDialogResolver=null;
+      resolve(value);
+    };
+    const onCancel=()=>finish(options.type==='prompt'?null:false);
+    const onOk=()=>finish(options.type==='prompt'?input.value:(options.type==='confirm'?true:true));
+    const onBackdrop=e=>{if(e.target===overlay)onCancel();};
+    const onKey=e=>{
+      if(e.key==='Enter'){e.preventDefault();onOk();}
+      if(e.key==='Escape'){e.preventDefault();onCancel();}
+    };
+    appDialogResolver=finish;
+    cancel.addEventListener('click',onCancel);
+    ok.addEventListener('click',onOk);
+    overlay.addEventListener('click',onBackdrop);
+    input.addEventListener('keydown',onKey);
+    setTimeout(()=>{if(options.type==='prompt'){input.focus();input.select();}else ok.focus();},0);
+  });
+}
+function uiConfirm(message,options={}) {
+  return showAppDialog({type:'confirm',title:options.title||'Подтвердить действие',message,okText:options.okText||'Подтвердить',danger:options.danger!==false});
+}
+function uiAlert(message,title='Сообщение') {
+  return showAppDialog({type:'alert',title,message,okText:'Понятно'});
+}
+function uiPrompt(message,value='',title='Введите значение') {
+  return showAppDialog({type:'prompt',title,message,value,okText:'Сохранить'});
+}
+
 async function signOutCloud() {
-  if (!confirm('Выйти из аккаунта? Локальная копия данных останется на этом устройстве.')) return;
+  if (!(await uiConfirm('Выйти из аккаунта? Локальная копия данных останется на этом устройстве.', {okText:'Выйти'}))) return;
   try {
     const { error } = await cloudClient.auth.signOut();
     if (error) throw error;
@@ -1309,7 +1392,7 @@ const save=()=>{
     localStorage.setItem(KEY, JSON.stringify(state));
   } catch(e) {
     localSaved = false;
-    alert('Не удалось сохранить данные на этом устройстве. Проверь свободное место браузера.');
+    uiAlert('Не удалось сохранить данные на этом устройстве. Проверь свободное место браузера.', 'Не удалось сохранить');
   }
   scheduleCloudSync();
   return localSaved;
@@ -1962,7 +2045,7 @@ function render(){
   if(sf) sf.onsubmit=e=>{
     e.preventDefault();
     const v=document.getElementById('secInput').value.trim(); if(!v) return;
-    if(state.sections.some(s=>s.name.toLowerCase()===v.toLowerCase())){ alert('Уже есть'); return; }
+    if(state.sections.some(s=>s.name.toLowerCase()===v.toLowerCase())){ uiAlert('Такой раздел уже существует.'); return; }
     state.sections.push({id:uid(),name:v}); save(); render();
   };
 
@@ -2162,7 +2245,7 @@ function openModal(type, id) {
 
     if (type === 'expense') {
       const e = state.expenses.find(x=>x.id===id);
-      if (!Number.isFinite(amt) || amt <= 0) { alert('Укажи сумму больше нуля.'); return; }
+      if (!Number.isFinite(amt) || amt <= 0) { uiAlert('Укажи сумму больше нуля.', 'Проверь сумму'); return; }
       if (e) {
         state.accountBalance += e.amount - amt;
         e.amount = amt;
@@ -2186,7 +2269,7 @@ function openModal(type, id) {
         i.date = dateVal || '';
       }
     } else if (type === 'balance') {
-      if (!Number.isFinite(amt)) { alert('Укажи корректную сумму.'); return; }
+      if (!Number.isFinite(amt)) { uiAlert('Укажи корректную сумму.', 'Проверь сумму'); return; }
       state.accountBalance = amt;
     }
     
@@ -2201,7 +2284,7 @@ function closeModal() {
   modalContext = null;
 }
 
-function handle(act,id){
+async function handle(act,id){
   const now=Date.now();
   navigator.vibrate && navigator.vibrate(8);
   switch(act){
@@ -2232,15 +2315,15 @@ function handle(act,id){
       return;
     case 'act-del':
       const a=state.activities.find(x=>x.id===id); if(!a) break;
-      if(!confirm('Удалить действие и всё время, связанное с ним?')) break;
+      if(!(await uiConfirm('Удалить действие и всё время, связанное с ним?'))) break;
       if(state.current && state.current.activityId===id) stopTimer(now);
       state.activities=state.activities.filter(x=>x.id!==id);
       state.sessions=state.sessions.filter(s=>s.activityId!==id);
       break;
     case 'actsec-del':
       const sec=state.activitySections.find(s=>s.id===id); if(!sec) break;
-      if(state.activitySections.length<=1){ alert('Последний раздел'); break; }
-      if(!confirm('Удалить раздел? Все действия и время в нём будут удалены.')) break;
+      if(state.activitySections.length<=1){ uiAlert('Нельзя удалить последний раздел.'); break; }
+      if(!(await uiConfirm('Удалить раздел? Все действия и время в нём будут удалены.'))) break;
       const ids=state.activities.filter(a=>a.section===id).map(a=>a.id);
       if(state.current && ids.includes(state.current.activityId)) stopTimer(now);
       state.activities=state.activities.filter(a=>a.section!==id);
@@ -2249,12 +2332,12 @@ function handle(act,id){
       break;
     case 'filter': state.taskFilter=id; break;
     case 'section-add': {
-      const rawName = prompt('Название нового раздела:');
+      const rawName = await uiPrompt('Название нового раздела:');
       if (rawName === null) return;
       const name = rawName.trim();
       if (!name) return;
       if (state.sections.some(section => section.name.trim().toLocaleLowerCase() === name.toLocaleLowerCase())) {
-        alert('Раздел с таким названием уже есть.');
+        uiAlert('Раздел с таким названием уже есть.');
         return;
       }
       const section = { id: uid(), name: name.slice(0, 20) };
@@ -2264,8 +2347,8 @@ function handle(act,id){
     }
     case 'section-del':
       const tsec=state.sections.find(s=>s.id===id); if(!tsec) break;
-      if(state.sections.length<=1){ alert('Последний раздел'); break; }
-      if(!confirm('Удалить раздел задач? Все задачи в нём будут удалены.')) break;
+      if(state.sections.length<=1){ uiAlert('Нельзя удалить последний раздел задач.'); break; }
+      if(!(await uiConfirm('Удалить раздел задач? Все задачи в нём будут удалены.'))) break;
       state.sections=state.sections.filter(s=>s.id!==id);
       state.tasks=state.tasks.filter(t=>t.section!==id);
       if(state.taskFilter===id) state.taskFilter='all';
@@ -2296,7 +2379,7 @@ function handle(act,id){
     case 'exp-del': 
       const ex = state.expenses.find(x=>x.id===id);
       if(ex) {
-        if(confirm('Удалить трату и вернуть деньги на счет?')) {
+        if(await uiConfirm('Удалить трату и вернуть деньги на счёт?')) {
           state.accountBalance += ex.amount;
           state.expenses = state.expenses.filter(x=>x.id!==id); 
         }
@@ -2306,9 +2389,9 @@ function handle(act,id){
     case 'cat-edit':
       const cat = state.financeCategories.find(c => c.id === id);
       if(!cat) break;
-      const newName = prompt('Название категории:', cat.name);
+      const newName = await uiPrompt('Название категории:', cat.name, 'Изменить категорию');
       if(newName === null) break;
-      const newEmoji = prompt('Эмодзи категории:', cat.emoji);
+      const newEmoji = await uiPrompt('Эмодзи категории:', cat.emoji, 'Изменить эмодзи');
       if(newEmoji === null) break;
       cat.name = newName.trim() || cat.name;
       cat.emoji = newEmoji.trim() || cat.emoji;
@@ -2396,7 +2479,7 @@ document.getElementById('importInput').addEventListener('change', function(e) {
   const importWarning = cloudUser && cloudReady
     ? 'Импорт заменит текущие данные на устройстве и после синхронизации заменит данные этого облачного аккаунта. Продолжить?'
     : 'Импорт заменит текущие данные Жизы на этом устройстве. Продолжить?';
-  if (!confirm(importWarning)) {
+  if (!(await uiConfirm(importWarning, {title:'Импорт данных',okText:'Импортировать'}))) {
     e.target.value = '';
     return;
   }
@@ -2420,17 +2503,17 @@ document.getElementById('importInput').addEventListener('change', function(e) {
       localStorage.setItem(KEY, JSON.stringify(imported));
       initState();
       applyTheme(); applyBg(); applyAccentColor(); save(); render();
-      alert('Данные успешно импортированы.');
+      uiAlert('Данные успешно импортированы.', 'Импорт завершён');
     } catch (err) {
       state = previousState;
       try { localStorage.setItem(KEY, JSON.stringify(previousState)); } catch (_) {}
-      alert(err && err.message ? err.message : 'Не удалось прочитать резервную копию.');
+      uiAlert(err && err.message ? err.message : 'Не удалось прочитать резервную копию.', 'Ошибка импорта');
     } finally {
       e.target.value = '';
     }
   };
   reader.onerror = () => {
-    alert('Не удалось прочитать файл.');
+    uiAlert('Не удалось прочитать файл.', 'Ошибка чтения');
     e.target.value = '';
   };
   reader.readAsText(file);
@@ -2459,7 +2542,7 @@ document.getElementById('bgUploadInput').addEventListener('change', function(e) 
 
 document.body.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]');
-  if(el) handle(el.dataset.act,el.dataset.id);
+  if(el) handle(el.dataset.act,el.dataset.id).catch(error=>{console.error('Action failed',error);uiAlert('Не удалось выполнить действие. Попробуй ещё раз.','Ошибка');});
   
   const menu = document.getElementById('burgerMenu');
   if(menu && menu.classList.contains('open') && !e.target.closest('.menu-wrap')){
