@@ -559,6 +559,7 @@ window.__zhizaSupabaseReady = new Promise(function (resolve) {
 </script>
 <script>
 const KEY = 'lifeos_v1';
+const OWNER_KEY = 'lifeos_cloud_owner_v1';
 const uid=()=>Math.random().toString(36).slice(2,9);
 let state = null;
 let nextPageMotion = null;
@@ -621,7 +622,21 @@ function initState() {
   if(state.current===undefined) state.current=null;
   if(!['light','dark'].includes(state.theme)) state.theme='dark';
   if(state.bgImage===undefined) state.bgImage=null;
+  if (state.bgImage && (typeof state.bgImage !== 'string' || !/^data:image\/[a-z0-9.+-]+;base64,/i.test(state.bgImage))) state.bgImage = null;
   if(state.extractedColor===undefined) state.extractedColor=null;
+  if (state.extractedColor) {
+    const color = state.extractedColor;
+    if (typeof color !== 'object' ||
+        !Number.isFinite(Number(color.h)) ||
+        !Number.isFinite(Number(color.s)) ||
+        !Number.isFinite(Number(color.l))) {
+      state.extractedColor = null;
+    } else {
+      color.h = Number(color.h);
+      color.s = Number(color.s);
+      color.l = Number(color.l);
+    }
+  }
   
   if (typeof state.accountBalance !== 'number' || !Number.isFinite(state.accountBalance)) state.accountBalance = 0;
 
@@ -639,7 +654,10 @@ function initState() {
   state.incomes.forEach(i => { if (!i.date) i.date = ''; });
   
   state.sessions = state.sessions.filter(s =>
-    s.activityId && Number.isFinite(Number(s.start)) && Number.isFinite(Number(s.end))
+    s.activityId &&
+    Number.isFinite(Number(s.start)) &&
+    Number.isFinite(Number(s.end)) &&
+    Number(s.end) >= Number(s.start)
   );
   state.sessions.forEach(s => {
     if (!s.id) s.id = uid();
@@ -678,7 +696,15 @@ function initState() {
     const price = Number(item.price);
     item.price = Number.isFinite(price) && price > 0 ? price : 0;
   });
-  ['expenses','debts','incomes','payments'].forEach(key => {
+  state.expenses = state.expenses.filter(item =>
+    Number.isFinite(Number(item.amount)) && Number(item.amount) > 0 &&
+    (Number.isFinite(Number(item.date)) || (typeof item.date === 'string' && Number.isFinite(Date.parse(item.date))))
+  );
+  state.expenses.forEach(item => {
+    item.amount = Number(item.amount);
+    item.date = Number.isFinite(Number(item.date)) ? Number(item.date) : Date.parse(item.date);
+  });
+  ['debts','incomes','payments'].forEach(key => {
     state[key] = state[key].filter(item => Number.isFinite(Number(item.amount)) && Number(item.amount) > 0);
     state[key].forEach(item => { item.amount = Number(item.amount); });
   });
@@ -1097,11 +1123,14 @@ async function loadCloudState(user, generation) {
     if (error) throw error;
 
     cloudSyncError = '';
+    const previousLocalOwner = archiveLocalStateForAccountSwitch(user.id);
     if (data && data.data && typeof data.data === 'object' && !Array.isArray(data.data)) {
       state = data.data;
       initStateAfterCloud();
+      try { localStorage.setItem(OWNER_KEY, user.id); } catch (storageError) { console.warn('Could not save local account ownership.', storageError); }
       applyTheme(); applyBg(); applyAccentColor(); render();
     } else if (!data || data.data == null) {
+      restoreLocalStateForAccount(user.id, previousLocalOwner);
       cloudReady = true;
       await writeCloudState();
     } else {
@@ -1133,6 +1162,41 @@ function initStateAfterCloud() {
   } catch (error) {
     state = incomingState;
     console.warn('Could not cache cloud state locally; keeping the in-memory cloud copy.', error);
+  }
+}
+function archiveLocalStateForAccountSwitch(nextUserId) {
+  try {
+    const previousOwner = localStorage.getItem(OWNER_KEY);
+    if (previousOwner && previousOwner !== nextUserId) {
+      const currentLocalState = localStorage.getItem(KEY);
+      if (currentLocalState) localStorage.setItem(KEY + '_user_' + previousOwner, currentLocalState);
+    }
+    return previousOwner;
+  } catch (error) {
+    console.warn('Could not archive local state before account switch.', error);
+    return null;
+  }
+}
+function restoreLocalStateForAccount(userId, previousOwner) {
+  if (previousOwner && previousOwner !== userId) {
+    try {
+      const accountState = localStorage.getItem(KEY + '_user_' + userId);
+      if (accountState) {
+        localStorage.setItem(KEY, accountState);
+      } else {
+        const emptyState = JSON.parse(JSON.stringify(DEFAULT));
+        localStorage.setItem(KEY, JSON.stringify(emptyState));
+      }
+      initState();
+    } catch (error) {
+      console.warn('Could not restore the local cache for this account.', error);
+      state = JSON.parse(JSON.stringify(DEFAULT));
+    }
+  }
+  try {
+    localStorage.setItem(OWNER_KEY, userId);
+  } catch (error) {
+    console.warn('Could not persist local account ownership.', error);
   }
 }
 async function writeCloudState() {
@@ -2043,8 +2107,7 @@ function openModal(type, id) {
           if(sTime.length===2 && eTime.length===2) {
             const d = new Date(sess.start);
             d.setHours(+sTime[0], +sTime[1], 0, 0);
-            sess.start = d.getTime();
-            
+
             const d2 = new Date(sess.end);
             d2.setHours(+eTime[0], +eTime[1], 0, 0);
             if (d2.getTime() < d.getTime()) d2.setDate(d2.getDate() + 1);
@@ -2286,7 +2349,10 @@ function exportData() {
 document.getElementById('importInput').addEventListener('change', function(e) {
   const file = e.target.files && e.target.files[0];
   if (!file) return;
-  if (!confirm('Импорт заменит текущие данные Жизы на этом устройстве. Продолжить?')) {
+  const importWarning = cloudUser && cloudReady
+    ? 'Импорт заменит текущие данные на устройстве и после синхронизации заменит данные этого облачного аккаунта. Продолжить?'
+    : 'Импорт заменит текущие данные Жизы на этом устройстве. Продолжить?';
+  if (!confirm(importWarning)) {
     e.target.value = '';
     return;
   }
