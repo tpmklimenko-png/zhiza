@@ -450,10 +450,10 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
 <div id="cloud-auth" onclick="if(event.target===this)closeCloudAuth()">
   <div class="auth-card">
     <div class="auth-header">
-      <h2>Синхронизация «Жизы»</h2>
+      <h2>Авторизация</h2>
       <button id="cloud-close-btn" type="button" onclick="closeCloudAuth()" aria-label="Закрыть" title="Закрыть">×</button>
     </div>
-    <p id="cloud-auth-intro">Выбери, что хочешь сделать. Для облачной синхронизации можно войти в существующий аккаунт или создать новый.</p>
+    <p id="cloud-auth-intro">Создай аккаунт, чтобы сохранить данные Жизы в облаке и синхронизировать их между устройствами. Если аккаунт уже есть — просто войди. Нужны только логин и пароль, почта не требуется.</p>
     <div id="cloud-auth-choice">
       <button type="button" onclick="setCloudAuthMode('login')">Войти</button>
       <button type="button" class="secondary" onclick="setCloudAuthMode('register')">Создать аккаунт</button>
@@ -763,7 +763,7 @@ function backCloudAuth() {
   const intro = document.getElementById('cloud-auth-intro');
   if (choice) choice.style.display = 'flex';
   if (form) form.style.display = 'none';
-  if (intro) intro.textContent = 'Выбери, что хочешь сделать. Для облачной синхронизации можно войти в существующий аккаунт или создать новый.';
+  if (intro) intro.textContent = 'Создай аккаунт, чтобы сохранить данные Жизы в облаке и синхронизировать их между устройствами. Если аккаунт уже есть — просто войди. Нужны только логин и пароль, почта не требуется.';
   const status = document.getElementById('cloud-auth-status');
   if (status) status.textContent = '';
 }
@@ -790,7 +790,7 @@ function openCloudAuth() {
     if (registerBtn) registerBtn.style.display = 'none';
     if (backBtn) backBtn.style.display = 'none';
   } else {
-    if (intro) intro.textContent = 'Выбери, что хочешь сделать. Для облачной синхронизации можно войти в существующий аккаунт или создать новый.';
+    if (intro) intro.textContent = 'Создай аккаунт, чтобы сохранить данные Жизы в облаке и синхронизировать их между устройствами. Если аккаунт уже есть — просто войди. Нужны только логин и пароль, почта не требуется.';
     if (choice) choice.style.display = 'flex';
     if (form) form.style.display = 'none';
     if (login) login.style.display = '';
