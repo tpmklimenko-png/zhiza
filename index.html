@@ -1521,6 +1521,7 @@ function viewDash(){
   const completed=state.tasks.filter(task=>task.done&&Number(task.completedAt)>=range.start&&Number(task.completedAt)<=range.end).length;
   const created=state.tasks.filter(task=>Number(task.ts)>=range.start&&Number(task.ts)<=range.end).length;
   const expenses=state.expenses.filter(item=>Number(item.date)>=range.start&&Number(item.date)<=range.end).reduce((sum,item)=>sum+(Number(item.amount)||0),0);
+  const income=state.incomes.filter(item=>item.isReceived&&Number(item.receivedAt)>=range.start&&Number(item.receivedAt)<=range.end).reduce((sum,item)=>sum+(Number(item.amount)||0),0);
   const openTasks=state.tasks.filter(task=>!task.done).length;
   const cigToday=state.cigarettes.filter(t=>t>=dayStart()).length;
   const lastCig=state.cigarettes.length?state.cigarettes[state.cigarettes.length-1]:null;
@@ -1549,6 +1550,7 @@ function viewDash(){
     <div class="row"><div class="row-main"><div class="row-title">Время по занятиям</div><div class="muted small">Суммарно за выбранный период</div></div><strong>${fmtShort(timeMs)}</strong></div>
     <div class="row"><div class="row-main"><div class="row-title">Задачи</div><div class="muted small">Создано за период: ${created} · Сейчас осталось: ${openTasks}</div></div><strong>${completed} / ${created}</strong></div>
     <div class="row"><div class="row-main"><div class="row-title">Расходы</div><div class="muted small">Все категории вместе</div></div><strong>${Math.round(expenses).toLocaleString('ru-RU')} ₽</strong></div>
+    <div class="row"><div class="row-main"><div class="row-title">Поступления</div><div class="muted small">Полученные за период</div></div><strong>${Math.round(income).toLocaleString('ru-RU')} ₽</strong></div>
   </div>
   <div class="card cig">
     <div class="cig-left">
@@ -1740,7 +1742,7 @@ function viewFinance(){
   const recentExp = state.expenses.slice(0, 20);
 
   return `
-  <div class="page-head"><h1>Финансы</h1>${menuMarkup()}</div>
+  <div class="page-head"><h1>Деньги</h1>${menuMarkup()}</div>
 
   <!-- СЧЕТ -->
   <div class="card" style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;" data-act="edit-balance">
@@ -2385,6 +2387,7 @@ async function handle(act,id){
       const i=state.incomes.find(x=>x.id===id); 
       if(i) { 
         i.isReceived=!i.isReceived; 
+        i.receivedAt=i.isReceived?now:null;
         if(i.isReceived) state.accountBalance += i.amount;
         else state.accountBalance -= i.amount;
       } 
