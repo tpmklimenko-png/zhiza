@@ -1496,6 +1496,9 @@ function viewDash(){
   const tasksLeft=state.tasks.filter(t=>!t.done).length;
   const wishLeft=state.backlog.filter(b=>!b.done).length;
   const segs=state.activities.map(a=>({a,ms:totals[a.id]||0})).filter(x=>x.ms>0).sort((x,y)=>y.ms-x.ms);
+  const sectionTotals=state.activitySections.map(sec=>({name:sec.name,ms:segs.filter(x=>x.a.section===sec.id).reduce((sum,x)=>sum+x.ms,0)}));
+  const orphanMs=segs.filter(x=>!state.activitySections.some(sec=>sec.id===x.a.section)).reduce((sum,x)=>sum+x.ms,0);
+  if(orphanMs>0) sectionTotals.push({name:'Без раздела',ms:orphanMs});
 
   const workSecIds = state.activitySections.filter(s => s.name.toLowerCase().includes('работ')).map(s => s.id);
   let workMs = 0;
@@ -1570,7 +1573,15 @@ function viewDash(){
 
   <div class="sec-title">Время сегодня</div>
   <div class="card">
+    <div class="small muted" style="margin-bottom:8px;">По разделам</div>
+    ${sectionTotals.map(sec=>`
+      <div class="row" style="min-height:38px;padding:6px 0;">
+        <div class="row-main"><div class="row-title">${esc(sec.name)}</div></div>
+        <div class="small" style="margin-top:4px;font-weight:500;">${fmtShort(sec.ms)}</div>
+      </div>`).join('')}
     ${segs.length?`
+      <div class="divider" style="height:1px;background:var(--border);margin:12px 0;"></div>
+      <div class="small muted" style="margin-bottom:8px;">По занятиям</div>
       <div class="stack">${segs.map(s=>`<div style="flex:${s.ms};background:${safeColor(s.a.color)}"></div>`).join('')}</div>
       ${segs.map(s=>`
         <div class="row">
@@ -1578,7 +1589,7 @@ function viewDash(){
           <div class="row-main"><div class="row-title">${esc(s.a.name)}</div></div>
           <div class="muted small" style="margin-top:4px;">${fmtShort(s.ms)}</div>
         </div>`).join('')}
-    `:`<div class="empty">Нет данных за сегодня.</div>`}
+    `:`<div class="empty">Нет данных по занятиям за сегодня.</div>`}
   </div>`;
 }
 
