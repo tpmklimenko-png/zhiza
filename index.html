@@ -344,8 +344,11 @@ html[data-theme="light"] select.sel { background-image: var(--chevron-light); }
   transition:all .2s; backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
 }
 .chip.on{background:var(--accent-grad);color:var(--accent-fg);border-color:transparent;}
+.chip.chip-add{width:44px;min-width:44px;justify-content:center;padding:0;border-style:dashed;font-size:1.35rem;color:var(--accent);background:transparent;}
 .chip .chip-x{margin-left:2px;color:var(--text-muted);font-size:1.1rem;display:grid;place-items:center;width:24px;height:24px;border-radius:6px}
 .chip.on .chip-x{color:var(--accent-fg); opacity: 0.6;}
+.desktop-status-only{display:none!important}
+@media (min-width:760px){.menu-item.desktop-status-only{display:flex!important}}
 
 .tabbar{
   position:fixed;left:0;right:0;bottom:0;display:flex;
@@ -410,7 +413,7 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
 /* Переходы между разделами */
 #content{touch-action:pan-y}
 #content.swipe-tracking{transition:none!important;will-change:transform}
-#content.swipe-return{transition:transform .18s cubic-bezier(.2,.7,.2,1)}
+#content.swipe-return{transition:transform .28s cubic-bezier(.16,1,.3,1)}
 #content.page-motion{will-change:opacity,transform}
 #content.page-motion.motion-next{animation:page-in-next .24s cubic-bezier(.2,.7,.2,1) both}
 #content.page-motion.motion-prev{animation:page-in-prev .24s cubic-bezier(.2,.7,.2,1) both}
@@ -1365,6 +1368,39 @@ function selectStatus(id){
   save(); render();
 }
 
+let statusWindow = null;
+function openStatusWindow() {
+  const popupUrl = new URL('status.html', window.location.href).href;
+  if (statusWindow && !statusWindow.closed) {
+    statusWindow.focus();
+    statusWindow.postMessage({ type: 'zhiza:refresh' }, window.location.origin);
+    return;
+  }
+  statusWindow = window.open(
+    popupUrl,
+    'zhiza-status-window',
+    'popup=yes,width=360,height=620,resizable=yes,scrollbars=yes'
+  );
+  if (!statusWindow) {
+    showCloudNotice('Окно не открылось', 'Разреши всплывающие окна для сайта Жиза и нажми ещё раз.');
+    return;
+  }
+  statusWindow.focus();
+}
+window.addEventListener('message', function(event) {
+  if (event.origin !== window.location.origin || event.source !== statusWindow) return;
+  const message = event.data;
+  if (!message || message.type !== 'zhiza:select-status') return;
+  const id = String(message.id || '');
+  if (id === '__idle') {
+    selectStatus('__idle');
+    return;
+  }
+  if (state && state.activities.some(activity => activity.id === id)) {
+    selectStatus(id);
+  }
+}, false);
+
 const sectionName=id=>{ const s=state.sections.find(x=>x.id===id); return s?s.name:''; };
 
 function toggleMenu() { document.getElementById('burgerMenu').classList.toggle('open'); }
@@ -1390,6 +1426,7 @@ function menuMarkup(){
     <button class="menu-btn" type="button" data-act="toggle-menu" aria-label="Открыть меню" aria-haspopup="true" aria-controls="burgerMenu">☰</button>
     <div class="menu-dropdown" id="burgerMenu">
       <button class="menu-item" type="button" onclick="openCloudAuth(); document.getElementById('burgerMenu').classList.remove('open')"><span class="emoji">👤</span> Личный кабинет</button>
+      <button class="menu-item desktop-status-only" type="button" onclick="openStatusWindow(); document.getElementById('burgerMenu').classList.remove('open')"><span class="emoji">◉</span> Окно статусов</button>
       <div class="menu-divider"></div>
       <button class="menu-item" type="button" onclick="exportData()"> <span class="emoji">📤</span> Экспорт</button>
       <button class="menu-item" type="button" onclick="document.getElementById('importInput').click()"><span class="emoji">📥</span> Импорт</button>
@@ -1579,15 +1616,16 @@ function viewTasks(){
 
   <div class="sec-title" style="margin-top:0">Задачи</div>
 
-  <div class="chips">
+  <div class="chips" aria-label="Разделы задач">
     <div class="chip ${f==='all'?'on':''}" data-act="filter" data-id="all">Все</div>
     ${state.sections.map(s=>{
       const n=state.tasks.filter(t=>t.section===s.id && !t.done).length;
       return `<div class="chip ${f===s.id?'on':''}" data-act="filter" data-id="${esc(s.id)}">
         ${esc(s.name)}${n?` <span class="muted small">${n}</span>`:''}
-        <span class="chip-x" data-act="section-del" data-id="${esc(s.id)}">×</span>
+        <span class="chip-x" data-act="section-del" data-id="${esc(s.id)}" role="button" aria-label="Удалить раздел ${esc(s.name)}">×</span>
       </div>`;
     }).join('')}
+    <button type="button" class="chip chip-add" data-act="section-add" aria-label="Добавить раздел" title="Добавить раздел">+</button>
   </div>
 
   <form id="taskForm" class="form-col" style="margin-bottom:var(--space-4)">
@@ -1615,14 +1653,6 @@ function viewTasks(){
         </div>
         <button class="x" data-act="task-del" data-id="${esc(t.id)}">×</button>
       </div>`).join(''):`<div class="empty">Список пуст</div>`}
-  </div>
-
-  <div class="card">
-    <div class="muted small" style="margin-bottom:var(--space-3)">Новый раздел</div>
-    <form id="secForm" class="form-row">
-      <input id="secInput" placeholder="Название" maxlength="20" autocomplete="off">
-      <button class="btn text-btn ghost">Создать</button>
-    </form>
   </div>
 
   <div class="sec-title">Вишлист · ${wishLeft.length}${wishSum?' · '+wishSum.toLocaleString('ru-RU')+' ₽':''}</div>
@@ -2218,6 +2248,20 @@ function handle(act,id){
       state.activitySections=state.activitySections.filter(s=>s.id!==id);
       break;
     case 'filter': state.taskFilter=id; break;
+    case 'section-add': {
+      const rawName = prompt('Название нового раздела:');
+      if (rawName === null) return;
+      const name = rawName.trim();
+      if (!name) return;
+      if (state.sections.some(section => section.name.trim().toLocaleLowerCase() === name.toLocaleLowerCase())) {
+        alert('Раздел с таким названием уже есть.');
+        return;
+      }
+      const section = { id: uid(), name: name.slice(0, 20) };
+      state.sections.push(section);
+      state.taskFilter = section.id;
+      break;
+    }
     case 'section-del':
       const tsec=state.sections.find(s=>s.id===id); if(!tsec) break;
       if(state.sections.length<=1){ alert('Последний раздел'); break; }
@@ -2450,10 +2494,11 @@ const swipeState = {
   pointerId: null, startX: 0, startY: 0, lastX: 0, lastTime: 0, startTime: 0,
   startTarget: null, axis: null, deltaX: 0, velocityX: 0
 };
-const SWIPE_LOCK_DISTANCE = 8;       // отделяем жест от случайного касания
-const SWIPE_COMMIT_DISTANCE = 42;    // короткий осознанный свайп
-const SWIPE_FLICK_DISTANCE = 20;     // короткий быстрый flick
-const SWIPE_FLICK_VELOCITY = 0.38;   // px/ms
+const SWIPE_LOCK_DISTANCE = 6;       // быстрее фиксируем направление жеста
+const SWIPE_COMMIT_DISTANCE = 36;    // более отзывчивый осознанный свайп
+const SWIPE_FLICK_DISTANCE = 14;     // короткий быстрый flick
+const SWIPE_FLICK_VELOCITY = 0.24;  // px/ms
+let suppressSwipeClickUntil = 0;
 
 function isSwipeBlocked(target) {
   if (!target || !target.closest) return true;
@@ -2506,16 +2551,17 @@ if (swipeArea) {
     swipeState.lastTime = now;
 
     if (!swipeState.axis && Math.max(Math.abs(dx), Math.abs(dy)) >= SWIPE_LOCK_DISTANCE) {
-      swipeState.axis = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'x' : 'y';
+      swipeState.axis = Math.abs(dx) > Math.abs(dy) * 1.1 ? 'x' : 'y';
     }
     if (swipeState.axis !== 'x') return;
     swipeState.deltaX = dx;
     e.preventDefault();
     swipeArea.classList.add('swipe-tracking');
     swipeArea.classList.remove('swipe-return');
-    // Небольшое следование за пальцем, как в Tinder, без сдвига всего экрана.
-    const previewX = Math.max(-34, Math.min(34, dx * 0.28));
-    swipeArea.style.transform = 'translate3d(' + previewX + 'px,0,0)';
+    // More pronounced elastic pull, with a soft cap to keep the page attached to the gesture.
+    const previewX = Math.max(-104, Math.min(104, dx * 0.58));
+    const scale = 1 - Math.min(0.008, Math.abs(dx) / 14000);
+    swipeArea.style.transform = 'translate3d(' + previewX + 'px,0,0) scale(' + scale + ')';
   });
 
   const finishSwipe = e => {
@@ -2535,6 +2581,7 @@ if (swipeArea) {
 
     clearSwipeState();
     if (shouldNavigate) {
+      suppressSwipeClickUntil = Date.now() + 450;
       resetSwipeVisual(false);
       navigateToTab(tabs[currentIndex + direction], direction > 0 ? 'next' : 'prev');
     } else {
@@ -2542,6 +2589,14 @@ if (swipeArea) {
     }
   };
   swipeArea.addEventListener('pointerup', finishSwipe);
+  document.addEventListener('click', e => {
+    if (Date.now() < suppressSwipeClickUntil) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+      suppressSwipeClickUntil = 0;
+    }
+  }, true);
   swipeArea.addEventListener('pointercancel', () => {
     resetSwipeVisual(true);
     clearSwipeState();
