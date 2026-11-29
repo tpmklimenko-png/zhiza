@@ -1467,7 +1467,17 @@ function selectStatus(id){
   const now=Date.now();
   if(!id || id==='__idle'){ if(state.current) stopTimer(now); } 
   else {
-    if(state.current && state.current.activityId===id){ timePanelOpen=false; return; }
+    if(state.current && state.current.activityId===id){
+      timePanelOpen=false;
+      const menu=document.getElementById('statusMenu');
+      const trigger=document.getElementById('statusTrigger');
+      if(menu) menu.classList.remove('open');
+      if(trigger){
+        trigger.classList.remove('open');
+        trigger.setAttribute('aria-expanded','false');
+      }
+      return;
+    }
     stopTimer(now); state.current={activityId:id,start:now};
   }
   timePanelOpen=false;
