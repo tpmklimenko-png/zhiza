@@ -1131,6 +1131,24 @@ function formatDeadline(dlStr) {
   return `<span class="tag deadline">${dl.toLocaleDateString('ru-RU', {day:'numeric', month:'short'})}</span>`;
 }
 
+function menuMarkup(){
+  const themeIcon = state.theme === 'light' ? '🌙' : '☀️';
+  return `<div class="menu-wrap">
+    <button class="menu-btn" type="button" data-act="toggle-menu" aria-label="Открыть меню" aria-haspopup="true" aria-controls="burgerMenu">☰</button>
+    <div class="menu-dropdown" id="burgerMenu">
+      <button class="menu-item" type="button" onclick="openCloudAuth(); document.getElementById('burgerMenu').classList.remove('open')"><span class="emoji">👤</span> Личный кабинет</button>
+      <div class="menu-divider"></div>
+      <button class="menu-item" type="button" onclick="exportData()"> <span class="emoji">📤</span> Экспорт</button>
+      <button class="menu-item" type="button" onclick="document.getElementById('importInput').click()"><span class="emoji">📥</span> Импорт</button>
+      <button class="menu-item" type="button" data-act="bg-upload"><span class="emoji">🖼️</span> Фон</button>
+      <button class="menu-item" type="button" data-act="theme"><span class="emoji">${themeIcon}</span> Тема</button>
+      <div class="menu-divider"></div>
+      <div class="menu-group">Настройки</div>
+      <button class="menu-item" type="button" data-act="bg-reset" style="${state.bgImage ? '' : 'display:none;'}"><span class="emoji">🔄</span> Сбросить фон</button>
+    </div>
+  </div>`;
+}
+
 function viewDash(){
   const ds=dayStart(),now=Date.now();
   const cur=state.current?state.activities.find(a=>a.id===state.current.activityId):null;
@@ -1168,20 +1186,7 @@ function viewDash(){
       <div class="date">${new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}</div>
       <div class="time-live" data-live-clock>${new Date().toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'})}</div>
     </div>
-    <div class="menu-wrap">
-      <button class="menu-btn" data-act="toggle-menu">☰</button>
-      <div class="menu-dropdown" id="burgerMenu">
-        <button class="menu-item" type="button" onclick="openCloudAuth(); document.getElementById('burgerMenu').classList.remove('open')"><span class="emoji">👤</span> Личный кабинет</button>
-        <div class="menu-divider"></div>
-        <button class="menu-item" onclick="exportData()"><span class="emoji">📤</span> Экспорт</button>
-        <button class="menu-item" onclick="document.getElementById('importInput').click()"><span class="emoji">📥</span> Импорт</button>
-        <button class="menu-item" data-act="bg-upload"><span class="emoji">🖼️</span> Фон</button>
-        <button class="menu-item" data-act="theme"><span class="emoji">${themeIcon}</span> Тема</button>
-        <div class="menu-divider"></div>
-        <div class="menu-group">Настройки</div>
-        <button class="menu-item" data-act="bg-reset" style="${state.bgImage ? '' : 'display:none;'}"><span class="emoji">🔄</span> Сбросить фон</button>
-      </div>
-    </div>
+    ${menuMarkup()}
   </div>
 
   <div class="card hero ${cur?'live':''}">
@@ -1266,7 +1271,7 @@ function viewTime(){
   };
 
   return `
-  <div class="page-head"><h1>Время</h1><div class="muted small">${fmtShort(total)}</div></div>
+  <div class="page-head"><h1>Время</h1><div style="display:flex;align-items:center;gap:8px;"><div class="muted small">${fmtShort(total)}</div>${menuMarkup()}</div></div>
 
   ${groups.map(({sec,acts})=>`
     <div class="card">
@@ -1317,7 +1322,7 @@ function viewTasks(){
   const wishSum = wishLeft.reduce((s,b)=>s+(b.price||0),0);
 
   return `
-  <div class="page-head"><h1>Задачи</h1><div class="muted small">${left} ост.</div></div>
+  <div class="page-head"><h1>Задачи</h1><div style="display:flex;align-items:center;gap:8px;"><div class="muted small">${left} ост.</div>${menuMarkup()}</div></div>
 
   <div class="sec-title" style="margin-top:0">Задачи</div>
 
@@ -1409,7 +1414,7 @@ function viewFinance(){
   const recentExp = state.expenses.slice(0, 20);
 
   return `
-  <div class="page-head"><h1>Финансы</h1></div>
+  <div class="page-head"><h1>Финансы</h1>${menuMarkup()}</div>
 
   <!-- СЧЕТ -->
   <div class="card" style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;" data-act="edit-balance">
