@@ -2076,7 +2076,7 @@ function render(){
   if(asf) asf.onsubmit=e=>{
     e.preventDefault();
     const v=document.getElementById('actsecInput').value.trim(); if(!v) return;
-    if(state.activitySections.some(s=>s.name.toLowerCase()===v.toLowerCase())){ alert('Уже есть'); return; }
+    if(state.activitySections.some(s=>s.name.toLowerCase()===v.toLowerCase())){ uiAlert('Такой раздел уже существует.'); return; }
     state.activitySections.push({id:uid(),name:v}); save(); render();
   };
 
@@ -2253,7 +2253,7 @@ function openModal(type, id) {
       }
     } else if (type === 'debt') {
       const d = state.debts.find(x=>x.id===id);
-      if (!Number.isFinite(amt) || amt <= 0) { alert('Укажи сумму больше нуля.'); return; }
+      if (!Number.isFinite(amt) || amt <= 0) { uiAlert('Укажи сумму больше нуля.', 'Проверь сумму'); return; }
       if (d) {
         d.name = name || d.name;
         if (d.isPaid) state.accountBalance += d.amount - amt;
@@ -2261,7 +2261,7 @@ function openModal(type, id) {
       }
     } else if (type === 'income') {
       const i = state.incomes.find(x=>x.id===id);
-      if (!Number.isFinite(amt) || amt <= 0) { alert('Укажи сумму больше нуля.'); return; }
+      if (!Number.isFinite(amt) || amt <= 0) { uiAlert('Укажи сумму больше нуля.', 'Проверь сумму'); return; }
       if (i) {
         i.name = name || i.name;
         if (i.isReceived) state.accountBalance += amt - i.amount;
@@ -2308,7 +2308,7 @@ async function handle(act,id){
     case 'stop': stopTimer(now); break;
     case 'session-edit': openModal('session-edit', id); return;
     case 'sess-del': 
-      if(confirm('Удалить эту запись времени?')) {
+      if (await uiConfirm('Удалить эту запись времени?')) {
         state.sessions = state.sessions.filter(s=>s.id!==id); 
         save(); openModal('session-edit', modalContext.id);
       }
