@@ -347,8 +347,6 @@ html[data-theme="light"] select.sel { background-image: var(--chevron-light); }
 .chip.chip-add{width:44px;min-width:44px;justify-content:center;padding:0;border-style:dashed;font-size:1.35rem;color:var(--accent);background:transparent;}
 .chip .chip-x{margin-left:2px;color:var(--text-muted);font-size:1.1rem;display:grid;place-items:center;width:24px;height:24px;border-radius:6px}
 .chip.on .chip-x{color:var(--accent-fg); opacity: 0.6;}
-.desktop-status-only{display:none!important}
-@media (min-width:760px){.menu-item.desktop-status-only{display:flex!important}}
 
 .tabbar{
   position:fixed;left:0;right:0;bottom:0;display:flex;
@@ -1451,39 +1449,6 @@ function selectStatus(id){
   save(); render();
 }
 
-let statusWindow = null;
-function openStatusWindow() {
-  const popupUrl = new URL('status.html?v=3', window.location.href).href;
-  if (statusWindow && !statusWindow.closed) {
-    statusWindow.focus();
-    statusWindow.postMessage({ type: 'zhiza:refresh' }, window.location.origin);
-    return;
-  }
-  statusWindow = window.open(
-    popupUrl,
-    'zhiza-status-window',
-    'popup=yes,width=320,height=100,resizable=yes,scrollbars=no'
-  );
-  if (!statusWindow) {
-    showCloudNotice('Окно не открылось', 'Разреши всплывающие окна для сайта Жиза и нажми ещё раз.');
-    return;
-  }
-  statusWindow.focus();
-}
-window.addEventListener('message', function(event) {
-  if (event.origin !== window.location.origin || event.source !== statusWindow) return;
-  const message = event.data;
-  if (!message || message.type !== 'zhiza:select-status') return;
-  const id = String(message.id || '');
-  if (id === '__idle') {
-    selectStatus('__idle');
-    return;
-  }
-  if (state && state.activities.some(activity => activity.id === id)) {
-    selectStatus(id);
-  }
-}, false);
-
 const sectionName=id=>{ const s=state.sections.find(x=>x.id===id); return s?s.name:''; };
 
 function toggleMenu() { document.getElementById('burgerMenu').classList.toggle('open'); }
@@ -1509,7 +1474,6 @@ function menuMarkup(){
     <button class="menu-btn" type="button" data-act="toggle-menu" aria-label="Открыть меню" aria-haspopup="true" aria-controls="burgerMenu">☰</button>
     <div class="menu-dropdown" id="burgerMenu">
       <button class="menu-item" type="button" onclick="openCloudAuth(); document.getElementById('burgerMenu').classList.remove('open')"><span class="emoji">👤</span> Личный кабинет</button>
-      <button class="menu-item desktop-status-only" type="button" onclick="openStatusWindow(); document.getElementById('burgerMenu').classList.remove('open')"><span class="emoji">◉</span> Окно статусов</button>
       <div class="menu-divider"></div>
       <button class="menu-item" type="button" onclick="exportData()"> <span class="emoji">📤</span> Экспорт</button>
       <button class="menu-item" type="button" onclick="document.getElementById('importInput').click()"><span class="emoji">📥</span> Импорт</button>
