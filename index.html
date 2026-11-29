@@ -23,7 +23,7 @@ html[data-theme="dark"]{
   
   --text:             #F2F2F2; 
   --text-secondary:   rgba(242, 242, 242, 0.6);
-  --text-muted:       rgba(242, 242, 242, 0.35);
+  --text-muted:       rgba(242, 242, 242, 0.52);
   
   --accent:           #F8FAFC; 
   --accent-glow:      rgba(248, 250, 252, 0.15);
@@ -57,7 +57,7 @@ html[data-theme="light"]{
   
   --text:             #1c1c22;
   --text-secondary:   rgba(28, 28, 34, 0.6);
-  --text-muted:       rgba(28, 28, 34, 0.35);
+  --text-muted:       rgba(28, 28, 34, 0.55);
   
   --accent:           #1c1c22;
   --accent-glow:      rgba(28, 28, 34, 0.15);
@@ -110,7 +110,10 @@ body{
 
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--radius-sm)}
 svg{max-width:100%;display:block}
-button{font-family:inherit; cursor:pointer;}
+button{font-family:inherit;cursor:pointer;touch-action:manipulation}
+button:disabled{cursor:wait;opacity:.6}
+a,input,select,textarea{touch-action:manipulation}
+@media (hover:hover){button:not(:disabled):hover{filter:brightness(1.06)}}
 
 #content{max-width:var(--content-max);margin:0 auto;padding:var(--space-4) var(--space-4) var(--space-6)}
 .top{display:flex;align-items:center;justify-content:space-between;margin:var(--space-2) 0 var(--space-5);gap:var(--space-3); position: relative;}
@@ -319,17 +322,18 @@ html[data-theme="light"] select.sel { background-image: var(--chevron-light); }
 .row-title{font-size:.95rem;line-height:1.4;font-weight:400; word-break:break-word; overflow-wrap:anywhere;}
 .row.done .row-title{color:var(--text-muted);text-decoration:line-through; opacity: 0.6;}
 
-.priority-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; border: 1px solid var(--border-light); cursor: pointer; background: transparent; transition: all 0.2s; margin-top: 8px; }
-.check{width:22px;height:22px;box-sizing:border-box;border-radius:var(--radius-pill);border:1.5px solid var(--border-light);background:transparent;display:grid;place-items:center;flex:0 0 22px;padding:0;transition:all .2s;cursor:pointer;margin-top:0;align-self:center;}
-.x{background:none;border:0;color:var(--text-muted);font-size:1.2rem;line-height:1;padding:0; width:32px; height:32px; display:grid;place-items:center;border-radius:var(--radius-sm); transition:color .15s, background-color .15s; flex-shrink:0; margin-top: 1px;}
-.edit-btn{background:none;border:0;color:var(--text-muted);font-size:1rem;line-height:1;padding:0; width:32px; height:32px; display:grid;place-items:center;border-radius:var(--radius-sm); transition:color .15s; flex-shrink:0; margin-top: 4px;}
-.icon-btn{background:none;border:0;color:var(--text-muted);font-size:1.1rem;line-height:1;padding:0; width:32px; height:32px; display:grid;place-items:center;border-radius:var(--radius-sm); transition:color .15s; flex-shrink:0; margin-top: 4px;}
-
-.priority-dot.p1 { background: var(--success); border-color: var(--success); }
-.priority-dot.p2 { background: var(--warn); border-color: var(--warn); }
-.priority-dot.p3 { background: var(--danger); border-color: var(--danger); }
-.check.on{background:var(--accent);border-color:var(--accent);}
-.check.on::after{content:'';display:block;width:9px;height:5px;border-left:2px solid var(--accent-fg);border-bottom:2px solid var(--accent-fg);transform:rotate(-45deg);}
+.priority-dot{position:relative;width:36px;height:44px;flex:0 0 36px;margin:0 -4px;border:0;border-radius:var(--radius-sm);background:transparent;display:grid;place-items:center;cursor:pointer;padding:0}
+.priority-dot::before{content:'';width:13px;height:13px;border-radius:50%;border:1px solid var(--border-light);background:transparent;transition:all .2s}
+.priority-dot.p1::before{background:var(--success);border-color:var(--success)}
+.priority-dot.p2::before{background:var(--warn);border-color:var(--warn)}
+.priority-dot.p3::before{background:var(--danger);border-color:var(--danger)}
+.check{position:relative;width:44px;height:44px;box-sizing:border-box;border:0;border-radius:var(--radius-sm);background:transparent;display:grid;place-items:center;flex:0 0 44px;padding:0;transition:background-color .2s;cursor:pointer;margin:0 -8px;align-self:center}
+.check::before{content:'';width:22px;height:22px;box-sizing:border-box;border-radius:var(--radius-pill);border:1.5px solid var(--border-light);background:transparent;transition:all .2s}
+.check.on::before{background:var(--accent);border-color:var(--accent)}
+.check.on::after{content:'';position:absolute;width:9px;height:5px;border-left:2px solid var(--accent-fg);border-bottom:2px solid var(--accent-fg);transform:rotate(-45deg)}
+.x,.edit-btn,.icon-btn{background:none;border:0;color:var(--text-muted);font-size:1.1rem;line-height:1;padding:0;width:44px;height:44px;min-width:44px;display:grid;place-items:center;border-radius:var(--radius-sm);transition:color .15s,background-color .15s;flex-shrink:0;margin:0 -6px}
+.x:hover{color:var(--danger);background:var(--danger-bg)}
+.edit-btn:hover,.icon-btn:hover{color:var(--accent);background:var(--surface-alt)}
 .x:hover{color:var(--danger);background:var(--danger-bg)}
 .edit-btn:hover, .icon-btn:hover{color:var(--accent);}
 
@@ -337,12 +341,12 @@ html[data-theme="light"] select.sel { background-image: var(--chevron-light); }
 .chips::-webkit-scrollbar{display:none}
 .chip{
   flex:0 0 auto;background:var(--surface);border:1px solid var(--border);color:var(--text);
-  border-radius:var(--radius-md);padding:0 var(--space-3); height: 36px;
+  border-radius:var(--radius-md);padding:0 var(--space-3); height: 44px;
   font:inherit;font-size:.85rem;font-weight:500;display:inline-flex;gap:var(--space-2);align-items:center;
   transition:all .2s; backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
 }
 .chip.on{background:var(--accent-grad);color:var(--accent-fg);border-color:transparent;}
-.chip .chip-x{margin-left:2px; color:var(--text-muted); font-size:1.1rem; display:grid; place-items:center; width: 20px; height: 20px;}
+.chip .chip-x{margin-left:2px;color:var(--text-muted);font-size:1.1rem;display:grid;place-items:center;width:24px;height:24px;border-radius:6px}
 .chip.on .chip-x{color:var(--accent-fg); opacity: 0.6;}
 
 .tabbar{
@@ -353,10 +357,12 @@ html[data-theme="light"] select.sel { background-image: var(--chevron-light); }
   padding-bottom:env(safe-area-inset-bottom); z-index:50;
 }
 .tabbar button{
-  flex:1;background:none;border:0;color:var(--text-muted);
-  display:flex; align-items:center; justify-content:center;
-  height: 60px; cursor:pointer; transition:color .2s;
+  flex:1;min-width:44px;background:none;border:0;color:var(--text-muted);
+  display:flex;align-items:center;justify-content:center;
+  min-height:60px;cursor:pointer;transition:color .2s,background-color .2s;
 }
+.tabbar button:focus-visible{outline-offset:-4px}
+.tabbar button:active{background:var(--surface-alt)}
 .tabbar button span { font-size: 1.5rem; transition: transform 0.2s; font-weight: 500;}
 .tabbar button.on{color:var(--accent);}
 .tabbar button.on span{transform:translateY(-2px) scale(1.1); filter:drop-shadow(0 2px 6px var(--accent-glow));}
@@ -398,11 +404,22 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
 .modal-title { font-size: 1.2rem; font-weight: 600; margin-bottom: 16px; color: var(--text); }
 .modal-input { width: 100%; margin-bottom: 12px; }
 .modal-actions { display: flex; gap: 8px; margin-top: 16px; }
-.modal-btn { flex: 1; padding: 12px; border-radius: var(--radius-md); font-weight: 500; font-size: 0.95rem; }
+.modal-btn{flex:1;min-height:48px;padding:12px;border-radius:var(--radius-md);font-weight:500;font-size:.95rem}
 .modal-btn.primary { background: var(--accent-grad); color: var(--accent-fg); border: none; }
 .modal-btn.ghost { background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); }
 
-@media (prefers-reduced-motion: reduce){*{transition:none !important;animation:none !important}}
+/* Переходы между разделами */
+#content.page-motion{will-change:opacity,transform}
+#content.page-motion.motion-next{animation:page-in-next .24s cubic-bezier(.2,.7,.2,1) both}
+#content.page-motion.motion-prev{animation:page-in-prev .24s cubic-bezier(.2,.7,.2,1) both}
+#content.page-motion.motion-fade{animation:page-in-fade .18s ease-out both}
+@keyframes page-in-next{from{opacity:.55;transform:translateX(18px)}to{opacity:1;transform:translateX(0)}}
+@keyframes page-in-prev{from{opacity:.55;transform:translateX(-18px)}to{opacity:1;transform:translateX(0)}}
+@keyframes page-in-fade{from{opacity:.65;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto !important;transition:none !important;animation:none !important}
+  #content.page-motion{will-change:auto}
+}
 
 /* Облачная синхронизация */
 #cloud-access{position:fixed;top:12px;right:12px;z-index:1200;display:flex;align-items:center;gap:7px}
@@ -415,7 +432,7 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
 #cloud-auth .auth-card{position:relative;width:min(100%,390px);background:var(--surface-solid);color:var(--text);border:1px solid var(--border-light);border-radius:20px;padding:24px;box-shadow:0 20px 70px rgba(0,0,0,.4)}
 #cloud-auth .auth-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px}
 #cloud-auth h2{font-size:20px;font-weight:600;margin:0}
-#cloud-close-btn{width:34px;height:34px;flex:0 0 34px;border:0;border-radius:10px;background:var(--surface-alt);color:var(--text-secondary);font-size:24px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#cloud-close-btn{width:44px;height:44px;flex:0 0 44px;border:0;border-radius:10px;background:var(--surface-alt);color:var(--text-secondary);font-size:24px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
 #cloud-close-btn:hover{color:var(--text);background:var(--border-light)}
 #cloud-close-btn:focus-visible,#cloud-auth button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #cloud-auth p{font-size:13px;color:var(--text-secondary);margin:0 0 16px}
@@ -425,7 +442,7 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
 #cloud-auth-choice button.secondary{background:var(--surface-alt);color:var(--text);border:1px solid var(--border-light)}
 #cloud-password-wrap{position:relative;margin:0 0 10px}
 #cloud-password-wrap input{padding-right:86px}
-#cloud-password-toggle{position:absolute;right:9px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--text-secondary);font:inherit;font-size:12px;padding:8px 4px;cursor:pointer}
+#cloud-password-toggle{position:absolute;right:5px;top:50%;transform:translateY(-50%);min-width:44px;min-height:44px;border:0;background:transparent;color:var(--text-secondary);font:inherit;font-size:12px;padding:8px 4px;cursor:pointer}
 #cloud-password-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
 #cloud-auth .auth-actions{display:flex;gap:8px}
 #cloud-auth .auth-actions button{flex:1;min-height:44px;border:0;border-radius:12px;padding:12px;font:inherit;font-size:14px;background:var(--accent-grad);color:var(--accent-fg)}
@@ -447,10 +464,10 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
   <button type="button" onclick="openCloudAuth()"><span id="cloud-dot"></span><span id="cloud-label">Локально</span></button>
 </div>
 <div id="cloud-notice" role="status" aria-live="polite"></div>
-<div id="cloud-auth" onclick="if(event.target===this)closeCloudAuth()">
+<div id="cloud-auth" role="dialog" aria-modal="true" aria-labelledby="cloud-auth-title" onclick="if(event.target===this)closeCloudAuth()">
   <div class="auth-card">
     <div class="auth-header">
-      <h2>Авторизация</h2>
+      <h2 id="cloud-auth-title">Авторизация</h2>
       <button id="cloud-close-btn" type="button" onclick="closeCloudAuth()" aria-label="Закрыть" title="Закрыть">×</button>
     </div>
     <p id="cloud-auth-intro">Создай аккаунт, чтобы сохранить данные Жизы в облаке и синхронизировать их между устройствами. Если аккаунт уже есть — просто войди. Нужны только логин и пароль, почта не требуется.</p>
@@ -473,7 +490,7 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
 
 
 <!-- МОДАЛЬНОЕ ОКНО -->
-<div id="edit-modal" class="modal-overlay">
+<div id="edit-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
   <div class="modal-box">
     <div class="modal-title" id="modal-title">Редактирование</div>
     <div id="modal-body"></div>
@@ -486,7 +503,7 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
 
 <main id="content" role="main"></main>
 
-<nav class="tabbar" id="tabbar">
+<nav class="tabbar" id="tabbar" aria-label="Основные разделы">
   <button data-tab="dash" aria-label="Дашборд"><span>◉</span></button>
   <button data-tab="time" aria-label="Время"><span>⏱</span></button>
   <button data-tab="tasks" aria-label="Задачи"><span>✓</span></button>
@@ -501,6 +518,7 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
 const KEY = 'lifeos_v1';
 const uid=()=>Math.random().toString(36).slice(2,9);
 let state = null;
+let nextPageMotion = null;
 let editingTaskId = null;
 let modalContext = null;
 
@@ -1537,13 +1555,24 @@ function viewFinance(){
 function render(){
   if(!state) return;
   const c=document.getElementById('content');
-  c.innerHTML = state.tab==='dash'?viewDash() 
-              : state.tab==='time'?viewTime() 
-              : state.tab==='tasks'?viewTasks() 
+  c.innerHTML = state.tab==='dash'?viewDash()
+              : state.tab==='time'?viewTime()
+              : state.tab==='tasks'?viewTasks()
               : viewFinance();
-  
+
+  if(nextPageMotion){
+    const motion=nextPageMotion;
+    nextPageMotion=null;
+    c.classList.remove('page-motion','motion-next','motion-prev','motion-fade');
+    c.classList.add('page-motion','motion-'+motion);
+    c.addEventListener('animationend',()=>c.classList.remove('page-motion','motion-'+motion),{once:true});
+  }
+
   document.querySelectorAll('.tabbar button').forEach(b=>{
-    b.classList.toggle('on', b.dataset.tab===state.tab);
+    const active=b.dataset.tab===state.tab;
+    b.classList.toggle('on',active);
+    if(active) b.setAttribute('aria-current','page');
+    else b.removeAttribute('aria-current');
   });
 
   if (editingTaskId) {
@@ -2021,10 +2050,19 @@ document.body.addEventListener('click',e=>{
   }
 });
 
+function navigateToTab(tab,motion='fade'){
+  if(!state || !['dash','time','tasks','finance'].includes(tab) || tab===state.tab) return;
+  if(editingTaskId) editingTaskId=null;
+  state.tab=tab;
+  nextPageMotion=motion;
+  save();render();window.scrollTo(0,0);
+}
+
 document.getElementById('tabbar').addEventListener('click',e=>{
-  const b=e.target.closest('button'); if(!b || !state) return;
-  if(editingTaskId) { editingTaskId = null; }
-  state.tab=b.dataset.tab; save(); render(); window.scrollTo(0,0);
+  const b=e.target.closest('button[data-tab]');if(!b||!state)return;
+  const tabs=['dash','time','tasks','finance'];
+  const direction=tabs.indexOf(b.dataset.tab)>tabs.indexOf(state.tab)?'next':'prev';
+  navigateToTab(b.dataset.tab,direction);
 });
 
 let touchStartX = 0;
@@ -2064,13 +2102,9 @@ document.addEventListener('touchend', e => {
     const currentIndex = tabs.indexOf(state.tab);
 
     if (dx > 0 && currentIndex > 0) {
-      if(editingTaskId) editingTaskId = null;
-      state.tab = tabs[currentIndex - 1];
-      save(); render(); window.scrollTo(0, 0);
+      navigateToTab(tabs[currentIndex - 1],'prev');
     } else if (dx < 0 && currentIndex < tabs.length - 1) {
-      if(editingTaskId) editingTaskId = null;
-      state.tab = tabs[currentIndex + 1];
-      save(); render(); window.scrollTo(0, 0);
+      navigateToTab(tabs[currentIndex + 1],'next');
     }
   }
 }, { passive: true });
