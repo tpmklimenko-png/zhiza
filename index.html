@@ -213,56 +213,65 @@ button{font-family:inherit; cursor:pointer;}
 .dd-item.on{background:var(--accent-glow);color:var(--accent);font-weight:500}
 .dd-item .check{color:var(--accent);}
 
-/* Улучшенные формы */
-.form-row { display: flex; gap: 8px; width: 100%; align-items: center; }
+/* ============ ИДЕАЛЬНЫЕ ФОРМЫ ============ */
+.form-col { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.form-row { display: flex; gap: 8px; width: 100%; align-items: stretch; }
 .form-row > * { min-width: 0; }
-.inline{display:flex;gap:var(--space-2);margin-bottom:0; align-items: center; flex-wrap: nowrap;}
-.inline > * { min-width: 0; }
+.inline { display: flex; gap: 8px; align-items: stretch; width: 100%; }
 
-.inline input, .form-row input, .modal-input {
-  flex:1 1 auto; min-width: 0; background:var(--input-bg); border:1px solid var(--input-border);
-  border-radius:var(--radius-md); padding:0 var(--space-3); color:var(--text); font:inherit; outline:none;
-  height:var(--tap-comfort); transition:all .2s;
+input, select, textarea, .modal-input {
+  box-sizing: border-box;
+  height: var(--tap-comfort);
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-md);
+  color: var(--text);
+  font: inherit;
+  padding: 0 var(--space-3);
+  outline: none;
+  transition: all .2s;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
 }
 
-/* Стилизация нативных полей даты */
-input[type="date"] {
-  flex: 1 1 auto; min-width: 0;
-  background: var(--input-bg); border: 1px solid var(--input-border);
-  border-radius: var(--radius-md); padding: 0 var(--space-3); color: var(--text); font: inherit; outline: none;
-  height: var(--tap-comfort); transition: all .2s;
-  -webkit-appearance: none; appearance: none;
-  display: flex; align-items: center; position: relative;
+input:focus, select:focus, .modal-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+input::placeholder { color: var(--text-muted); }
+
+/* Нативные даты и время */
+input[type="date"], input[type="time"] {
+  display: flex;
+  align-items: center;
+  padding-right: var(--space-2);
+}
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator {
   cursor: pointer;
+  opacity: 0.6;
+  padding: 4px;
 }
-input[type="date"]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
-input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.6; cursor: pointer; filter: invert(1); }
-html[data-theme="light"] input[type="date"]::-webkit-calendar-picker-indicator { filter: none; }
-
-/* Плейсхолдер для пустой даты (требует атрибут required) */
-input[type="date"]:not(:focus):not(:valid) { color: transparent; }
-input[type="date"]:not(:focus):not(:valid)::before {
-  content: attr(data-placeholder);
-  color: var(--text-muted);
-  position: absolute; left: var(--space-3); top: 50%; transform: translateY(-50%);
-  pointer-events: none;
+html[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator,
+html[data-theme="dark"] input[type="time"]::-webkit-calendar-picker-indicator {
+  filter: invert(1);
 }
 
-.inline input:focus, .form-row input:focus, .modal-input:focus, input[type="date"]:focus {border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-glow)}
-.inline input::placeholder, .form-row input::placeholder, .modal-input::placeholder{color:var(--text-muted)}
-.price-in{flex:0 0 80px !important; text-align: center;}
-
-.sel{
-  background:var(--input-bg); border:1px solid var(--input-border); border-radius:var(--radius-md);
-  padding:0 var(--space-2); color:var(--text); font:inherit; outline:none;
-  flex:0 0 auto; height:var(--tap-comfort);
-  appearance:none; -webkit-appearance:none;
-  background-image:var(--chevron-dark); background-repeat:no-repeat; background-position:right 8px center;
-  padding-right:24px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+/* Селекты */
+select.sel {
+  background-image: var(--chevron-dark);
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 32px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-html[data-theme="light"] .sel{background-image:var(--chevron-light)}
-.sel:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-glow)}
+html[data-theme="light"] select.sel { background-image: var(--chevron-light); }
 
+/* Кнопки */
 .btn{
   flex: 0 0 auto; width: var(--tap-comfort); height: var(--tap-comfort);
   background:var(--accent-grad); color:var(--accent-fg); border:0; border-radius:var(--radius-md);
@@ -277,6 +286,7 @@ html[data-theme="light"] .sel{background-image:var(--chevron-light)}
 .btn.ghost:active{background:var(--surface-hover)}
 .btn-full { width: 100%; height: var(--tap-comfort); font-size: 0.95rem; }
 
+/* ============ ОСТАЛЬНОЕ ============ */
 .grid3{display:grid;grid-template-columns:repeat(3, 1fr);gap:var(--space-2);margin-bottom:var(--space-3)}
 .mini{
   background:var(--surface);border:1px solid var(--border);border-top-color: var(--border-top);border-radius:var(--radius-md);
@@ -302,18 +312,18 @@ html[data-theme="light"] .sel{background-image:var(--chevron-light)}
 .stack{display:flex;height:6px;border-radius:var(--radius-pill);overflow:hidden;background:var(--input-bg);margin:var(--space-3) 0 var(--space-2);}
 .stack div{height:100%}
 
-/* Выравнивание строк */
 .row{display:flex;align-items:flex-start;gap:var(--space-2);padding:var(--space-2) 0;min-height:var(--tap-comfort)}
 .row + .row{border-top:1px solid var(--border)}
 .row-ico{width:36px;height:36px;border-radius:var(--radius-sm);display:grid;place-items:center;font-size:1.2rem;flex:0 0 auto;background:var(--surface-alt); margin-top: 2px;}
 .row-main{flex:1;min-width:0; cursor: pointer; padding: 4px 0;}
-.row-title{font-size:.95rem;line-height:1.4;font-weight:400; word-break: break-word; overflow-wrap: anywhere;}
+.row-title{font-size:.95rem;line-height:1.4;font-weight:400; word-break:break-word; overflow-wrap:anywhere;}
 .row.done .row-title{color:var(--text-muted);text-decoration:line-through; opacity: 0.6;}
 
 .priority-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; border: 1px solid var(--border-light); cursor: pointer; background: transparent; transition: all 0.2s; margin-top: 8px; }
 .check{width:22px;height:22px;border-radius:var(--radius-pill);border:1.5px solid var(--border-light);background:transparent;flex:0 0 auto;padding:0; transition:all .2s; cursor:pointer; margin-top: 4px;}
 .x{background:none;border:0;color:var(--text-muted);font-size:1.2rem;line-height:1;padding:0; width:32px; height:32px; display:grid;place-items:center;border-radius:var(--radius-sm); transition:color .15s, background-color .15s; flex-shrink:0; margin-top: 1px;}
 .edit-btn{background:none;border:0;color:var(--text-muted);font-size:1rem;line-height:1;padding:0; width:32px; height:32px; display:grid;place-items:center;border-radius:var(--radius-sm); transition:color .15s; flex-shrink:0; margin-top: 4px;}
+.icon-btn{background:none;border:0;color:var(--text-muted);font-size:1.1rem;line-height:1;padding:0; width:32px; height:32px; display:grid;place-items:center;border-radius:var(--radius-sm); transition:color .15s; flex-shrink:0; margin-top: 4px;}
 
 .priority-dot.p1 { background: var(--success); border-color: var(--success); }
 .priority-dot.p2 { background: var(--warn); border-color: var(--warn); }
@@ -321,7 +331,7 @@ html[data-theme="light"] .sel{background-image:var(--chevron-light)}
 .check.on{background:var(--accent);border-color:var(--accent);}
 .check.on::after{content:'';display:block;width:10px;height:6px;border-left:2px solid var(--accent-fg);border-bottom:2px solid var(--accent-fg);transform:rotate(-45deg) translate(1px, -1px);}
 .x:hover{color:var(--danger);background:var(--danger-bg)}
-.edit-btn:hover{color:var(--accent);}
+.edit-btn:hover, .icon-btn:hover{color:var(--accent);}
 
 .chips{display:flex;gap:var(--space-2);overflow-x:auto;padding:2px 0 var(--space-3);scrollbar-width:none;}
 .chips::-webkit-scrollbar{display:none}
@@ -357,6 +367,8 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
 .sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-1)}
 .sec-name{font-size:.75rem;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.06em;font-weight:500}
 .tag{display:inline-block;font-size:.65rem;color:var(--text-secondary);background:var(--surface-alt);border-radius:4px;padding:2px 6px;margin-left:var(--space-2);vertical-align:1px;font-weight:500;border:1px solid var(--border); white-space: nowrap;}
+.tag.deadline { color: var(--warn); border-color: rgba(234,179,8,0.3); background: rgba(234,179,8,0.1); }
+.tag.deadline.overdue { color: var(--danger); border-color: var(--danger-border); background: var(--danger-bg); }
 
 /* FINANCE */
 .finance-dashboard { 
@@ -382,7 +394,7 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
 .inline-edit { width: 100%; background: var(--surface-alt); border: 1px solid var(--accent); border-radius: var(--radius-sm); padding: 4px 8px; color: var(--text); font: inherit; outline: none; }
 .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 1000; display: none; align-items: center; justify-content: center; padding: 20px; }
 .modal-overlay.open { display: flex; }
-.modal-box { background: var(--surface-solid); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; width: 100%; max-width: 400px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
+.modal-box { background: var(--surface-solid); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; width: 100%; max-width: 400px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); max-height: 90vh; overflow-y: auto;}
 .modal-title { font-size: 1.2rem; font-weight: 600; margin-bottom: 16px; color: var(--text); }
 .modal-input { width: 100%; margin-bottom: 12px; }
 .modal-actions { display: flex; gap: 8px; margin-top: 16px; }
@@ -485,17 +497,15 @@ function initState() {
     }
   }
 
-  // Страховка от старых данных без даты
   state.payments.forEach(p => { if (!p.date) p.date = ''; });
   state.incomes.forEach(i => { if (!i.date) i.date = ''; });
-
-  state.activities.forEach(a=>{
-    if(!a.section || !state.activitySections.some(s=>s.id===a.section)) a.section = state.activitySections[0].id;
-    if(!a.emoji) a.emoji = '✦'; 
-  });
+  
+  state.sessions.forEach(s => { if (!s.id) s.id = uid(); });
+  
   state.tasks.forEach(t=>{
     if(!t.section || !state.sections.some(s=>s.id===t.section)) t.section = state.sections[0].id;
     if(t.priority === undefined) t.priority = 0;
+    if(t.deadline === undefined) t.deadline = '';
   });
 }
 
@@ -673,7 +683,7 @@ function totalsToday(){
 
 function stopTimer(end=Date.now()){
   if(state.current){
-    state.sessions.push({activityId:state.current.activityId,start:state.current.start,end});
+    state.sessions.push({id:uid(), activityId:state.current.activityId, start:state.current.start, end});
     state.current=null;
   }
 }
@@ -694,6 +704,17 @@ function toggleMenu() { document.getElementById('burgerMenu').classList.toggle('
 function toggleDropdown(){
   document.getElementById('statusMenu').classList.toggle('open');
   document.getElementById('statusTrigger').classList.toggle('open');
+}
+
+function formatDeadline(dlStr) {
+  if(!dlStr) return '';
+  const dl = new Date(dlStr);
+  const now = new Date(); now.setHours(0,0,0,0);
+  const dlDay = new Date(dl); dlDay.setHours(0,0,0,0);
+  
+  if (dlDay < now) return `<span class="tag deadline overdue">Просрочено</span>`;
+  if (dlDay.getTime() === now.getTime()) return `<span class="tag deadline">Сегодня</span>`;
+  return `<span class="tag deadline">${dl.toLocaleDateString('ru-RU', {day:'numeric', month:'short'})}</span>`;
 }
 
 function viewDash(){
@@ -797,7 +818,7 @@ function viewDash(){
         <div class="row">
           <div class="row-ico" style="background:${s.a.color}22">${s.a.emoji}</div>
           <div class="row-main"><div class="row-title">${esc(s.a.name)}</div></div>
-          <div class="muted small">${fmtShort(s.ms)}</div>
+          <div class="muted small" style="margin-top:4px;">${fmtShort(s.ms)}</div>
         </div>`).join('')}
     `:`<div class="empty">Нет данных за сегодня.</div>`}
   </div>`;
@@ -820,6 +841,7 @@ function viewTime(){
         <div class="row-title">${esc(a.name)}</div>
         <div class="muted small">${isCur?`<span data-live>${fmtClock(Date.now()-state.current.start)}</span>`:fmtShort(totals[a.id]||0)}</div>
       </div>
+      <button class="icon-btn" data-act="session-edit" data-id="${a.id}" title="Редактировать сессии">⏱</button>
       <button class="pill" data-act="${isCur?'stop':'start'}" data-id="${a.id}" style="display:grid;place-items:center;width:36px;height:36px;padding:0;border-radius:var(--radius-md);background:var(--surface-alt);border:1px solid var(--border);color:var(--text); margin-top:4px;">
         ${isCur?'■':'▶'}
       </button>
@@ -842,9 +864,9 @@ function viewTime(){
 
   <div class="card">
     <div class="muted small" style="margin-bottom:var(--space-3)">Добавить действие</div>
-    <form id="actForm" class="inline">
-      <input id="actName" placeholder="Название" maxlength="24" autocomplete="off">
-      <select id="actSection" class="sel">
+    <form id="actForm" class="form-row">
+      <input id="actName" placeholder="Название" maxlength="24" autocomplete="off" style="flex:2;">
+      <select id="actSection" class="sel" style="flex:1;">
         ${state.activitySections.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}
       </select>
       <button class="btn">+</button>
@@ -853,7 +875,7 @@ function viewTime(){
 
   <div class="card">
     <div class="muted small" style="margin-bottom:var(--space-3)">Новый раздел</div>
-    <form id="actsecForm" class="inline">
+    <form id="actsecForm" class="form-row">
       <input id="actsecInput" placeholder="Название" maxlength="20" autocomplete="off">
       <button class="btn text-btn ghost">Создать</button>
     </form>
@@ -862,7 +884,17 @@ function viewTime(){
 
 function viewTasks(){
   const f=state.taskFilter;
-  const list = f==='all' ? state.tasks : state.tasks.filter(t=>t.section===f);
+  let list = f==='all' ? [...state.tasks] : state.tasks.filter(t=>t.section===f);
+  
+  // Сортировка: сначала невыполненные, потом по дедлайну (без дедлайна в конце), потом по дате создания
+  list.sort((a,b) => {
+    if(a.done !== b.done) return a.done ? 1 : -1;
+    if(a.deadline && b.deadline) return a.deadline.localeCompare(b.deadline);
+    if(a.deadline) return -1;
+    if(b.deadline) return 1;
+    return b.ts - a.ts;
+  });
+
   const left=list.filter(t=>!t.done).length;
   const defaultSec = f!=='all' && state.sections.some(s=>s.id===f) ? f : state.sections[0].id;
   const wishLeft = state.backlog.filter(b=>!b.done);
@@ -884,12 +916,17 @@ function viewTasks(){
     }).join('')}
   </div>
 
-  <form id="taskForm" class="inline" style="margin-bottom:var(--space-4)">
-    <input id="taskInput" placeholder="Что сделать?" autocomplete="off">
-    <select id="taskSection" class="sel">
-      ${state.sections.map(s=>`<option value="${s.id}" ${s.id===defaultSec?'selected':''}>${esc(s.name)}</option>`).join('')}
-    </select>
-    <button class="btn">+</button>
+  <form id="taskForm" class="form-col" style="margin-bottom:var(--space-4)">
+    <div class="form-row">
+      <input id="taskInput" placeholder="Что сделать?" autocomplete="off" style="flex:2;">
+      <input id="taskDeadline" type="date" style="flex:1; max-width:130px;">
+      <button class="btn" style="flex:0 0 48px;">+</button>
+    </div>
+    <div class="form-row">
+      <select id="taskSection" class="sel" style="flex:1;">
+        ${state.sections.map(s=>`<option value="${s.id}" ${s.id===defaultSec?'selected':''}>${esc(s.name)}</option>`).join('')}
+      </select>
+    </div>
   </form>
 
   <div class="card" style="padding:var(--space-2) var(--space-4);">
@@ -900,7 +937,7 @@ function viewTasks(){
         <div class="row-main" ${t.id !== editingTaskId ? `data-act="task-edit" data-id="${t.id}"` : ''}>
           ${t.id === editingTaskId 
             ? `<input type="text" class="inline-edit" value="${esc(t.text)}" id="task-edit-input" data-id="${t.id}" autocomplete="off">` 
-            : `<div class="row-title">${esc(t.text)}${f==='all'?`<span class="tag">${esc(sectionName(t.section))}</span>`:''}</div>`}
+            : `<div class="row-title">${esc(t.text)}${f==='all'?`<span class="tag">${esc(sectionName(t.section))}</span>`:''} ${formatDeadline(t.deadline)}</div>`}
         </div>
         <button class="x" data-act="task-del" data-id="${t.id}">×</button>
       </div>`).join(''):`<div class="empty">Список пуст</div>`}
@@ -908,17 +945,17 @@ function viewTasks(){
 
   <div class="card">
     <div class="muted small" style="margin-bottom:var(--space-3)">Новый раздел</div>
-    <form id="secForm" class="inline">
+    <form id="secForm" class="form-row">
       <input id="secInput" placeholder="Название" maxlength="20" autocomplete="off">
       <button class="btn text-btn ghost">Создать</button>
     </form>
   </div>
 
-  <div class="sec-title">Бэклог · ${wishLeft.length}${wishSum?' · '+wishSum.toLocaleString('ru-RU')+' ₽':''}</div>
+  <div class="sec-title">Вишлист · ${wishLeft.length}${wishSum?' · '+wishSum.toLocaleString('ru-RU')+' ₽':''}</div>
 
-  <form id="wishForm" class="inline" style="margin-bottom:var(--space-4)">
-    <input id="wishInput" placeholder="Что хочу / купить" autocomplete="off">
-    <input id="wishPrice" class="price-in" type="number" inputmode="numeric" placeholder="₽">
+  <form id="wishForm" class="form-row" style="margin-bottom:var(--space-4)">
+    <input id="wishInput" placeholder="Что хочу / купить" autocomplete="off" style="flex:1;">
+    <input id="wishPrice" class="price-in" type="number" inputmode="numeric" placeholder="₽" style="flex:0 0 80px;">
     <button class="btn">+</button>
   </form>
 
@@ -951,7 +988,6 @@ function viewFinance(){
   
   const totalExpected = state.incomes.filter(i => !i.isReceived).reduce((sum, i) => sum + i.amount, 0);
 
-  // Защита от сортировки undefined
   const upcoming = state.payments.filter(p => !p.isPaid).sort((a,b) => (a.date || '').localeCompare(b.date || ''));
   const nextPayments = upcoming.slice(0, 3);
   const recentExp = state.expenses.slice(0, 20);
@@ -994,7 +1030,7 @@ function viewFinance(){
 
   <div class="sec-title" style="margin-top:0">Потрачено</div>
   
-  <form id="expenseForm" style="display:flex; flex-direction:column; gap:8px; margin-bottom:var(--space-4);">
+  <form id="expenseForm" class="form-col" style="margin-bottom:var(--space-4);">
     <div class="form-row">
       <input id="expenseAmount" type="number" inputmode="numeric" placeholder="Сумма ₽" style="flex:1;">
       <select id="expenseCategory" class="sel" style="flex:2;">
@@ -1039,7 +1075,7 @@ function viewFinance(){
     </div>
   </div>
 
-  <form id="debtForm" style="display:flex; flex-direction:column; gap:8px; margin-bottom:var(--space-4);">
+  <form id="debtForm" class="form-col" style="margin-bottom:var(--space-4);">
     <input id="debtName" placeholder="Имя / Название банка" autocomplete="off">
     <div class="form-row">
       <input id="debtAmount" type="number" inputmode="numeric" placeholder="Сумма" style="flex:1;">
@@ -1075,12 +1111,11 @@ function viewFinance(){
     </div>
   </div>
 
-  <form id="incomeForm" style="display:flex; flex-direction:column; gap:8px; margin-bottom:var(--space-4);">
+  <form id="incomeForm" class="form-col" style="margin-bottom:var(--space-4);">
     <input id="incomeName" placeholder="Откуда (Зарплата, Ваня)" autocomplete="off">
     <div class="form-row">
       <input id="incomeAmount" type="number" inputmode="numeric" placeholder="Сумма" style="flex:1;">
-      <!-- required нужен для корректной работы кастомного плейсхолдера -->
-      <input id="incomeDate" type="date" data-placeholder="Дата" onclick="try{this.showPicker()}catch(e){}" required style="flex:1;">
+      <input id="incomeDate" type="date" onclick="try{this.showPicker()}catch(e){}" style="flex:1;">
     </div>
     <button class="btn btn-full ghost">Добавить</button>
   </form>
@@ -1110,9 +1145,9 @@ function viewFinance(){
       </div>
     `).join('')}
     <div style="padding-top:var(--space-2); border-top:1px solid var(--border); margin-top:var(--space-2);">
-      <form id="catForm" class="inline">
+      <form id="catForm" class="form-row">
         <input id="catName" placeholder="Название" maxlength="16" autocomplete="off" style="flex:1;">
-        <input id="catEmoji" placeholder="Эмодзи" maxlength="2" style="flex:0 0 60px; text-align:center;">
+        <input id="catEmoji" placeholder="Эмодзи" maxlength="2" style="flex:0 0 70px; text-align:center;">
         <button class="btn" style="flex:0 0 48px;">+</button>
       </form>
     </div>
@@ -1120,11 +1155,11 @@ function viewFinance(){
 
   <div class="sec-title">Добавить платеж</div>
   
-  <form id="paymentForm" style="display:flex; flex-direction:column; gap:8px; margin-bottom:var(--space-4);">
+  <form id="paymentForm" class="form-col" style="margin-bottom:var(--space-4);">
     <input id="paymentTitle" placeholder="Название (Кредит, ЖКХ)" autocomplete="off">
     <div class="form-row">
       <input id="paymentAmount" type="number" inputmode="numeric" placeholder="Сумма ₽" style="flex:1;">
-      <input id="paymentDate" type="date" data-placeholder="Дата" onclick="try{this.showPicker()}catch(e){}" required style="flex:1;">
+      <input id="paymentDate" type="date" onclick="try{this.showPicker()}catch(e){}" style="flex:1;">
     </div>
     <button class="btn btn-full ghost">Добавить</button>
   </form>
@@ -1157,7 +1192,6 @@ function render(){
     b.classList.toggle('on', b.dataset.tab===state.tab);
   });
 
-  // Инициализация инлайн-редактирования задач (с защитой от исчезновения кнопки удаления)
   if (editingTaskId) {
     const inp = document.getElementById('task-edit-input');
     if (inp) {
@@ -1166,16 +1200,12 @@ function render(){
       inp.onblur = () => {
         const id = inp.dataset.id;
         const val = inp.value;
-        // Задержка позволяет клику по кнопке "удалить" сработать до перерисовки
         setTimeout(() => {
           if (editingTaskId === id) saveTaskEdit(id, val);
         }, 150);
       };
       inp.onkeydown = (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          inp.blur();
-        }
+        if (e.key === 'Enter') { e.preventDefault(); inp.blur(); }
         if (e.key === 'Escape') { editingTaskId = null; render(); }
       };
     }
@@ -1185,7 +1215,8 @@ function render(){
   if(tf) tf.onsubmit=e=>{
     e.preventDefault();
     const v=document.getElementById('taskInput').value.trim(); if(!v) return;
-    state.tasks.unshift({id:uid(),text:v,section:document.getElementById('taskSection').value,done:false,ts:Date.now(), priority:0});
+    const dl = document.getElementById('taskDeadline').value;
+    state.tasks.unshift({id:uid(), text:v, section:document.getElementById('taskSection').value, done:false, ts:Date.now(), priority:0, deadline:dl});
     save(); render();
   };
 
@@ -1267,7 +1298,7 @@ function render(){
     const name=document.getElementById('incomeName').value.trim();
     const amt=parseFloat(document.getElementById('incomeAmount').value);
     const date=document.getElementById('incomeDate').value;
-    if(!name || !amt || amt<=0 || !date) return;
+    if(!name || !amt || amt<=0) return;
     state.incomes.push({id:uid(), name:name, amount:amt, date:date, isReceived:false});
     save(); render();
   };
@@ -1321,4 +1352,370 @@ function openModal(type, id) {
     fieldsHtml = `
       <input type="text" id="modal-in-name" class="modal-input" value="${esc(data.name)}" placeholder="Откуда">
       <input type="number" id="modal-in-amount" class="modal-input" value="${data.amount}" placeholder="Сумма ₽">
-      <input
+      <input type="date" id="modal-in-date" class="modal-input" value="${data.date}">
+    `;
+  } else if (type === 'balance') {
+    title = 'Текущий счет';
+    data = { amount: state.accountBalance };
+    fieldsHtml = `<input type="number" id="modal-in-amount" class="modal-input" value="${data.amount}" placeholder="Сумма ₽">`;
+  } else if (type === 'session-edit') {
+    title = 'Редактировать время';
+    const act = state.activities.find(a=>a.id===id);
+    if(!act) return;
+    const todaySessions = state.sessions.filter(s => s.activityId === id && s.end >= dayStart()).sort((a,b) => a.start - b.start);
+    fieldsHtml = `<div style="display:flex; flex-direction:column; gap:12px; margin-bottom:12px; max-height:50vh; overflow-y:auto;" id="session-list">`;
+    if(todaySessions.length === 0) {
+      fieldsHtml += `<div class="muted small">Нет завершенных сессий за сегодня</div>`;
+    } else {
+      fieldsHtml += todaySessions.map((s, idx) => {
+        const startStr = new Date(s.start).toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'});
+        const endStr = new Date(s.end).toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'});
+        return `
+          <div class="form-row" data-session-id="${s.id}">
+            <input type="time" class="sess-start" value="${startStr}" style="flex:1;">
+            <span style="align-self:center;">—</span>
+            <input type="time" class="sess-end" value="${endStr}" style="flex:1;">
+            <button class="x" data-act="sess-del" data-id="${s.id}" style="margin-top:0;">×</button>
+          </div>
+        `;
+      }).join('');
+    }
+    fieldsHtml += `</div>`;
+  }
+
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').innerHTML = fieldsHtml;
+  
+  const saveBtn = document.getElementById('modal-save-btn');
+  saveBtn.onclick = () => {
+    if (type === 'session-edit') {
+      document.querySelectorAll('#session-list [data-session-id]').forEach(row => {
+        const sessId = row.dataset.sessionId;
+        const sess = state.sessions.find(x=>x.id===sessId);
+        if (sess) {
+          const sTime = row.querySelector('.sess-start').value.split(':');
+          const eTime = row.querySelector('.sess-end').value.split(':');
+          if(sTime.length===2 && eTime.length===2) {
+            const d = new Date(sess.start);
+            d.setHours(+sTime[0], +sTime[1], 0, 0);
+            sess.start = d.getTime();
+            
+            const d2 = new Date(sess.end);
+            d2.setHours(+eTime[0], +eTime[1], 0, 0);
+            sess.end = d2.getTime();
+          }
+        }
+      });
+      save(); render(); closeModal();
+      return;
+    }
+
+    const amtStr = document.getElementById('modal-in-amount')?.value;
+    const amt = amtStr ? parseFloat(amtStr) : 0;
+    const name = document.getElementById('modal-in-name')?.value.trim();
+    const comm = document.getElementById('modal-in-comment')?.value.trim();
+    const dateVal = document.getElementById('modal-in-date')?.value;
+
+    if (type === 'expense') {
+      const e = state.expenses.find(x=>x.id===id);
+      if (e) { 
+        if(!isNaN(amt)) {
+          state.accountBalance += e.amount;
+          state.accountBalance -= amt;
+          e.amount = amt; 
+        }
+        e.comment = comm; 
+      }
+    } else if (type === 'debt') {
+      const d = state.debts.find(x=>x.id===id);
+      if (d) { d.name = name || d.name; if(!isNaN(amt)) d.amount = amt; }
+    } else if (type === 'income') {
+      const i = state.incomes.find(x=>x.id===id);
+      if (i) { i.name = name || i.name; if(!isNaN(amt)) i.amount = amt; i.date = dateVal; }
+    } else if (type === 'balance') {
+      if(!isNaN(amt)) state.accountBalance = amt;
+    }
+    
+    save(); render(); closeModal();
+  };
+
+  document.getElementById('edit-modal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('edit-modal').classList.remove('open');
+  modalContext = null;
+}
+
+function handle(act,id){
+  const now=Date.now();
+  navigator.vibrate && navigator.vibrate(8);
+  switch(act){
+    case 'toggle-menu': toggleMenu(); return; 
+    case 'toggle-dd': toggleDropdown(); return; 
+    case 'pick-status': selectStatus(id); return;
+    case 'theme': 
+      state.theme = state.theme==='light' ? 'dark' : 'light'; 
+      applyTheme(); applyBg(); applyAccentColor(); render();
+      break;
+    case 'bg-upload': document.getElementById('bgUploadInput').click(); return;
+    case 'bg-reset':
+      state.bgImage = null; 
+      state.extractedColor = null;
+      applyBg(); save(); render(); 
+      break;
+    case 'start':
+      if(state.current && state.current.activityId===id){ stopTimer(now); }
+      else { stopTimer(now); state.current={activityId:id,start:now}; }
+      break;
+    case 'stop': stopTimer(now); break;
+    case 'session-edit': openModal('session-edit', id); return;
+    case 'sess-del': 
+      if(confirm('Удалить эту запись времени?')) {
+        state.sessions = state.sessions.filter(s=>s.id!==id); 
+        save(); openModal('session-edit', modalContext.id);
+      }
+      return;
+    case 'act-del':
+      const a=state.activities.find(x=>x.id===id); if(!a) break;
+      if(!confirm('Удалить действие и всё время, связанное с ним?')) break;
+      if(state.current && state.current.activityId===id) stopTimer(now);
+      state.activities=state.activities.filter(x=>x.id!==id);
+      state.sessions=state.sessions.filter(s=>s.activityId!==id);
+      break;
+    case 'actsec-del':
+      const sec=state.activitySections.find(s=>s.id===id); if(!sec) break;
+      if(state.activitySections.length<=1){ alert('Последний раздел'); break; }
+      if(!confirm('Удалить раздел? Все действия и время в нём будут удалены.')) break;
+      const ids=state.activities.filter(a=>a.section===id).map(a=>a.id);
+      if(state.current && ids.includes(state.current.activityId)) stopTimer(now);
+      state.activities=state.activities.filter(a=>a.section!==id);
+      state.sessions=state.sessions.filter(s=>!ids.includes(s.activityId));
+      state.activitySections=state.activitySections.filter(s=>s.id!==id);
+      break;
+    case 'filter': state.taskFilter=id; break;
+    case 'section-del':
+      const tsec=state.sections.find(s=>s.id===id); if(!tsec) break;
+      if(state.sections.length<=1){ alert('Последний раздел'); break; }
+      if(!confirm('Удалить раздел задач? Все задачи в нём будут удалены.')) break;
+      state.sections=state.sections.filter(s=>s.id!==id);
+      state.tasks=state.tasks.filter(t=>t.section!==id);
+      if(state.taskFilter===id) state.taskFilter='all';
+      break;
+    case 'cig+': state.cigarettes.push(now); break;
+    case 'cig-': 
+      const ds = dayStart();
+      const todayCigs = state.cigarettes.filter(t => t >= ds);
+      if (todayCigs.length > 0) {
+        const idx = state.cigarettes.lastIndexOf(todayCigs[todayCigs.length - 1]);
+        if (idx !== -1) state.cigarettes.splice(idx, 1);
+      }
+      break;
+    case 'task-toggle':{ const t=state.tasks.find(x=>x.id===id); if(t) t.done=!t.done; break; }
+    case 'task-priority':{ const t=state.tasks.find(x=>x.id===id); if(t) { t.priority = (t.priority || 0) + 1; if(t.priority > 3) t.priority = 0; } break; }
+    
+    case 'task-edit': 
+      editingTaskId = id; 
+      render(); 
+      return;
+      
+    case 'task-del': state.tasks=state.tasks.filter(x=>x.id!==id); break;
+    case 'wish-toggle':{ const b=state.backlog.find(x=>x.id===id); if(b) b.done=!b.done; break; }
+    case 'wish-del': state.backlog=state.backlog.filter(x=>x.id!==id); break;
+    
+    case 'edit-balance': openModal('balance', null); return;
+    case 'exp-edit': openModal('expense', id); return;
+    case 'exp-del': 
+      const ex = state.expenses.find(x=>x.id===id);
+      if(ex) {
+        if(confirm('Удалить трату и вернуть деньги на счет?')) {
+          state.accountBalance += ex.amount;
+          state.expenses = state.expenses.filter(x=>x.id!==id); 
+        }
+      }
+      break;
+    
+    case 'cat-edit':
+      const cat = state.financeCategories.find(c => c.id === id);
+      if(!cat) break;
+      const newName = prompt('Название категории:', cat.name);
+      if(newName === null) break;
+      const newEmoji = prompt('Эмодзи категории:', cat.emoji);
+      if(newEmoji === null) break;
+      cat.name = newName.trim() || cat.name;
+      cat.emoji = newEmoji.trim() || cat.emoji;
+      break;
+    case 'cat-del':
+      state.expenses.forEach(e => { if(e.categoryId === id) e.categoryId = '__other'; });
+      state.financeCategories = state.financeCategories.filter(c => c.id !== id);
+      break;
+    
+    case 'debt-edit': openModal('debt', id); return;
+    case 'debt-toggle':{ 
+      const d=state.debts.find(x=>x.id===id); 
+      if(d) { 
+        d.isPaid=!d.isPaid; 
+        if(d.isPaid) state.accountBalance -= d.amount;
+        else state.accountBalance += d.amount;
+      } 
+      break; 
+    }
+    case 'debt-del': 
+      const dDel = state.debts.find(x=>x.id===id);
+      if(dDel) {
+        if(dDel.isPaid) state.accountBalance += dDel.amount;
+        state.debts=state.debts.filter(x=>x.id!==id); 
+      }
+      break;
+
+    case 'income-edit': openModal('income', id); return;
+    case 'income-toggle':{ 
+      const i=state.incomes.find(x=>x.id===id); 
+      if(i) { 
+        i.isReceived=!i.isReceived; 
+        if(i.isReceived) state.accountBalance += i.amount;
+        else state.accountBalance -= i.amount;
+      } 
+      break; 
+    }
+    case 'income-del': 
+      const iDel = state.incomes.find(x=>x.id===id);
+      if(iDel) {
+        if(iDel.isReceived) state.accountBalance -= iDel.amount;
+        state.incomes=state.incomes.filter(x=>x.id!==id); 
+      }
+      break;
+
+    case 'pay-toggle':{ 
+      const p=state.payments.find(x=>x.id===id); 
+      if(p) { 
+        p.isPaid=!p.isPaid; 
+        if(p.isPaid) state.accountBalance -= p.amount;
+        else state.accountBalance += p.amount;
+      } 
+      break; 
+    }
+    case 'pay-del': 
+      const pDel = state.payments.find(x=>x.id===id);
+      if(pDel) {
+        if(pDel.isPaid) state.accountBalance += pDel.amount;
+        state.payments=state.payments.filter(x=>x.id!==id); 
+      }
+      break;
+  }
+  save(); render();
+}
+
+function exportData() {
+  if(!state) return;
+  const dataStr = JSON.stringify(state, null, 2);
+  const blob = new Blob([dataStr], {type: "application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `lifeos-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click(); URL.revokeObjectURL(url);
+}
+
+document.getElementById('importInput').addEventListener('change', function(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const imported = JSON.parse(ev.target.result);
+      if (imported && Array.isArray(imported.activities)) {
+        state = imported; 
+        save(); applyTheme(); applyBg(); applyAccentColor(); render();
+      } else alert('Неверный файл');
+    } catch (err) { alert('Ошибка чтения'); }
+  };
+  reader.readAsText(file); e.target.value = '';
+});
+
+document.getElementById('bgUploadInput').addEventListener('change', function(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      const MAX = 1920; let w = img.width, h = img.height;
+      if (w > h) { if (w > MAX) { h *= MAX / w; w = MAX; } } 
+      else { if (h > MAX) { w *= MAX / h; h = MAX; } }
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      state.bgImage = canvas.toDataURL('image/jpeg', 0.8);
+      state.extractedColor = null; 
+      applyBg(); save(); render();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file); this.value = '';
+});
+
+document.body.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]');
+  if(el) handle(el.dataset.act,el.dataset.id);
+  
+  const menu = document.getElementById('burgerMenu');
+  if(menu && menu.classList.contains('open') && !e.target.closest('.menu-wrap')){
+    menu.classList.remove('open');
+  }
+  const wrap = document.querySelector('.dropdown-wrap');
+  if(wrap && !wrap.contains(e.target)){
+    document.getElementById('statusMenu')?.classList.remove('open');
+    document.getElementById('statusTrigger')?.classList.remove('open');
+  }
+});
+
+document.getElementById('tabbar').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b || !state) return;
+  if(editingTaskId) { editingTaskId = null; }
+  state.tab=b.dataset.tab; save(); render(); window.scrollTo(0,0);
+});
+
+let touchStartX = 0;
+let touchStartY = 0;
+document.addEventListener('touchstart', e => {
+  if (e.target.closest('.chips') || e.target.closest('.menu-dropdown')) return; 
+  touchStartX = e.changedTouches[0].screenX;
+  touchStartY = e.changedTouches[0].screenY;
+}, { passive: true });
+
+document.addEventListener('touchend', e => {
+  if (e.target.closest('.chips') || e.target.closest('.menu-dropdown')) return;
+  const touchEndX = e.changedTouches[0].screenX;
+  const touchEndY = e.changedTouches[0].screenY;
+  const dx = touchEndX - touchStartX;
+  const dy = touchEndY - touchStartY;
+
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    const tabs = ['dash', 'time', 'tasks', 'finance'];
+    const currentIndex = tabs.indexOf(state.tab);
+
+    if (dx > 0 && currentIndex > 0) {
+      if(editingTaskId) { editingTaskId = null; }
+      state.tab = tabs[currentIndex - 1];
+      save(); render(); window.scrollTo(0, 0);
+    } else if (dx < 0 && currentIndex < tabs.length - 1) {
+      if(editingTaskId) { editingTaskId = null; }
+      state.tab = tabs[currentIndex + 1];
+      save(); render(); window.scrollTo(0, 0);
+    }
+  }
+}, { passive: true });
+
+setInterval(()=>{
+  const timeStr = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+  document.querySelectorAll('[data-live-clock]').forEach(el => el.textContent = timeStr);
+
+  if(!state || !state.current) return;
+  const ms=Date.now()-state.current.start;
+  document.querySelectorAll('[data-live]').forEach(el=>el.textContent=fmtClock(ms));
+},1000);
+
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden && state) render(); });
+
+render();
+</script>
+</body>
+</html>
