@@ -952,24 +952,43 @@ async function signInCloud() {
   const send = document.getElementById('cloud-login-btn');
   const passwordInput = document.getElementById('cloud-password');
   const password = passwordInput ? passwordInput.value : '';
-  if (!cloudClient) { if (status) status.textContent = 'Облачный сервис не подключён. Обнови страницу.'; return; }
-  let login, identifier;
+
+  if (status) status.textContent = 'Проверяю данные для входа…';
+  if (send) { send.disabled = true; send.textContent = 'Проверяем…'; }
+
   try {
-    login = normalizeCloudLogin(document.getElementById('cloud-login') ? document.getElementById('cloud-login').value : '');
+    if (!cloudClient) {
+      throw new Error('Облачный сервис не загрузился. Обнови страницу и попробуй ещё раз.');
+    }
+
+    const loginInput = document.getElementById('cloud-login');
+    const login = normalizeCloudLogin(loginInput ? loginInput.value : '');
     if (!password) throw new Error('Введи пароль.');
-    identifier = await cloudAuthIdentifier(login);
-  } catch (error) { if (status) status.textContent = error.message; return; }
-  if (status) status.textContent = 'Входим…';
-  if (send) { send.disabled = true; send.textContent = 'Входим…'; }
-  try {
-    const { error } = await cloudClient.auth.signInWithPassword({ email: identifier, password });
-    if (error) { if (status) status.textContent = cloudAuthErrorText(error); console.error('Cloud sign-in error', error); return; }
-    document.getElementById('cloud-password').value = '';
+
+    const identifier = await cloudAuthIdentifier(login);
+    if (status) status.textContent = 'Подключаюсь к аккаунту…';
+    if (send) send.textContent = 'Входим…';
+
+    const result = await cloudClient.auth.signInWithPassword({
+      email: identifier,
+      password: password
+    });
+    if (result.error) {
+      if (status) status.textContent = cloudAuthErrorText(result.error);
+      console.error('Cloud sign-in error', result.error);
+      return;
+    }
+
+    if (passwordInput) passwordInput.value = '';
     if (status) status.textContent = 'Вход выполнен. Загружаю данные…';
   } catch (error) {
     if (status) status.textContent = cloudAuthErrorText(error);
+    console.error('Cloud sign-in error', error);
   } finally {
-    if (send) { send.disabled = false; send.textContent = cloudUser ? 'Выйти' : 'Войти'; }
+    if (send) {
+      send.disabled = false;
+      send.textContent = cloudUser ? 'Выйти' : 'Войти';
+    }
   }
 }
 async function registerCloud() {
@@ -1068,7 +1087,17 @@ function initCloudSync() {
     setCloudStatus('Только локально', 'error');
     return;
   }
-  cloudClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  var authOptions = {};
+  // Older Safari lacks Web Locks; run the SDK auth critical section directly there.
+  // Modern browsers keep Supabase's normal cross-tab locking behavior.
+  if (!window.navigator.locks || typeof window.navigator.locks.request !== 'function') {
+    authOptions.lock = function (_name, _acquireTimeout, fn) {
+      return Promise.resolve().then(fn);
+    };
+  }
+  cloudClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: authOptions
+  });
   let handledUserId = null;
   const handleSession = (session) => {
     const user = session && session.user ? session.user : null;
