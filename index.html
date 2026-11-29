@@ -439,10 +439,11 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
 <div id="cloud-auth" onclick="if(event.target===this)closeCloudAuth()">
   <div class="auth-card">
     <h2>Синхронизация «Жизы»</h2>
-    <p id="cloud-auth-intro">Войди по электронной почте, чтобы синхронизировать данные между устройствами. Если облако пустое, текущие данные этого устройства будут загружены в него.</p>
-    <input id="cloud-email" type="email" autocomplete="email" placeholder="Твоя электронная почта">
+    <p id="cloud-auth-intro">Войди по электронной почте и паролю. При первом входе данные этого устройства будут перенесены в облако, если облачная запись ещё не создана.</p>
+    <input id="cloud-email" type="email" autocomplete="username" placeholder="Электронная почта">
+    <input id="cloud-password" type="password" autocomplete="current-password" placeholder="Пароль" onkeydown="if(event.key==='Enter')signInCloud()">
     <div class="auth-actions">
-      <button type="button" onclick="sendCloudLogin()">Получить ссылку</button>
+      <button type="button" onclick="signInCloud()">Войти</button>
       <button type="button" class="secondary" onclick="closeCloudAuth()">Закрыть</button>
     </div>
     <div id="cloud-auth-status" aria-live="polite"></div>
@@ -712,15 +713,19 @@ function openCloudAuth() {
   if (cloudUser) {
     if (intro) intro.textContent = 'Ты вошёл как ' + (cloudUser.email || 'пользователь') + '. ' + (cloudReady ? 'Облачная синхронизация активна.' : 'Подключаю облачные данные…');
     const input = document.getElementById('cloud-email');
+    const password = document.getElementById('cloud-password');
     if (input) input.style.display = 'none';
+    if (password) password.style.display = 'none';
     const send = document.querySelector('#cloud-auth .auth-actions button');
     if (send) { send.textContent = 'Выйти'; send.onclick = signOutCloud; }
   } else {
-    if (intro) intro.textContent = 'Войди по электронной почте, чтобы синхронизировать данные между устройствами. Если облако пустое, текущие данные этого устройства будут загружены в него.';
+    if (intro) intro.textContent = 'Войди по электронной почте и паролю. Если облако пустое, данные с этого устройства будут перенесены в него.';
     const input = document.getElementById('cloud-email');
+    const password = document.getElementById('cloud-password');
     if (input) input.style.display = '';
+    if (password) password.style.display = '';
     const send = document.querySelector('#cloud-auth .auth-actions button');
-    if (send) { send.textContent = 'Получить ссылку'; send.onclick = sendCloudLogin; }
+    if (send) { send.textContent = 'Войти'; send.onclick = signInCloud; }
   }
   box?.classList.add('open');
 }
@@ -736,29 +741,35 @@ function showCloudNotice(title, message) {
   clearTimeout(cloudNoticeTimer);
   cloudNoticeTimer = setTimeout(() => notice.classList.remove('show'), 6500);
 }
-async function sendCloudLogin() {
+async function signInCloud() {
   const email = document.getElementById('cloud-email')?.value.trim();
+  const password = document.getElementById('cloud-password')?.value;
   const status = document.getElementById('cloud-auth-status');
   const send = document.querySelector('#cloud-auth .auth-actions button');
-  if (!email) { if(status) status.textContent = 'Введи адрес электронной почты.'; return; }
-  if (!cloudClient) { if(status) status.textContent = 'Облачный сервис пока не подключён. Обнови страницу и попробуй ещё раз.'; return; }
-  if(status) status.textContent = 'Отправляю ссылку…';
-  if(send) { send.disabled = true; send.textContent = 'Отправляю…'; }
+  if (!email || !password) {
+    if (status) status.textContent = 'Введи электронную почту и пароль.';
+    return;
+  }
+  if (!cloudClient) {
+    if (status) status.textContent = 'Облачный сервис пока не подключён. Обнови страницу и попробуй ещё раз.';
+    return;
+  }
+  if (status) status.textContent = 'Проверяю данные…';
+  if (send) { send.disabled = true; send.textContent = 'Входим…'; }
   try {
-    const { error } = await cloudClient.auth.signInWithOtp({
-      email,
-      options: { emailRedirectTo: window.location.origin + window.location.pathname }
-    });
+    const { error } = await cloudClient.auth.signInWithPassword({ email, password });
     if (error) {
-      if(status) status.textContent = 'Не удалось отправить письмо: ' + error.message;
+      if (status) status.textContent = 'Не удалось войти: проверь почту и пароль.';
+      console.error('Cloud sign-in error', error);
       return;
     }
-    closeCloudAuth();
-    showCloudNotice('Письмо отправлено!', 'Проверь почту ' + email + ' и перейди по ссылке из письма, чтобы войти в «Жизу». Если письма нет, загляни в папку «Спам».');
+    const passwordInput = document.getElementById('cloud-password');
+    if (passwordInput) passwordInput.value = '';
+    if (status) status.textContent = 'Вход выполнен. Загружаю данные…';
   } catch (error) {
-    if(status) status.textContent = 'Ошибка отправки: ' + (error?.message || 'попробуй ещё раз.');
+    if (status) status.textContent = 'Ошибка входа: ' + (error?.message || 'попробуй ещё раз.');
   } finally {
-    if(send) { send.disabled = false; send.textContent = 'Получить ссылку'; }
+    if (send) { send.disabled = false; send.textContent = cloudUser ? 'Выйти' : 'Войти'; }
   }
 }
 async function signOutCloud() {
