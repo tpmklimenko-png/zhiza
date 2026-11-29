@@ -1007,7 +1007,8 @@ function initCloudSync() {
     handleSession(data?.session || null);
   }).catch(error => {
     console.error('Auth session error', error);
-    setCloudStatus('Ошибка входа', 'error');
+    setCloudStatus();
+    showCloudNotice('Ошибка авторизации', 'Не удалось проверить вход в аккаунт. Обнови страницу.');
   });
 }
 const save=()=>{
