@@ -731,19 +731,19 @@ const SUPABASE_KEY = 'sb_publishable_XUX2T73GkmYtitKuswemhw_GECHhVMB';
 function cloudAccountName(user=cloudUser) {
   return user?.user_metadata?.username || 'аккаунт';
 }
-function setCloudStatus(label, mode='') {
+function setCloudStatus(_label='', _mode='') {
   const text = document.getElementById('cloud-label');
   const dot = document.getElementById('cloud-dot');
-  if (text) text.textContent = label;
-  if (dot) dot.className = mode;
+  const signedIn = !!cloudUser;
+  if (text) text.textContent = signedIn ? 'Синхронизировано' : 'Локально';
+  if (dot) dot.className = signedIn ? 'online' : '';
   const button = document.querySelector('#cloud-access button');
-  if (button) button.title = cloudUser
-    ? ('Вы вошли как ' + cloudAccountName() + '. Нажмите, чтобы открыть настройки синхронизации.')
-    : 'Вход в облачную синхронизацию';
+  if (button) button.title = signedIn
+    ? ('Вы вошли как ' + cloudAccountName() + '. Данные синхронизируются автоматически.')
+    : 'Данные хранятся только на этом устройстве. Нажмите, чтобы войти.';
 }
-function setSignedInStatus(syncLabel='Вошли') {
-  if (!cloudUser) return;
-  setCloudStatus(syncLabel + ': ' + cloudAccountName(), 'online');
+function setSignedInStatus() {
+  if (cloudUser) setCloudStatus();
 }
 let cloudAuthMode = null;
 function setCloudAuthMode(mode) {
@@ -928,7 +928,8 @@ async function loadCloudState(user) {
   const { data, error } = await cloudClient.from('user_state').select('data').eq('user_id', user.id).maybeSingle();
   if (error) {
     console.error('Cloud load error', error);
-    setCloudStatus('Вошли · ошибка синхронизации', 'error');
+    setCloudStatus();
+    showCloudNotice('Ошибка синхронизации', 'Не удалось загрузить данные из облака. Проверь подключение и попробуй обновить страницу.');
     const status = document.getElementById('cloud-auth-status');
     if (status) status.textContent = 'Вход выполнен (' + cloudAccountName(user) + '), но не удалось загрузить данные: ' + error.message;
     return;
@@ -962,12 +963,12 @@ async function writeCloudState() {
   cloudSyncBusy = false;
   if (error) {
     console.error('Cloud save error', error);
-    setCloudStatus('Нет синхронизации', 'error');
+    setCloudStatus();
+    showCloudNotice('Ошибка синхронизации', 'Не удалось сохранить данные в облаке. Проверь подключение.');
   } else setCloudStatus('Синхронизировано', 'online');
 }
 function scheduleCloudSync() {
   if (!cloudUser || !cloudReady) return;
-  setCloudStatus('Сохраняю…');
   clearTimeout(cloudSyncTimer);
   cloudSyncTimer = setTimeout(writeCloudState, 900);
 }
@@ -999,7 +1000,8 @@ function initCloudSync() {
   cloudClient.auth.getSession().then(({data, error}) => {
     if (error) {
       console.error('Auth session error', error);
-      setCloudStatus('Ошибка входа', 'error');
+      setCloudStatus();
+      showCloudNotice('Ошибка авторизации', 'Не удалось проверить вход в аккаунт. Обнови страницу.');
       return;
     }
     handleSession(data?.session || null);
