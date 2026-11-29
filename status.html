@@ -62,7 +62,8 @@ body{padding:10px;overflow:hidden}
   function escapeHtml(value){
     return String(value).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});
   }
-  function resizePopup(open){try{window.resizeTo(340,open?410:110);}catch(error){}}\n  function close(){dropdown.classList.remove('open');trigger.setAttribute('aria-expanded','false');resizePopup(false);}
+  function resizePopup(open){try{window.resizeTo(340,open?410:110);}catch(error){}}
+  function close(){dropdown.classList.remove('open');trigger.setAttribute('aria-expanded','false');resizePopup(false);}
   trigger.addEventListener('click',function(){
     var open=!dropdown.classList.contains('open');
     dropdown.classList.toggle('open',open);
