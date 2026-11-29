@@ -767,7 +767,7 @@ async function signOutCloud() {
 }
 async function loadCloudState(user) {
   cloudReady = false;
-  setCloudStatus('Подключаю…');
+  setSignedInStatus('Вход выполнен · синхронизация');
   const { data, error } = await cloudClient.from('user_state').select('data').eq('user_id', user.id).maybeSingle();
   if (error) {
     console.error('Cloud load error', error);
