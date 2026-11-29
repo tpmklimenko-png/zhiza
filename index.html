@@ -215,6 +215,9 @@ a,input,select,textarea{touch-action:manipulation}
 .time-dropdown .time-panel-title{font-size:.75rem;color:var(--text-muted);font-weight:600;letter-spacing:.04em;text-transform:uppercase;}
 .time-dropdown .time-group{padding:8px 0;}
 .time-dropdown .time-group+.time-group{border-top:1px solid var(--border);}
+.time-dropdown .time-add-status{width:100%;min-height:40px;margin:6px 0 2px;padding:8px 12px;border:1px dashed var(--border-light);border-radius:10px;background:transparent;color:var(--text-muted);font:inherit;font-size:.85rem;text-align:center;}
+.time-dropdown .time-add-status:active,.time-dropdown .time-add-category:active{background:var(--surface-alt);}
+.time-dropdown .time-add-category{width:100%;min-height:38px;margin-top:8px;padding:8px 12px;border:0;border-top:1px solid var(--border);border-radius:0;background:transparent;color:var(--text-muted);font:inherit;font-size:.8rem;text-align:center;}
 .time-dropdown .time-group-head{margin:0 0 4px;padding:0 2px;}
 .time-dropdown .row{padding:5px 0;gap:6px;min-height:44px;}
 .time-dropdown .row-ico{width:32px;height:32px;font-size:1rem;margin-top:0;}
@@ -1629,10 +1632,11 @@ function viewTime(){
       <div class="sec-head time-group-head">
         <div class="sec-name">${esc(sec.name)}</div>
         <div class="sec-actions">
-          ${sec.id!=='__orphan'?'<button class="inline-plus" type="button" data-act="act-add" data-id="'+esc(sec.id)+'" aria-label="Добавить занятие" title="Добавить занятие">+</button><button class="x" data-act="actsec-del" data-id="'+esc(sec.id)+'">×</button>':''}
+          ${sec.id!=='__orphan'?'<button class="x" data-act="actsec-del" data-id="'+esc(sec.id)+'" aria-label="Удалить категорию времени">×</button>':''}
         </div>
       </div>
-      ${acts.length?acts.map(actRow).join(''):`<div class="empty">Пока нет занятий. Нажми +, чтобы добавить</div>`}
+      ${acts.length?acts.map(actRow).join(''):`<div class="empty">Пока нет статусов</div>`}
+      ${sec.id!=='__orphan'?'<button class="time-add-status" type="button" data-act="act-add" data-id="'+esc(sec.id)+'">＋ Добавить статус</button>':''}
     </div>`).join('');
 
   return `
@@ -1647,12 +1651,12 @@ function viewTime(){
     <div class="dropdown-menu time-dropdown ${timePanelOpen?'open':''}" id="statusMenu" aria-label="Функции учёта времени">
       <div class="time-panel-head">
         <span class="time-panel-title">Статусы и занятия</span>
-        <button class="inline-plus" type="button" data-act="actsec-add" aria-label="Добавить раздел" title="Добавить раздел">+</button>
       </div>
       <button class="dd-item ${!cur?'on':''}" type="button" data-act="pick-status" data-id="__idle">
-        <span>⏸ Неактивен</span>${!cur?'<span class="check">✓</span>':''}
+        <span>⏸ Неактивен</span>
       </button>
       ${groupsHtml}
+      <button class="time-add-category" type="button" data-act="actsec-add">＋ Добавить категорию времени</button>
     </div>
   </div>`;
 }
@@ -2523,6 +2527,7 @@ document.body.addEventListener('click',e=>{
     menu.classList.remove('open');
   }
   const wrap = document.querySelector('.dropdown-wrap');
+  if(e.target.closest('#app-dialog, .modal-overlay.open')) return;
   if(wrap && !wrap.contains(e.target)){
     timePanelOpen=false;
     var statusMenu = document.getElementById('statusMenu');
