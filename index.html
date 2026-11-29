@@ -421,6 +421,11 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
 #cloud-auth .auth-actions button.secondary{background:var(--surface-alt);color:var(--text);border:1px solid var(--border-light)}
 #cloud-auth-status{font-size:12px;color:var(--text-secondary);margin-top:12px;min-height:18px}
 
+
+#cloud-notice{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translate(-50%,14px);z-index:1400;width:min( calc(100% - 32px), 420px );padding:14px 16px;border:1px solid var(--border-light);border-radius:16px;background:var(--surface-solid);color:var(--text);box-shadow:0 12px 40px rgba(0,0,0,.28);font-size:14px;line-height:1.45;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+#cloud-notice.show{opacity:1;transform:translate(-50%,0)}
+#cloud-notice strong{display:block;margin-bottom:3px;font-size:14px}
+
 </style>
 </head>
 <body>
@@ -430,6 +435,7 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
 <div id="cloud-access">
   <button type="button" onclick="openCloudAuth()"><span id="cloud-dot"></span><span id="cloud-label">Локально</span></button>
 </div>
+<div id="cloud-notice" role="status" aria-live="polite"></div>
 <div id="cloud-auth" onclick="if(event.target===this)closeCloudAuth()">
   <div class="auth-card">
     <h2>Синхронизация «Жизы»</h2>
@@ -709,16 +715,41 @@ function openCloudAuth() {
   box?.classList.add('open');
 }
 function closeCloudAuth(){ document.getElementById('cloud-auth')?.classList.remove('open'); }
+let cloudNoticeTimer = null;
+function showCloudNotice(title, message) {
+  const notice = document.getElementById('cloud-notice');
+  if (!notice) return;
+  notice.innerHTML = '<strong></strong><span></span>';
+  notice.querySelector('strong').textContent = title;
+  notice.querySelector('span').textContent = message;
+  notice.classList.add('show');
+  clearTimeout(cloudNoticeTimer);
+  cloudNoticeTimer = setTimeout(() => notice.classList.remove('show'), 6500);
+}
 async function sendCloudLogin() {
   const email = document.getElementById('cloud-email')?.value.trim();
   const status = document.getElementById('cloud-auth-status');
+  const send = document.querySelector('#cloud-auth .auth-actions button');
   if (!email) { if(status) status.textContent = 'Введи адрес электронной почты.'; return; }
+  if (!cloudClient) { if(status) status.textContent = 'Облачный сервис пока не подключён. Обнови страницу и попробуй ещё раз.'; return; }
   if(status) status.textContent = 'Отправляю ссылку…';
-  const { error } = await cloudClient.auth.signInWithOtp({
-    email,
-    options: { emailRedirectTo: window.location.origin + window.location.pathname }
-  });
-  if(status) status.textContent = error ? ('Ошибка: ' + error.message) : 'Письмо отправлено. Открой ссылку из письма на этом устройстве.';
+  if(send) { send.disabled = true; send.textContent = 'Отправляю…'; }
+  try {
+    const { error } = await cloudClient.auth.signInWithOtp({
+      email,
+      options: { emailRedirectTo: window.location.origin + window.location.pathname }
+    });
+    if (error) {
+      if(status) status.textContent = 'Не удалось отправить письмо: ' + error.message;
+      return;
+    }
+    closeCloudAuth();
+    showCloudNotice('Письмо отправлено!', 'Проверь почту ' + email + ' и перейди по ссылке из письма, чтобы войти в «Жизу». Если письма нет, загляни в папку «Спам».');
+  } catch (error) {
+    if(status) status.textContent = 'Ошибка отправки: ' + (error?.message || 'попробуй ещё раз.');
+  } finally {
+    if(send) { send.disabled = false; send.textContent = 'Получить ссылку'; }
+  }
 }
 async function signOutCloud() {
   if (!confirm('Выйти из аккаунта? Локальная копия данных останется на этом устройстве.')) return;
