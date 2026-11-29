@@ -96,7 +96,7 @@ body{
   margin:0; color:var(--text);
   font-family:var(--font-main);
   font-size:1rem; line-height:1.5; font-weight:400; letter-spacing:-0.01em; 
-  padding-bottom:80px;padding-bottom:calc(80px + env(safe-area-inset-bottom));
+  padding-bottom:calc(80px + env(safe-area-inset-bottom));
   -webkit-font-smoothing:antialiased; overflow-x:hidden;
   transition:color .3s ease;
 }
@@ -175,7 +175,7 @@ a,input,select,textarea{touch-action:manipulation}
 .dot.idle{background:var(--text-muted);box-shadow:none}
 .hero-name{font-size:1.25rem;line-height:1.3;font-weight:500;margin-top:var(--space-2);letter-spacing:-0.01em; display: flex; align-items: center; gap: 8px;}
 .hero-time{
-  font-size:2.5rem;font-size:clamp(2.5rem, 10vw, 3.25rem);line-height:1;font-weight:500;
+  font-size:clamp(2.5rem, 10vw, 3.25rem);line-height:1;font-weight:500;
   letter-spacing:-0.03em;font-variant-numeric:tabular-nums;
   margin:var(--space-2) 0 0; background:var(--accent-grad);
   -webkit-background-clip:text;-webkit-text-fill-color:transparent;
@@ -352,7 +352,7 @@ html[data-theme="light"] select.sel { background-image: var(--chevron-light); }
   background:var(--tabbar-bg);
   backdrop-filter:blur(20px) saturate(150%); -webkit-backdrop-filter:blur(20px) saturate(150%);
   border-top:1px solid var(--border);
-  padding-bottom:0;padding-bottom:env(safe-area-inset-bottom); z-index:50;
+  padding-bottom:env(safe-area-inset-bottom); z-index:50;
 }
 .tabbar button{
   flex:1;min-width:44px;background:none;border:0;color:var(--text-muted);
@@ -438,7 +438,7 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
 .cloud-account-actions button.secondary{background:var(--surface-alt);color:var(--text);border:1px solid var(--border-light)}
 #cloud-auth{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:1300;display:none;align-items:center;justify-content:center;padding:20px}
 #cloud-auth.open{display:flex}
-#cloud-auth .auth-card{position:relative;width:100%;max-width:390px;width:min(100%,390px);background:var(--surface-solid);color:var(--text);border:1px solid var(--border-light);border-radius:20px;padding:24px;box-shadow:0 20px 70px rgba(0,0,0,.4)}
+#cloud-auth .auth-card{position:relative;width:min(100%,390px);background:var(--surface-solid);color:var(--text);border:1px solid var(--border-light);border-radius:20px;padding:24px;box-shadow:0 20px 70px rgba(0,0,0,.4)}
 #cloud-auth .auth-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px}
 #cloud-auth h2{font-size:20px;font-weight:600;margin:0}
 #cloud-close-btn{width:44px;height:44px;flex:0 0 44px;border:0;border-radius:10px;background:var(--surface-alt);color:var(--text-secondary);font-size:24px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
@@ -459,38 +459,10 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
 #cloud-auth-status{font-size:12px;color:var(--text-secondary);margin-top:12px;min-height:18px}
 
 
-#cloud-notice{position:fixed;left:50%;bottom:86px;bottom:calc(86px + env(safe-area-inset-bottom));transform:translate(-50%,14px);z-index:1400;width:calc(100% - 32px);max-width:420px;width:min( calc(100% - 32px), 420px );padding:14px 16px;border:1px solid var(--border-light);border-radius:16px;background:var(--surface-solid);color:var(--text);box-shadow:0 12px 40px rgba(0,0,0,.28);font-size:14px;line-height:1.45;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+#cloud-notice{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translate(-50%,14px);z-index:1400;width:min( calc(100% - 32px), 420px );padding:14px 16px;border:1px solid var(--border-light);border-radius:16px;background:var(--surface-solid);color:var(--text);box-shadow:0 12px 40px rgba(0,0,0,.28);font-size:14px;line-height:1.45;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease}
 #cloud-notice.show{opacity:1;transform:translate(-50%,0)}
 #cloud-notice strong{display:block;margin-bottom:3px;font-size:14px}
 
-
-/* Legacy Safari (iOS 10.3): flex gap fallback, enabled only when the browser lacks flex-gap. */
-.no-flex-gap .top > * + * { margin-left: var(--space-3); }
-.no-flex-gap .menu-dropdown > * + * { margin-top: 2px; }
-.no-flex-gap .menu-item .emoji { margin-right: var(--space-3); }
-.no-flex-gap .hero-head > * + * { margin-left: var(--space-2); }
-.no-flex-gap .hero-name > * + * { margin-left: 8px; }
-.no-flex-gap .form-col > * + * { margin-top: 8px; }
-.no-flex-gap .form-row > * + *,
-.no-flex-gap .inline > * + * { margin-left: 8px; }
-.no-flex-gap .cig > * + * { margin-left: var(--space-3); }
-.no-flex-gap .cig-left > * + * { margin-left: var(--space-3); }
-.no-flex-gap .cig-btns > * + * { margin-left: var(--space-2); }
-.no-flex-gap .row > * + * { margin-left: var(--space-2); }
-.no-flex-gap .chips > * + * { margin-left: var(--space-2); }
-.no-flex-gap .chip > * + * { margin-left: var(--space-2); }
-.no-flex-gap .page-head > * + * { margin-left: var(--space-3); }
-.no-flex-gap .summary-row > * + * { margin-top: 6px; }
-.no-flex-gap .modal-actions > * + * { margin-left: 8px; }
-.no-flex-gap .cloud-account-row > * + *,
-.no-flex-gap .cloud-account-sync > * + * { margin-left: 12px; }
-.no-flex-gap #cloud-auth .auth-header > * + * { margin-left: 12px; }
-.no-flex-gap #cloud-auth-choice > * + * { margin-left: 10px; }
-.no-flex-gap #cloud-auth .auth-actions > * + * { margin-left: 8px; }
-.no-flex-gap .cloud-account-actions > * + * { margin-top: 8px; }
-.no-flex-gap #session-list > * + * { margin-top: 12px; }
-.no-flex-gap [style*="gap:8px"] > * + * { margin-left: 8px; }
-.no-flex-gap [style*="gap:12px"][style*="flex-direction:column"] > * + * { margin-top: 12px; }
 
 </style>
 </head>
@@ -557,11 +529,11 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
 <input type="file" id="importInput" accept=".json" style="display:none">
 
 <script>
-/* Load a pinned Supabase UMD build suitable for older Safari, with a CDN fallback. */
+/* Load a pinned Supabase UMD build, with a CDN fallback. */
 window.__zhizaSupabaseReady = new Promise(function (resolve) {
   var sources = [
-    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.87.3/dist/umd/supabase.js',
-    'https://unpkg.com/@supabase/supabase-js@2.87.3/dist/umd/supabase.js'
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js',
+    'https://unpkg.com/@supabase/supabase-js@2.117.2/dist/umd/supabase.js'
   ];
   var index = 0;
   function loadNext() {
@@ -586,21 +558,6 @@ window.__zhizaSupabaseReady = new Promise(function (resolve) {
 });
 </script>
 <script>
-/* Detect flexbox gap support. iOS 10.3 supports async JS but not flex-gap. */
-(function () {
-  var test = document.createElement('div');
-  var first = document.createElement('div');
-  var second = document.createElement('div');
-  test.style.cssText = 'position:absolute;left:-9999px;top:-9999px;display:flex;flex-direction:column;row-gap:1px;';
-  first.style.cssText = 'width:1px;height:1px;';
-  second.style.cssText = 'width:1px;height:1px;';
-  test.appendChild(first);
-  test.appendChild(second);
-  document.documentElement.appendChild(test);
-  var supported = test.scrollHeight === 3;
-  document.documentElement.removeChild(test);
-  if (!supported) document.documentElement.className += ' no-flex-gap';
-})();
 const KEY = 'lifeos_v1';
 const uid=()=>Math.random().toString(36).slice(2,9);
 let state = null;
@@ -636,12 +593,24 @@ const DEFAULT = {
 function initState() {
   try {
     const saved = localStorage.getItem(KEY);
-    state = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(DEFAULT));
+    const parsed = saved ? JSON.parse(saved) : null;
+    state = parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+      ? parsed
+      : JSON.parse(JSON.stringify(DEFAULT));
   } catch(e) {
     state = JSON.parse(JSON.stringify(DEFAULT));
   }
-  
-  ['activities','sessions','cigarettes','tasks','backlog','sections','activitySections','financeCategories','expenses','debts','incomes','payments'].forEach(k=>{ if(!Array.isArray(state[k])) state[k]=[]; });
+
+  const objectArrayKeys = [
+    'activities','sessions','tasks','backlog','sections','activitySections',
+    'financeCategories','expenses','debts','incomes','payments'
+  ];
+  objectArrayKeys.forEach(k => {
+    if (!Array.isArray(state[k])) state[k] = [];
+    else state[k] = state[k].filter(item => item && typeof item === 'object' && !Array.isArray(item));
+  });
+  if (!Array.isArray(state.cigarettes)) state.cigarettes = [];
+  state.cigarettes = state.cigarettes.map(Number).filter(Number.isFinite);
   if(!state.activities.length) state.activities = JSON.parse(JSON.stringify(DEFAULT.activities));
   if(!state.activitySections.length) state.activitySections = JSON.parse(JSON.stringify(DEFAULT.activitySections));
   if(!state.sections.length) state.sections = JSON.parse(JSON.stringify(DEFAULT.sections));
@@ -654,7 +623,7 @@ function initState() {
   if(state.bgImage===undefined) state.bgImage=null;
   if(state.extractedColor===undefined) state.extractedColor=null;
   
-  if (typeof state.accountBalance !== 'number' || isNaN(state.accountBalance)) state.accountBalance = 0;
+  if (typeof state.accountBalance !== 'number' || !Number.isFinite(state.accountBalance)) state.accountBalance = 0;
 
   if (Array.isArray(state.debts)) {
     const incomesFromDebts = state.debts.filter(d => d.type === 'income');
@@ -669,13 +638,64 @@ function initState() {
   state.payments.forEach(p => { if (!p.date) p.date = ''; });
   state.incomes.forEach(i => { if (!i.date) i.date = ''; });
   
-  state.sessions.forEach(s => { if (!s.id) s.id = uid(); });
-  
-  state.tasks.forEach(t=>{
-    if(!t.section || !state.sections.some(s=>s.id===t.section)) t.section = state.sections[0].id;
-    if(t.priority === undefined) t.priority = 0;
-    if(t.deadline === undefined) t.deadline = '';
+  state.sessions = state.sessions.filter(s =>
+    s.activityId && Number.isFinite(Number(s.start)) && Number.isFinite(Number(s.end))
+  );
+  state.sessions.forEach(s => {
+    if (!s.id) s.id = uid();
+    s.start = Number(s.start);
+    s.end = Number(s.end);
   });
+
+  state.activities.forEach(a => {
+    if (!a.id) a.id = uid();
+    if (typeof a.name !== 'string') a.name = 'Без названия';
+    if (typeof a.emoji !== 'string') a.emoji = '✦';
+    if (typeof a.color !== 'string') a.color = '#A38560';
+  });
+  state.activitySections.forEach(section => {
+    if (!section.id) section.id = uid();
+    if (typeof section.name !== 'string') section.name = 'Новый раздел';
+  });
+  state.sections.forEach(section => {
+    if (!section.id) section.id = uid();
+    if (typeof section.name !== 'string') section.name = 'Новый раздел';
+  });
+
+  state.tasks = state.tasks.filter(t => typeof t.text === 'string');
+  state.tasks.forEach(t => {
+    if (!t.id) t.id = uid();
+    if (!t.section || !state.sections.some(section => section.id === t.section)) t.section = state.sections[0].id;
+    const priority = Number(t.priority);
+    t.priority = Number.isFinite(priority) ? Math.max(0, Math.min(3, Math.floor(priority))) : 0;
+    if (t.deadline === undefined || typeof t.deadline !== 'string') t.deadline = '';
+    if (!Number.isFinite(Number(t.ts))) t.ts = Date.now();
+    else t.ts = Number(t.ts);
+  });
+  state.backlog = state.backlog.filter(item => typeof item.text === 'string');
+  state.backlog.forEach(item => {
+    if (!item.id) item.id = uid();
+    const price = Number(item.price);
+    item.price = Number.isFinite(price) && price > 0 ? price : 0;
+  });
+  ['expenses','debts','incomes','payments'].forEach(key => {
+    state[key] = state[key].filter(item => Number.isFinite(Number(item.amount)) && Number(item.amount) > 0);
+    state[key].forEach(item => { item.amount = Number(item.amount); });
+  });
+  state.financeCategories.forEach(category => {
+    if (!category.id) category.id = uid();
+    if (typeof category.name !== 'string') category.name = 'Другое';
+    if (typeof category.emoji !== 'string') category.emoji = '💸';
+  });
+  if (state.current) {
+    const currentStart = Number(state.current.start);
+    const currentExists = state.activities.some(a => a.id === state.current.activityId);
+    if (!currentExists || !Number.isFinite(currentStart)) state.current = null;
+    else state.current.start = currentStart;
+  }
+  if (state.taskFilter !== 'all' && !state.sections.some(section => section.id === state.taskFilter)) {
+    state.taskFilter = 'all';
+  }
 }
 
 initState();
@@ -813,7 +833,10 @@ let cloudUser = null;
 let cloudReady = false;
 let cloudSyncTimer = null;
 let cloudSyncBusy = false;
+let cloudSyncPending = false;
 let cloudSyncError = '';
+let cloudLoadGeneration = 0;
+let cloudLoadingUserId = null;
 const SUPABASE_URL = 'https://cirqqjnzexzlvhmhjkjo.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_XUX2T73GkmYtitKuswemhw_GECHhVMB';
 
@@ -902,6 +925,7 @@ function openCloudAuth() {
   const registerBtn = document.getElementById('cloud-register-btn');
   const backBtn = document.getElementById('cloud-back-btn');
   const panel = document.getElementById('cloud-account-panel');
+  const status = document.getElementById('cloud-auth-status');
   cloudAuthMode = null;
   if (status) status.textContent = '';
   if (cloudUser) {
@@ -1054,56 +1078,94 @@ async function registerCloud() {
 }
 async function signOutCloud() {
   if (!confirm('Выйти из аккаунта? Локальная копия данных останется на этом устройстве.')) return;
-  await cloudClient.auth.signOut();
-  closeCloudAuth();
+  try {
+    const { error } = await cloudClient.auth.signOut();
+    if (error) throw error;
+    closeCloudAuth();
+  } catch (error) {
+    console.error('Cloud sign-out error', error);
+    showCloudNotice('Не удалось выйти', (error && error.message) || 'Проверь подключение и попробуй ещё раз.');
+  }
 }
-async function loadCloudState(user) {
+async function loadCloudState(user, generation) {
+  if (!user || !cloudClient) return;
   cloudReady = false;
-  setSignedInStatus('Вход выполнен · синхронизация');
-  const { data, error } = await cloudClient.from('user_state').select('data').eq('user_id', user.id).maybeSingle();
-  if (error) {
-    cloudSyncError = error.message || 'Не удалось загрузить данные';
+  setSignedInStatus();
+  try {
+    const { data, error } = await cloudClient.from('user_state').select('data').eq('user_id', user.id).maybeSingle();
+    if (generation !== cloudLoadGeneration || !cloudUser || cloudUser.id !== user.id) return;
+    if (error) throw error;
+
+    cloudSyncError = '';
+    if (data && data.data && typeof data.data === 'object' && !Array.isArray(data.data)) {
+      state = data.data;
+      initStateAfterCloud();
+      applyTheme(); applyBg(); applyAccentColor(); render();
+    } else if (!data || data.data == null) {
+      cloudReady = true;
+      await writeCloudState();
+    } else {
+      throw new Error('Формат данных в облаке повреждён. Локальные данные не перезаписывались.');
+    }
+
+    if (generation !== cloudLoadGeneration || !cloudUser || cloudUser.id !== user.id) return;
+    cloudReady = true;
+    setSignedInStatus();
+    closeCloudAuth();
+  } catch (error) {
+    if (generation !== cloudLoadGeneration || !cloudUser || cloudUser.id !== user.id) return;
+    cloudSyncError = (error && error.message) || 'Не удалось загрузить данные';
     console.error('Cloud load error', error);
     setCloudStatus();
-    showCloudNotice('Ошибка синхронизации', 'Не удалось загрузить данные из облака. Проверь подключение и попробуй обновить страницу.');
+    showCloudNotice('Ошибка синхронизации', cloudSyncError);
     const status = document.getElementById('cloud-auth-status');
-    if (status) status.textContent = 'Вход выполнен (' + cloudAccountName(user) + '), но не удалось загрузить данные: ' + error.message;
-    return;
+    if (status) status.textContent = 'Вход выполнен (' + cloudAccountName(user) + '), но не удалось загрузить данные: ' + cloudSyncError;
+  } finally {
+    if (generation === cloudLoadGeneration) cloudLoadingUserId = null;
   }
-  cloudSyncError = '';
-  if (data && data.data && typeof data.data === 'object') {
-    state = data.data;
-    initStateAfterCloud();
-    localStorage.setItem(KEY, JSON.stringify(state));
-    applyTheme(); applyBg(); applyAccentColor(); render();
-    setSignedInStatus('Синхронизировано');
-  } else {
-    cloudReady = true;
-    await writeCloudState();
-    setSignedInStatus('Синхронизировано');
-  }
-  cloudReady = true;
-  closeCloudAuth();
 }
 function initStateAfterCloud() {
   // Reuse the app's existing migration/normalization logic without discarding cloud data.
-  localStorage.setItem(KEY, JSON.stringify(state));
-  initState();
+  const incomingState = state;
+  try {
+    localStorage.setItem(KEY, JSON.stringify(incomingState));
+    initState();
+  } catch (error) {
+    state = incomingState;
+    console.warn('Could not cache cloud state locally; keeping the in-memory cloud copy.', error);
+  }
 }
 async function writeCloudState() {
-  if (!cloudUser || !cloudReady || cloudSyncBusy || !state) return;
+  if (!cloudUser || !cloudReady || !state || !cloudClient) return;
+  if (cloudSyncBusy) {
+    cloudSyncPending = true;
+    return;
+  }
+
   cloudSyncBusy = true;
-  const snapshot = JSON.parse(JSON.stringify(state));
-  const { error } = await cloudClient.from('user_state').upsert({
-    user_id: cloudUser.id, data: snapshot, updated_at: new Date().toISOString()
-  }, { onConflict: 'user_id' });
-  cloudSyncBusy = false;
-  if (error) {
-    cloudSyncError = error.message || 'Не удалось сохранить данные';
+  const userId = cloudUser.id;
+  try {
+    const snapshot = JSON.parse(JSON.stringify(state));
+    const { error } = await cloudClient.from('user_state').upsert({
+      user_id: userId, data: snapshot, updated_at: new Date().toISOString()
+    }, { onConflict: 'user_id' });
+
+    if (error) throw error;
+    if (cloudUser && cloudUser.id === userId) cloudSyncError = '';
+  } catch (error) {
     console.error('Cloud save error', error);
-    setCloudStatus();
-    showCloudNotice('Ошибка синхронизации', 'Не удалось сохранить данные в облаке. Проверь подключение.');
-  } else { cloudSyncError = ''; setCloudStatus(); }
+    if (cloudUser && cloudUser.id === userId) {
+      cloudSyncError = (error && error.message) || 'Не удалось сохранить данные';
+      showCloudNotice('Ошибка синхронизации', 'Не удалось сохранить данные в облаке. Проверь подключение.');
+    }
+  } finally {
+    cloudSyncBusy = false;
+    if (cloudUser && cloudUser.id === userId) setCloudStatus();
+    if (cloudSyncPending) {
+      cloudSyncPending = false;
+      if (cloudUser && cloudReady) setTimeout(writeCloudState, 0);
+    }
+  }
 }
 function scheduleCloudSync() {
   if (!cloudUser || !cloudReady) return;
@@ -1127,34 +1189,36 @@ function initCloudSync() {
     setCloudStatus('Только локально', 'error');
     return;
   }
-  var authOptions = {};
-  // Older Safari lacks Web Locks; run the SDK auth critical section directly there.
-  // Modern browsers keep Supabase's normal cross-tab locking behavior.
-  if (!window.navigator.locks || typeof window.navigator.locks.request !== 'function') {
-    authOptions.lock = function (_name, _acquireTimeout, fn) {
-      return Promise.resolve().then(fn);
-    };
-  }
-  cloudClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-    auth: authOptions
-  });
+  cloudClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   let handledUserId = null;
   const handleSession = (session) => {
     const user = session && session.user ? session.user : null;
     if (!user) {
       cloudUser = null;
       cloudReady = false;
+      handledUserId = null;
+      cloudLoadingUserId = null;
+      cloudLoadGeneration++;
       setCloudStatus('Локально');
       return;
     }
+
+    if (cloudUser && cloudUser.id !== user.id) {
+      cloudReady = false;
+      cloudSyncError = '';
+    }
     cloudUser = user;
-    if (handledUserId === user.id && cloudReady) {
-      setSignedInStatus('Синхронизировано');
+
+    if (handledUserId === user.id && (cloudReady || cloudLoadingUserId === user.id)) {
+      setSignedInStatus();
       return;
     }
+
     handledUserId = user.id;
-    setSignedInStatus('Вошли');
-    setTimeout(() => loadCloudState(user), 0);
+    cloudLoadingUserId = user.id;
+    const generation = ++cloudLoadGeneration;
+    setSignedInStatus();
+    setTimeout(() => loadCloudState(user, generation), 0);
   };
   cloudClient.auth.onAuthStateChange((_event, session) => handleSession(session));
   cloudClient.auth.getSession().then(({data, error}) => {
@@ -1173,13 +1237,19 @@ function initCloudSync() {
 }
 const save=()=>{
   if(!state) return;
+  let localSaved = true;
   try {
     localStorage.setItem(KEY, JSON.stringify(state));
-    scheduleCloudSync();
-  } catch(e) { alert('Ошибка сохранения. Память переполнена.'); }
+  } catch(e) {
+    localSaved = false;
+    alert('Не удалось сохранить данные на этом устройстве. Проверь свободное место браузера.');
+  }
+  scheduleCloudSync();
+  return localSaved;
 };
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeColor=value => /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(String(value || '')) ? String(value) : '#A38560';
 const dayStart=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime();};
 
 function fmtShort(ms){
@@ -1290,8 +1360,8 @@ function viewDash(){
     if(!acts.length) return;
     menuHtml += `<div class="dd-group">${esc(sec.name)}</div>`;
     menuHtml += acts.map(a=>`
-      <div class="dd-item ${cur&&cur.id===a.id?'on':''}" data-act="pick-status" data-id="${a.id}">
-        <span style="display:flex;align-items:center;gap:8px;">${a.emoji} ${esc(a.name)}</span>
+      <div class="dd-item ${cur&&cur.id===a.id?'on':''}" data-act="pick-status" data-id="${esc(a.id)}">
+        <span style="display:flex;align-items:center;gap:8px;">${esc(a.emoji)} ${esc(a.name)}</span>
         ${cur&&cur.id===a.id?'<span class="check">✓</span>':''}
       </div>
     `).join('');
@@ -1312,7 +1382,7 @@ function viewDash(){
     <div class="hero-content">
       ${cur?`
         <div class="hero-head"><span class="dot"></span><span>сейчас идёт</span></div>
-        <div class="hero-name">${cur.emoji} ${esc(cur.name)}</div>
+        <div class="hero-name">${esc(cur.emoji)} ${esc(cur.name)}</div>
         <div class="hero-time" data-live>${fmtClock(now-state.current.start)}</div>
       `:`
         <div class="hero-head"><span class="dot idle"></span><span>таймер не запущен</span></div>
@@ -1353,10 +1423,10 @@ function viewDash(){
   <div class="sec-title">Время сегодня</div>
   <div class="card">
     ${segs.length?`
-      <div class="stack">${segs.map(s=>`<div style="flex:${s.ms};background:${s.a.color}"></div>`).join('')}</div>
+      <div class="stack">${segs.map(s=>`<div style="flex:${s.ms};background:${safeColor(s.a.color)}"></div>`).join('')}</div>
       ${segs.map(s=>`
         <div class="row">
-          <div class="row-ico" style="background:${s.a.color}22">${s.a.emoji}</div>
+          <div class="row-ico" style="background:${safeColor(s.a.color)}22">${esc(s.a.emoji)}</div>
           <div class="row-main"><div class="row-title">${esc(s.a.name)}</div></div>
           <div class="muted small" style="margin-top:4px;">${fmtShort(s.ms)}</div>
         </div>`).join('')}
@@ -1376,16 +1446,16 @@ function viewTime(){
   const actRow = a=>{
     const isCur=cur&&cur.id===a.id;
     return `<div class="row">
-      <div class="row-ico" style="background:${a.color}22">${a.emoji}</div>
+      <div class="row-ico" style="background:${safeColor(a.color)}22">${esc(a.emoji)}</div>
       <div class="row-main">
         <div class="row-title">${esc(a.name)}</div>
         <div class="muted small">${isCur?`<span data-live>${fmtClock(Date.now()-state.current.start)}</span>`:fmtShort(totals[a.id]||0)}</div>
       </div>
-      <button class="icon-btn" data-act="session-edit" data-id="${a.id}" title="Редактировать сессии">⏱</button>
-      <button class="pill" data-act="${isCur?'stop':'start'}" data-id="${a.id}" style="display:grid;place-items:center;width:36px;height:36px;padding:0;border-radius:var(--radius-md);background:var(--surface-alt);border:1px solid var(--border);color:var(--text); margin-top:4px;">
+      <button class="icon-btn" data-act="session-edit" data-id="${esc(a.id)}" title="Редактировать сессии">⏱</button>
+      <button class="pill" data-act="${isCur?'stop':'start'}" data-id="${esc(a.id)}" style="display:grid;place-items:center;width:36px;height:36px;padding:0;border-radius:var(--radius-md);background:var(--surface-alt);border:1px solid var(--border);color:var(--text); margin-top:4px;">
         ${isCur?'■':'▶'}
       </button>
-      <button class="x" data-act="act-del" data-id="${a.id}">×</button>
+      <button class="x" data-act="act-del" data-id="${esc(a.id)}">×</button>
     </div>`;
   };
 
@@ -1396,7 +1466,7 @@ function viewTime(){
     <div class="card">
       <div class="sec-head">
         <div class="sec-name">${esc(sec.name)}</div>
-        ${sec.id!=='__orphan'?`<button class="x" data-act="actsec-del" data-id="${sec.id}">×</button>`:''}
+        ${sec.id!=='__orphan'?`<button class="x" data-act="actsec-del" data-id="${esc(sec.id)}">×</button>`:''}
       </div>
       ${acts.length?acts.map(actRow).join(''):`<div class="empty">Пусто</div>`}
     </div>
@@ -1407,7 +1477,7 @@ function viewTime(){
     <form id="actForm" class="form-row">
       <input id="actName" placeholder="Название" maxlength="24" autocomplete="off" style="flex:2;">
       <select id="actSection" class="sel" style="flex:1;">
-        ${state.activitySections.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}
+        ${state.activitySections.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}
       </select>
       <button class="btn">+</button>
     </form>
@@ -1449,9 +1519,9 @@ function viewTasks(){
     <div class="chip ${f==='all'?'on':''}" data-act="filter" data-id="all">Все</div>
     ${state.sections.map(s=>{
       const n=state.tasks.filter(t=>t.section===s.id && !t.done).length;
-      return `<div class="chip ${f===s.id?'on':''}" data-act="filter" data-id="${s.id}">
+      return `<div class="chip ${f===s.id?'on':''}" data-act="filter" data-id="${esc(s.id)}">
         ${esc(s.name)}${n?` <span class="muted small">${n}</span>`:''}
-        <span class="chip-x" data-act="section-del" data-id="${s.id}">×</span>
+        <span class="chip-x" data-act="section-del" data-id="${esc(s.id)}">×</span>
       </div>`;
     }).join('')}
   </div>
@@ -1464,7 +1534,7 @@ function viewTasks(){
     </div>
     <div class="form-row">
       <select id="taskSection" class="sel" style="flex:1;">
-        ${state.sections.map(s=>`<option value="${s.id}" ${s.id===defaultSec?'selected':''}>${esc(s.name)}</option>`).join('')}
+        ${state.sections.map(s=>`<option value="${esc(s.id)}" ${s.id===defaultSec?'selected':''}>${esc(s.name)}</option>`).join('')}
       </select>
     </div>
   </form>
@@ -1472,14 +1542,14 @@ function viewTasks(){
   <div class="card" style="padding:var(--space-2) var(--space-4);">
     ${list.length?list.map(t=>`
       <div class="row ${t.done?'done':''}" style="padding:var(--space-2) 0;">
-        <button class="priority-dot p${t.priority||0}" data-act="task-priority" data-id="${t.id}"></button>
-        <button class="check ${t.done?'on':''}" data-act="task-toggle" data-id="${t.id}"></button>
-        <div class="row-main" ${t.id !== editingTaskId ? `data-act="task-edit" data-id="${t.id}"` : ''}>
+        <button class="priority-dot p${t.priority||0}" data-act="task-priority" data-id="${esc(t.id)}"></button>
+        <button class="check ${t.done?'on':''}" data-act="task-toggle" data-id="${esc(t.id)}"></button>
+        <div class="row-main" ${t.id !== editingTaskId ? `data-act="task-edit" data-id="${esc(t.id)}"` : ''}>
           ${t.id === editingTaskId 
-            ? `<input type="text" class="inline-edit" value="${esc(t.text)}" id="task-edit-input" data-id="${t.id}" autocomplete="off">` 
+            ? `<input type="text" class="inline-edit" value="${esc(t.text)}" id="task-edit-input" data-id="${esc(t.id)}" autocomplete="off">` 
             : `<div class="row-title">${esc(t.text)}${f==='all'?`<span class="tag">${esc(sectionName(t.section))}</span>`:''} ${formatDeadline(t.deadline)}</div>`}
         </div>
-        <button class="x" data-act="task-del" data-id="${t.id}">×</button>
+        <button class="x" data-act="task-del" data-id="${esc(t.id)}">×</button>
       </div>`).join(''):`<div class="empty">Список пуст</div>`}
   </div>
 
@@ -1502,12 +1572,12 @@ function viewTasks(){
   <div class="card" style="padding:var(--space-2) var(--space-4);">
     ${state.backlog.length?state.backlog.map(b=>`
       <div class="row ${b.done?'done':''}" style="padding:var(--space-2) 0;">
-        <button class="check ${b.done?'on':''}" data-act="wish-toggle" data-id="${b.id}"></button>
-        <div class="row-main" data-act="wish-toggle" data-id="${b.id}">
+        <button class="check ${b.done?'on':''}" data-act="wish-toggle" data-id="${esc(b.id)}"></button>
+        <div class="row-main" data-act="wish-toggle" data-id="${esc(b.id)}">
           <div class="row-title">${esc(b.text)}</div>
           ${b.price?`<div class="muted small">${b.price.toLocaleString('ru-RU')} ₽</div>`:''}
         </div>
-        <button class="x" data-act="wish-del" data-id="${b.id}">×</button>
+        <button class="x" data-act="wish-del" data-id="${esc(b.id)}">×</button>
       </div>`).join(''):`<div class="empty">Список пуст</div>`}
   </div>`;
 }
@@ -1574,7 +1644,7 @@ function viewFinance(){
     <div class="form-row">
       <input id="expenseAmount" type="number" inputmode="numeric" placeholder="Сумма ₽" style="flex:1;">
       <select id="expenseCategory" class="sel" style="flex:2;">
-        ${state.financeCategories.map(c => `<option value="${c.id}">${c.emoji} ${esc(c.name)}</option>`).join('')}
+        ${state.financeCategories.map(c => `<option value="${esc(c.id)}">${esc(c.emoji)} ${esc(c.name)}</option>`).join('')}
       </select>
     </div>
     <div class="form-row">
@@ -1591,13 +1661,13 @@ function viewFinance(){
       const dateStr = new Date(e.date).toLocaleDateString('ru-RU', {day:'numeric', month:'short'});
       return `
       <div class="row" style="padding:var(--space-2) 0;">
-        <div class="row-ico">${cat.emoji}</div>
-        <div class="row-main" data-act="exp-edit" data-id="${e.id}">
+        <div class="row-ico">${esc(cat.emoji)}</div>
+        <div class="row-main" data-act="exp-edit" data-id="${esc(e.id)}">
           <div class="row-title">${esc(cat.name)} ${e.comment ? `<span class="muted small">— ${esc(e.comment)}</span>` : ''}</div>
           <div class="muted small">${dateStr}, ${new Date(e.date).toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'})}</div>
         </div>
         <div style="font-weight:500; margin-top:4px;">${e.amount.toLocaleString('ru-RU')} ₽</div>
-        <button class="x" data-act="exp-del" data-id="${e.id}">×</button>
+        <button class="x" data-act="exp-del" data-id="${esc(e.id)}">×</button>
       </div>`;
     }).join('') : `<div class="empty">Трат пока нет</div>`}
   </div>
@@ -1630,13 +1700,13 @@ function viewFinance(){
   <div class="card" style="padding:var(--space-2) var(--space-4); margin-bottom:var(--space-4);">
     ${state.debts.filter(d => !d.isPaid).length ? state.debts.filter(d => !d.isPaid).map(d => `
       <div class="row" style="padding:var(--space-2) 0;">
-        <button class="check" data-act="debt-toggle" data-id="${d.id}"></button>
-        <div class="row-main" data-act="debt-edit" data-id="${d.id}">
+        <button class="check" data-act="debt-toggle" data-id="${esc(d.id)}"></button>
+        <div class="row-main" data-act="debt-edit" data-id="${esc(d.id)}">
           <div class="row-title">${esc(d.name)}</div>
           <div class="muted small">${d.entity === 'bank' ? 'Банк' : 'Человек'}</div>
         </div>
         <div class="debt-amt negative" style="margin-top:4px;">-${d.amount.toLocaleString('ru-RU')} ₽</div>
-        <button class="x" data-act="debt-del" data-id="${d.id}">×</button>
+        <button class="x" data-act="debt-del" data-id="${esc(d.id)}">×</button>
       </div>
     `).join('') : `<div class="empty">Нет активных долгов</div>`}
   </div>
@@ -1663,13 +1733,13 @@ function viewFinance(){
   <div class="card" style="padding:var(--space-2) var(--space-4); margin-bottom:var(--space-4);">
     ${state.incomes.filter(i => !i.isReceived).length ? state.incomes.filter(i => !i.isReceived).map(i => `
       <div class="row" style="padding:var(--space-2) 0;">
-        <button class="check" data-act="income-toggle" data-id="${i.id}"></button>
-        <div class="row-main" data-act="income-edit" data-id="${i.id}">
+        <button class="check" data-act="income-toggle" data-id="${esc(i.id)}"></button>
+        <div class="row-main" data-act="income-edit" data-id="${esc(i.id)}">
           <div class="row-title">${esc(i.name)}</div>
           ${i.date ? `<div class="muted small">${new Date(i.date).toLocaleDateString('ru-RU')}</div>` : ''}
         </div>
         <div class="debt-amt positive" style="margin-top:4px;">+${i.amount.toLocaleString('ru-RU')} ₽</div>
-        <button class="x" data-act="income-del" data-id="${i.id}">×</button>
+        <button class="x" data-act="income-del" data-id="${esc(i.id)}">×</button>
       </div>
     `).join('') : `<div class="empty">Нет ожидаемых поступлений</div>`}
   </div>
@@ -1678,10 +1748,10 @@ function viewFinance(){
   <div class="card" style="margin-bottom:var(--space-4);">
     ${state.financeCategories.map(c => `
       <div class="row" style="padding:var(--space-2) 0;">
-        <div class="row-ico">${c.emoji}</div>
+        <div class="row-ico">${esc(c.emoji)}</div>
         <div class="row-main"><div class="row-title">${esc(c.name)}</div></div>
-        <button class="edit-btn" data-act="cat-edit" data-id="${c.id}">✎</button>
-        <button class="x" data-act="cat-del" data-id="${c.id}">×</button>
+        <button class="edit-btn" data-act="cat-edit" data-id="${esc(c.id)}">✎</button>
+        <button class="x" data-act="cat-del" data-id="${esc(c.id)}">×</button>
       </div>
     `).join('')}
     <div style="padding-top:var(--space-2); border-top:1px solid var(--border); margin-top:var(--space-2);">
@@ -1707,13 +1777,13 @@ function viewFinance(){
   <div class="card" style="padding:var(--space-2) var(--space-4); margin-bottom:var(--space-4);">
     ${upcoming.length ? upcoming.map(p => `
       <div class="row" style="padding:var(--space-2) 0;">
-        <button class="check" data-act="pay-toggle" data-id="${p.id}"></button>
+        <button class="check" data-act="pay-toggle" data-id="${esc(p.id)}"></button>
         <div class="row-main">
           <div class="row-title">${esc(p.title)}</div>
           <div class="muted small payment-date">${p.date ? new Date(p.date).toLocaleDateString('ru-RU') : ''}</div>
         </div>
         <div class="payment-amt" style="margin-top:4px;">${p.amount.toLocaleString('ru-RU')} ₽</div>
-        <button class="x" data-act="pay-del" data-id="${p.id}">×</button>
+        <button class="x" data-act="pay-del" data-id="${esc(p.id)}">×</button>
       </div>
     `).join('') : `<div class="empty">Нет предстоящих платежей</div>`}
   </div>
@@ -1806,7 +1876,8 @@ function render(){
   if(wf) wf.onsubmit=e=>{
     e.preventDefault();
     const t=document.getElementById('wishInput').value.trim(); if(!t) return;
-    const p=parseFloat(document.getElementById('wishPrice').value)||0;
+    const rawPrice=parseFloat(document.getElementById('wishPrice').value);
+    const p=Number.isFinite(rawPrice) && rawPrice > 0 ? rawPrice : 0;
     state.backlog.unshift({id:uid(),text:t,price:p,done:false,ts:Date.now()}); save(); render();
   };
 
@@ -1837,7 +1908,7 @@ function render(){
     e.preventDefault();
     const amt=parseFloat(document.getElementById('expenseAmount').value);
     const comm=document.getElementById('expenseComment').value.trim();
-    if(!amt || amt<=0) return;
+    if(!Number.isFinite(amt) || amt<=0) return;
     
     state.accountBalance -= amt;
     state.expenses.unshift({id:uid(), amount:amt, categoryId:document.getElementById('expenseCategory').value, date:Date.now(), comment:comm});
@@ -1861,7 +1932,7 @@ function render(){
     const name=document.getElementById('debtName').value.trim();
     const amt=parseFloat(document.getElementById('debtAmount').value);
     const entity=document.getElementById('debtEntity').value;
-    if(!name || !amt || amt<=0) return;
+    if(!name || !Number.isFinite(amt) || amt<=0) return;
     state.debts.push({id:uid(), name:name, amount:amt, entity:entity, isPaid:false});
     save(); render();
   };
@@ -1906,7 +1977,7 @@ function openModal(type, id) {
     title = 'Редактировать трату';
     data = { amount: e.amount, comment: e.comment || '' };
     fieldsHtml = `
-      <input type="number" id="modal-in-amount" class="modal-input" value="${data.amount}" placeholder="Сумма ₽">
+      <input type="number" id="modal-in-amount" class="modal-input" value="${esc(data.amount)}" placeholder="Сумма ₽">
       <input type="text" id="modal-in-comment" class="modal-input" value="${esc(data.comment)}" placeholder="Комментарий">
     `;
   } else if (type === 'debt') {
@@ -1916,7 +1987,7 @@ function openModal(type, id) {
     data = { name: d.name, amount: d.amount };
     fieldsHtml = `
       <input type="text" id="modal-in-name" class="modal-input" value="${esc(data.name)}" placeholder="Имя / Банк">
-      <input type="number" id="modal-in-amount" class="modal-input" value="${data.amount}" placeholder="Сумма ₽">
+      <input type="number" id="modal-in-amount" class="modal-input" value="${esc(data.amount)}" placeholder="Сумма ₽">
     `;
   } else if (type === 'income') {
     const i = state.incomes.find(x=>x.id===id);
@@ -1925,13 +1996,13 @@ function openModal(type, id) {
     data = { name: i.name, amount: i.amount, date: i.date || '' };
     fieldsHtml = `
       <input type="text" id="modal-in-name" class="modal-input" value="${esc(data.name)}" placeholder="Откуда">
-      <input type="number" id="modal-in-amount" class="modal-input" value="${data.amount}" placeholder="Сумма ₽">
-      <input type="date" id="modal-in-date" class="modal-input" value="${data.date}">
+      <input type="number" id="modal-in-amount" class="modal-input" value="${esc(data.amount)}" placeholder="Сумма ₽">
+      <input type="date" id="modal-in-date" class="modal-input" value="${esc(data.date)}">
     `;
   } else if (type === 'balance') {
     title = 'Текущий счет';
     data = { amount: state.accountBalance };
-    fieldsHtml = `<input type="number" id="modal-in-amount" class="modal-input" value="${data.amount}" placeholder="Сумма ₽">`;
+    fieldsHtml = `<input type="number" id="modal-in-amount" class="modal-input" value="${esc(data.amount)}" placeholder="Сумма ₽">`;
   } else if (type === 'session-edit') {
     title = 'Редактировать время';
     const act = state.activities.find(a=>a.id===id);
@@ -1945,11 +2016,11 @@ function openModal(type, id) {
         const startStr = new Date(s.start).toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'});
         const endStr = new Date(s.end).toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'});
         return `
-          <div class="form-row" data-session-id="${s.id}">
-            <input type="time" class="sess-start" value="${startStr}" style="flex:1;">
+          <div class="form-row" data-session-id="${esc(s.id)}">
+            <input type="time" class="sess-start" value="${esc(startStr)}" style="flex:1;">
             <span style="align-self:center;">—</span>
-            <input type="time" class="sess-end" value="${endStr}" style="flex:1;">
-            <button class="x" data-act="sess-del" data-id="${s.id}" style="margin-top:0;">×</button>
+            <input type="time" class="sess-end" value="${esc(endStr)}" style="flex:1;">
+            <button class="x" data-act="sess-del" data-id="${esc(s.id)}" style="margin-top:0;">×</button>
           </div>
         `;
       }).join('');
@@ -1976,6 +2047,8 @@ function openModal(type, id) {
             
             const d2 = new Date(sess.end);
             d2.setHours(+eTime[0], +eTime[1], 0, 0);
+            if (d2.getTime() < d.getTime()) d2.setDate(d2.getDate() + 1);
+            sess.start = d.getTime();
             sess.end = d2.getTime();
           }
         }
@@ -1986,7 +2059,7 @@ function openModal(type, id) {
 
     const amountInput = document.getElementById('modal-in-amount');
     const amtStr = amountInput ? amountInput.value : null;
-    const amt = amtStr ? parseFloat(amtStr) : 0;
+    const amt = amtStr !== null && amtStr !== '' ? Number(amtStr) : NaN;
     const nameInput = document.getElementById('modal-in-name');
     const name = nameInput ? nameInput.value.trim() : null;
     const commentInput = document.getElementById('modal-in-comment');
@@ -1996,22 +2069,32 @@ function openModal(type, id) {
 
     if (type === 'expense') {
       const e = state.expenses.find(x=>x.id===id);
-      if (e) { 
-        if(!isNaN(amt)) {
-          state.accountBalance += e.amount;
-          state.accountBalance -= amt;
-          e.amount = amt; 
-        }
-        e.comment = comm; 
+      if (!Number.isFinite(amt) || amt <= 0) { alert('Укажи сумму больше нуля.'); return; }
+      if (e) {
+        state.accountBalance += e.amount - amt;
+        e.amount = amt;
+        e.comment = comm || '';
       }
     } else if (type === 'debt') {
       const d = state.debts.find(x=>x.id===id);
-      if (d) { d.name = name || d.name; if(!isNaN(amt)) d.amount = amt; }
+      if (!Number.isFinite(amt) || amt <= 0) { alert('Укажи сумму больше нуля.'); return; }
+      if (d) {
+        d.name = name || d.name;
+        if (d.isPaid) state.accountBalance += d.amount - amt;
+        d.amount = amt;
+      }
     } else if (type === 'income') {
       const i = state.incomes.find(x=>x.id===id);
-      if (i) { i.name = name || i.name; if(!isNaN(amt)) i.amount = amt; i.date = dateVal; }
+      if (!Number.isFinite(amt) || amt <= 0) { alert('Укажи сумму больше нуля.'); return; }
+      if (i) {
+        i.name = name || i.name;
+        if (i.isReceived) state.accountBalance += amt - i.amount;
+        i.amount = amt;
+        i.date = dateVal || '';
+      }
     } else if (type === 'balance') {
-      if(!isNaN(amt)) state.accountBalance = amt;
+      if (!Number.isFinite(amt)) { alert('Укажи корректную сумму.'); return; }
+      state.accountBalance = amt;
     }
     
     save(); render(); closeModal();
@@ -2191,22 +2274,56 @@ function exportData() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url; a.download = `lifeos-backup-${new Date().toISOString().slice(0,10)}.json`;
-  a.click(); URL.revokeObjectURL(url);
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+    if (a.parentNode) a.parentNode.removeChild(a);
+  }, 1000);
 }
 
 document.getElementById('importInput').addEventListener('change', function(e) {
-  const file = e.target.files[0]; if (!file) return;
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  if (!confirm('Импорт заменит текущие данные Жизы на этом устройстве. Продолжить?')) {
+    e.target.value = '';
+    return;
+  }
   const reader = new FileReader();
   reader.onload = (ev) => {
+    const previousState = JSON.parse(JSON.stringify(state));
     try {
       const imported = JSON.parse(ev.target.result);
-      if (imported && Array.isArray(imported.activities)) {
-        state = imported; 
-        save(); applyTheme(); applyBg(); applyAccentColor(); render();
-      } else alert('Неверный файл');
-    } catch (err) { alert('Ошибка чтения'); }
+      if (!imported || typeof imported !== 'object' || Array.isArray(imported) || !Array.isArray(imported.activities)) {
+        throw new Error('Файл не похож на резервную копию Жизы.');
+      }
+      const arrayKeys = [
+        'sessions','cigarettes','tasks','backlog','sections','activitySections',
+        'financeCategories','expenses','debts','incomes','payments'
+      ];
+      arrayKeys.forEach(key => {
+        if (Object.prototype.hasOwnProperty.call(imported, key) && !Array.isArray(imported[key])) {
+          throw new Error('Повреждён раздел данных: ' + key);
+        }
+      });
+      localStorage.setItem(KEY, JSON.stringify(imported));
+      initState();
+      applyTheme(); applyBg(); applyAccentColor(); save(); render();
+      alert('Данные успешно импортированы.');
+    } catch (err) {
+      state = previousState;
+      try { localStorage.setItem(KEY, JSON.stringify(previousState)); } catch (_) {}
+      alert(err && err.message ? err.message : 'Не удалось прочитать резервную копию.');
+    } finally {
+      e.target.value = '';
+    }
   };
-  reader.readAsText(file); e.target.value = '';
+  reader.onerror = () => {
+    alert('Не удалось прочитать файл.');
+    e.target.value = '';
+  };
+  reader.readAsText(file);
 });
 
 document.getElementById('bgUploadInput').addEventListener('change', function(e) {
