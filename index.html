@@ -423,9 +423,6 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
 }
 
 /* Облачная синхронизация */
-#cloud-access{position:fixed;top:12px;right:12px;z-index:1200;display:flex;align-items:center;gap:7px}
-#cloud-access button{width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--border-light);background:var(--surface-solid);color:var(--text);border-radius:14px;padding:0;box-shadow:0 4px 18px rgba(0,0,0,.18);cursor:pointer}
-#cloud-access button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #cloud-account-panel{margin-top:16px}
 .cloud-account-row,.cloud-account-sync{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid var(--border-light);border-radius:14px;background:var(--surface-alt);margin-bottom:10px}
 .cloud-account-row strong,.cloud-account-sync strong{display:block;font-size:14px;font-weight:600}
@@ -471,11 +468,6 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
 
 <div id="bg-layer"></div>
 
-<div id="cloud-access">
-  <button type="button" onclick="openCloudAuth()" aria-label="Личный кабинет" title="Личный кабинет">
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 21a8 8 0 0 0-16 0"></path><circle cx="12" cy="8" r="4"></circle></svg>
-  </button>
-</div>
 <div id="cloud-notice" role="status" aria-live="polite"></div>
 <div id="cloud-auth" role="dialog" aria-modal="true" aria-labelledby="cloud-auth-title" onclick="if(event.target===this)closeCloudAuth()">
   <div class="auth-card">
@@ -1179,6 +1171,8 @@ function viewDash(){
     <div class="menu-wrap">
       <button class="menu-btn" data-act="toggle-menu">☰</button>
       <div class="menu-dropdown" id="burgerMenu">
+        <button class="menu-item" type="button" onclick="openCloudAuth(); document.getElementById('burgerMenu').classList.remove('open')"><span class="emoji">👤</span> Личный кабинет</button>
+        <div class="menu-divider"></div>
         <button class="menu-item" onclick="exportData()"><span class="emoji">📤</span> Экспорт</button>
         <button class="menu-item" onclick="document.getElementById('importInput').click()"><span class="emoji">📥</span> Импорт</button>
         <button class="menu-item" data-act="bg-upload"><span class="emoji">🖼️</span> Фон</button>
