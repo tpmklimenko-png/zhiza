@@ -34,6 +34,7 @@ html[data-theme="dark"]{
   --danger:           #fb7185;
   --danger-bg:        rgba(251, 113, 133, 0.1);
   --danger-border:    rgba(251, 113, 133, 0.2);
+  --warn:             #eab308;
 
   --hero-from:        rgba(255, 255, 255, 0.03);
   --hero-to:          rgba(255, 255, 255, 0.0);
@@ -67,6 +68,7 @@ html[data-theme="light"]{
   --danger:           #e11d48;
   --danger-bg:        rgba(225, 29, 72, 0.08);
   --danger-border:    rgba(225, 29, 72, 0.15);
+  --warn:             #d97706;
 
   --hero-from:        rgba(255, 255, 255, 0.6);
   --hero-to:          rgba(255, 255, 255, 0.2);
@@ -211,20 +213,23 @@ button{font-family:inherit; cursor:pointer;}
 .dd-item.on{background:var(--accent-glow);color:var(--accent);font-weight:500}
 .dd-item .check{color:var(--accent);}
 
+/* Улучшенные формы */
+.form-row { display: flex; gap: 8px; width: 100%; }
+.form-row > * { min-width: 0; }
 .inline{display:flex;gap:var(--space-2);margin-bottom:0; flex-wrap: wrap;}
-.inline input{
+.inline input, .form-row input{
   flex:1 1 auto; min-width: 0; background:var(--input-bg); border:1px solid var(--input-border);
   border-radius:var(--radius-md); padding:0 var(--space-3); color:var(--text); font:inherit; outline:none;
   height:var(--tap-comfort); transition:all .2s;
 }
-.inline input:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-glow)}
-.inline input::placeholder{color:var(--text-muted)}
+.inline input:focus, .form-row input:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-glow)}
+.inline input::placeholder, .form-row input::placeholder{color:var(--text-muted)}
 .price-in{flex:0 0 80px !important; text-align: center;}
 
 .sel{
   background:var(--input-bg); border:1px solid var(--input-border); border-radius:var(--radius-md);
   padding:0 var(--space-2); color:var(--text); font:inherit; outline:none;
-  flex:0 0 auto; width: 110px; height:var(--tap-comfort);
+  flex:0 0 auto; height:var(--tap-comfort);
   appearance:none; -webkit-appearance:none;
   background-image:var(--chevron-dark); background-repeat:no-repeat; background-position:right 8px center;
   padding-right:24px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
@@ -238,11 +243,13 @@ html[data-theme="light"] .sel{background-image:var(--chevron-light)}
   font:inherit; font-weight:500; font-size: 1.2rem;
   display: grid; place-items: center;
   transition:transform .1s ease; box-shadow:0 2px 8px var(--accent-glow);
+  padding: 0;
 }
 .btn:active{transform:scale(.95)}
 .btn.text-btn { width: auto; padding: 0 var(--space-4); font-size: 0.9rem; }
 .btn.ghost{background:var(--surface-alt); color:var(--text); box-shadow:none; border:1px solid var(--border)}
 .btn.ghost:active{background:var(--surface-hover)}
+.btn-full { width: 100%; height: var(--tap-comfort); font-size: 0.95rem; }
 
 .grid3{display:grid;grid-template-columns:repeat(3, 1fr);gap:var(--space-2);margin-bottom:var(--space-3)}
 .mini{
@@ -268,22 +275,28 @@ html[data-theme="light"] .sel{background-image:var(--chevron-light)}
 
 .stack{display:flex;height:6px;border-radius:var(--radius-pill);overflow:hidden;background:var(--input-bg);margin:var(--space-3) 0 var(--space-2);}
 .stack div{height:100%}
-.row{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3) 0;min-height:var(--tap-comfort)}
+.row{display:flex;align-items:center;gap:var(--space-2);padding:var(--space-2) 0;min-height:var(--tap-comfort)}
 .row + .row{border-top:1px solid var(--border)}
 .row-ico{width:36px;height:36px;border-radius:var(--radius-sm);display:grid;place-items:center;font-size:1.2rem;flex:0 0 auto;background:var(--surface-alt);}
-.row-main{flex:1;min-width:0}
+.row-main{flex:1;min-width:0; cursor: pointer; padding: 4px 0;}
 .row-title{font-size:.95rem;line-height:1.4;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row.done .row-title{color:var(--text-muted);text-decoration:line-through;}
 
 .muted{color:var(--text-secondary)}
 .small{font-size:.75rem;line-height:1.4;font-weight:400}
 .empty{color:var(--text-muted);text-align:center;padding:var(--space-3) 0;font-size:.85rem;line-height:1.5;}
-.check{width:22px;height:22px;border-radius:var(--radius-pill);border:1.5px solid var(--border-light);background:transparent;flex:0 0 auto;padding:0; transition:all .2s;}
+.check{width:22px;height:22px;border-radius:var(--radius-pill);border:1.5px solid var(--border-light);background:transparent;flex:0 0 auto;padding:0; transition:all .2s; cursor:pointer;}
 .check.on{background:var(--accent);border-color:var(--accent);}
 .check.on::after{content:'';display:block;width:10px;height:6px;border-left:2px solid var(--accent-fg);border-bottom:2px solid var(--accent-fg);transform:rotate(-45deg) translate(1px, -1px);}
-.x{background:none;border:0;color:var(--text-muted);font-size:1.2rem;line-height:1;padding:0; width:32px; height:32px; display:grid;place-items:center;border-radius:var(--radius-sm); transition:color .15s, background-color .15s;}
+
+.priority-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; border: 1px solid var(--border-light); cursor: pointer; background: transparent; transition: all 0.2s; }
+.priority-dot.p1 { background: var(--success); border-color: var(--success); }
+.priority-dot.p2 { background: var(--warn); border-color: var(--warn); }
+.priority-dot.p3 { background: var(--danger); border-color: var(--danger); }
+
+.x{background:none;border:0;color:var(--text-muted);font-size:1.2rem;line-height:1;padding:0; width:32px; height:32px; display:grid;place-items:center;border-radius:var(--radius-sm); transition:color .15s, background-color .15s; flex-shrink:0;}
 .x:hover{color:var(--danger);background:var(--danger-bg)}
-.edit-btn{background:none;border:0;color:var(--text-muted);font-size:1rem;line-height:1;padding:0; width:32px; height:32px; display:grid;place-items:center;border-radius:var(--radius-sm); transition:color .15s;}
+.edit-btn{background:none;border:0;color:var(--text-muted);font-size:1rem;line-height:1;padding:0; width:32px; height:32px; display:grid;place-items:center;border-radius:var(--radius-sm); transition:color .15s; flex-shrink:0;}
 .edit-btn:hover{color:var(--accent);}
 
 .chips{display:flex;gap:var(--space-2);overflow-x:auto;padding:2px 0 var(--space-3);scrollbar-width:none;}
@@ -321,14 +334,13 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
 .sec-name{font-size:.75rem;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.06em;font-weight:500}
 .tag{display:inline-block;font-size:.65rem;color:var(--text-secondary);background:var(--surface-alt);border-radius:4px;padding:2px 6px;margin-left:var(--space-2);vertical-align:1px;font-weight:500;border:1px solid var(--border);}
 
+/* FINANCE */
 .finance-dashboard { 
   background: linear-gradient(145deg, var(--hero-from) 0%, var(--hero-to) 100%);
   border-radius: var(--radius-xl); padding: var(--space-4); margin-bottom: var(--space-4);
   border: 1px solid var(--border); border-top-color: var(--border-top);
 }
 .fin-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-2); }
-.fin-label { font-size: 0.8rem; color: var(--text-secondary); }
-.fin-value { font-size: 1.1rem; font-weight: 600; }
 .fin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
 .fin-box { background: var(--surface-alt); padding: 10px; border-radius: var(--radius-md); }
 .fin-box-label { font-size: 0.7rem; color: var(--text-secondary); margin-bottom: 2px; }
@@ -336,13 +348,9 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
 
 .summary-row { display: flex; flex-direction: column; gap: 6px; padding: 12px; background: var(--surface-alt); border-radius: var(--radius-md); margin-bottom: 12px; font-weight: 500; font-size: 0.9rem;}
 .summary-line { display: flex; justify-content: space-between; width: 100%; }
-.debt-row { display: flex; justify-content: space-between; align-items: center; padding: var(--space-2) 0; border-bottom: 1px solid var(--border); }
-.debt-row:last-child { border-bottom: none; }
 .debt-amt { font-weight: 600; font-size: 0.95rem; }
 .positive { color: var(--success); }
 .negative { color: var(--danger); }
-.payment-row { display: flex; justify-content: space-between; align-items: center; padding: var(--space-2) 0; border-bottom: 1px solid var(--border); }
-.payment-row:last-child { border-bottom: none; }
 .payment-date { font-size: 0.75rem; color: var(--text-secondary); }
 .payment-amt { font-weight: 600; font-size: 0.95rem; }
 
@@ -382,13 +390,15 @@ const DEFAULT = {
   current:null, sessions:[], cigarettes:[], tasks:[], backlog:[],
   taskFilter:'all', tab:'dash', theme:'dark', bgImage:null, extractedColor:null,
   
+  accountBalance: 0,
   financeCategories: [
     {id:'fc_food', name:'Еда', emoji:'🍔'},
     {id:'fc_transport', name:'Транспорт', emoji:'🚕'},
     {id:'fc_fun', name:'Развлечения', emoji:'🍿'}
   ],
   expenses: [],
-  debts: [],
+  debts: [], 
+  incomes: [],
   payments: []
 };
 
@@ -400,7 +410,7 @@ function initState() {
     state = JSON.parse(JSON.stringify(DEFAULT));
   }
   
-  ['activities','sessions','cigarettes','tasks','backlog','sections','activitySections','financeCategories','expenses','debts','payments'].forEach(k=>{ if(!Array.isArray(state[k])) state[k]=[]; });
+  ['activities','sessions','cigarettes','tasks','backlog','sections','activitySections','financeCategories','expenses','debts','incomes','payments'].forEach(k=>{ if(!Array.isArray(state[k])) state[k]=[]; });
   if(!state.activities.length) state.activities = JSON.parse(JSON.stringify(DEFAULT.activities));
   if(!state.activitySections.length) state.activitySections = JSON.parse(JSON.stringify(DEFAULT.activitySections));
   if(!state.sections.length) state.sections = JSON.parse(JSON.stringify(DEFAULT.sections));
@@ -412,6 +422,18 @@ function initState() {
   if(!['light','dark'].includes(state.theme)) state.theme='dark';
   if(state.bgImage===undefined) state.bgImage=null;
   if(state.extractedColor===undefined) state.extractedColor=null;
+  if(state.accountBalance===undefined) state.accountBalance=0;
+
+  // Миграция старых долгов в поступления, если они были
+  if (Array.isArray(state.debts)) {
+    const incomesFromDebts = state.debts.filter(d => d.type === 'income');
+    if (incomesFromDebts.length) {
+      incomesFromDebts.forEach(d => {
+        state.incomes.push({id: d.id, name: d.name, amount: d.amount, isReceived: d.isPaid});
+      });
+      state.debts = state.debts.filter(d => d.type !== 'income');
+    }
+  }
 
   state.activities.forEach(a=>{
     if(!a.section || !state.activitySections.some(s=>s.id===a.section)) a.section = state.activitySections[0].id;
@@ -419,6 +441,7 @@ function initState() {
   });
   state.tasks.forEach(t=>{
     if(!t.section || !state.sections.some(s=>s.id===t.section)) t.section = state.sections[0].id;
+    if(t.priority === undefined) t.priority = 0;
   });
 }
 
@@ -444,7 +467,6 @@ function applyBg(){
       ? 'linear-gradient(to bottom, rgba(230,225,216,0.4), rgba(230,225,216,0.9))' 
       : 'linear-gradient(to bottom, rgba(10,10,12,0.5), rgba(10,10,12,0.95))';
     bgLayer.style.backgroundImage = `${overlay}, url(${state.bgImage})`;
-    
     if (!state.extractedColor) processBackgroundColor(state.bgImage);
   } else {
     bgLayer.style.backgroundImage = 'none';
@@ -452,9 +474,6 @@ function applyBg(){
   }
 }
 
-// ==========================================
-// ОПТИМИЗИРОВАННЫЙ АЛГОРИТМ ИЗВЛЕЧЕНИЯ ЦВЕТА
-// ==========================================
 function processBackgroundColor(bgDataUrl) {
   const img = new Image();
   img.onload = () => {
@@ -499,10 +518,7 @@ function processBackgroundColor(bgDataUrl) {
       }
 
       if (!bestColor) {
-        bestColor = { 
-          r: Math.round(rSum/count), g: Math.round(gSum/count), b: Math.round(bSum/count),
-          h: 0, s: 0, l: ((rSum+count/2)/count + (gSum+count/2)/count + (bSum+count/2)/count) / 765 * 100
-        };
+        bestColor = { r: Math.round(rSum/count), g: Math.round(gSum/count), b: Math.round(bSum/count), h: 0, s: 0, l: ((rSum+count/2)/count + (gSum+count/2)/count + (bSum+count/2)/count) / 765 * 100 };
       }
       
       state.extractedColor = bestColor;
@@ -517,7 +533,6 @@ function applyAccentColor() {
   
   let { h, s, l } = state.extractedColor;
   s = Math.max(s, 65); 
-  
   if (state.theme === 'dark') { l = 65; } else { l = 45; }
 
   let hN = h / 360, sN = s / 100, lN = l / 100;
@@ -536,7 +551,7 @@ function applyAccentColor() {
     r = hue2rgb(p, q, hN + 1/3); g = hue2rgb(p, q, hN); b = hue2rgb(p, q, hN - 1/3);
   }
   
-  const toHex = x => { const hex = Math.round(x * 255).toString(16); return hex.length === 1 ? '0' + hex : hex; };
+  const toHex = x => { const clamped = Math.max(0, Math.min(255, Math.round(x * 255))); const hex = clamped.toString(16); return hex.length === 1 ? '0' + hex : hex; };
   const hex = `#${toHex(r)}${toHex(g)}${toHex(b)}`;
   const rgbStr = `${Math.round(r*255)}, ${Math.round(g*255)}, ${Math.round(b*255)}`;
 
@@ -638,6 +653,11 @@ function viewDash(){
   const wishLeft=state.backlog.filter(b=>!b.done).length;
   const segs=state.activities.map(a=>({a,ms:totals[a.id]||0})).filter(x=>x.ms>0).sort((x,y)=>y.ms-x.ms);
 
+  const workSecIds = state.activitySections.filter(s => s.name.toLowerCase().includes('работ')).map(s => s.id);
+  let workMs = 0;
+  segs.forEach(s => { if (workSecIds.includes(s.a.section)) workMs += s.ms; });
+  let personalMs = totalMs - workMs;
+
   let menuHtml = `<div class="dd-item ${!cur?'on':''}" data-act="pick-status" data-id="__idle"><span>Неактивен</span>${!cur?'<span class="check">✓</span>':''}</div>`;
   state.activitySections.forEach(sec=>{
     const acts = state.activities.filter(a=>a.section===sec.id);
@@ -696,9 +716,9 @@ function viewDash(){
   </div>
 
   <div class="grid3">
-    <div class="mini"><div class="mini-val">${fmtShort(totalMs)}</div><div class="mini-lbl">учтено</div></div>
+    <div class="mini"><div class="mini-val">${fmtShort(workMs)}</div><div class="mini-lbl">работа</div></div>
+    <div class="mini"><div class="mini-val">${fmtShort(personalMs)}</div><div class="mini-lbl">личное</div></div>
     <div class="mini"><div class="mini-val">${tasksLeft}</div><div class="mini-lbl">задач</div></div>
-    <div class="mini"><div class="mini-val">${wishLeft}</div><div class="mini-lbl">в бэклоге</div></div>
   </div>
 
   <div class="card cig">
@@ -821,8 +841,9 @@ function viewTasks(){
   <div class="card" style="padding:var(--space-2) var(--space-4);">
     ${list.length?list.map(t=>`
       <div class="row ${t.done?'done':''}" style="padding:var(--space-2) 0;">
+        <button class="priority-dot p${t.priority||0}" data-act="task-priority" data-id="${t.id}"></button>
         <button class="check ${t.done?'on':''}" data-act="task-toggle" data-id="${t.id}"></button>
-        <div class="row-main" data-act="task-toggle" data-id="${t.id}">
+        <div class="row-main" data-act="task-edit" data-id="${t.id}">
           <div class="row-title">${esc(t.text)}${f==='all'?`<span class="tag">${esc(sectionName(t.section))}</span>`:''}</div>
         </div>
         <button class="x" data-act="task-del" data-id="${t.id}">×</button>
@@ -869,10 +890,11 @@ function viewFinance(){
     return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
   }).reduce((sum, e) => sum + e.amount, 0);
 
-  const debtsOwedToMePerson = state.debts.filter(d => !d.isPaid && d.type === 'owed_to_me' && (!d.entity || d.entity === 'person')).reduce((sum, d) => sum + d.amount, 0);
-  const debtsIOwePerson = state.debts.filter(d => !d.isPaid && d.type === 'i_owe' && (!d.entity || d.entity === 'person')).reduce((sum, d) => sum + d.amount, 0);
-  const debtsIOweBank = state.debts.filter(d => !d.isPaid && d.type === 'i_owe' && d.entity === 'bank').reduce((sum, d) => sum + d.amount, 0);
+  const debtsIOwePerson = state.debts.filter(d => !d.isPaid && (!d.entity || d.entity === 'person')).reduce((sum, d) => sum + d.amount, 0);
+  const debtsIOweBank = state.debts.filter(d => !d.isPaid && d.entity === 'bank').reduce((sum, d) => sum + d.amount, 0);
   
+  const totalExpected = state.incomes.filter(i => !i.isReceived).reduce((sum, i) => sum + i.amount, 0);
+
   const upcoming = state.payments.filter(p => !p.isPaid).sort((a,b) => a.date.localeCompare(b.date));
   const nextPayments = upcoming.slice(0, 3);
   const recentExp = state.expenses.slice(0, 20);
@@ -880,8 +902,16 @@ function viewFinance(){
   return `
   <div class="page-head"><h1>Финансы</h1></div>
 
-  <!-- ДАШБОРД -->
-  <div class="finance-dashboard">
+  <!-- СЧЕТ -->
+  <div class="card" style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;" data-act="edit-balance">
+    <div>
+      <div class="muted small">Текущий счет</div>
+      <div style="font-size:1.5rem; font-weight:600; color:var(--accent); margin-top:2px;">${state.accountBalance.toLocaleString('ru-RU')} ₽</div>
+    </div>
+    <div style="color:var(--text-muted); font-size:1.2rem;">✎</div>
+  </div>
+
+  <div class="finance-dashboard" style="margin-top: var(--space-3);">
     <div class="fin-grid" style="margin-top:0;">
       <div class="fin-box" style="background:transparent; border:1px solid var(--border);">
         <div class="fin-box-label">Потрачено сегодня</div>
@@ -905,21 +935,21 @@ function viewFinance(){
     </div>
   </div>
 
-  <!-- ПОТРАЧЕНО (ДОБАВИТЬ ТРАТУ) -->
   <div class="sec-title" style="margin-top:0">Потрачено</div>
   
-  <form id="expenseForm" class="inline" style="margin-bottom:var(--space-4); gap:8px;">
-    <div style="display:flex; gap:8px; width:100%;">
+  <form id="expenseForm" style="display:flex; flex-direction:column; gap:8px; margin-bottom:var(--space-4);">
+    <div class="form-row">
       <input id="expenseAmount" type="number" inputmode="numeric" placeholder="Сумма ₽" style="flex:1;">
       <select id="expenseCategory" class="sel" style="flex:2;">
         ${state.financeCategories.map(c => `<option value="${c.id}">${c.emoji} ${esc(c.name)}</option>`).join('')}
       </select>
+    </div>
+    <div class="form-row">
+      <input id="expenseComment" placeholder="Комментарий" style="flex:1;" autocomplete="off">
       <button class="btn">+</button>
     </div>
-    <input id="expenseComment" placeholder="Комментарий (необязательно)" style="width:100%; margin-top:4px;" autocomplete="off">
   </form>
 
-  <!-- ИСТОРИЯ ТРАТ -->
   <div class="sec-title">История трат</div>
 
   <div class="card" style="padding:var(--space-2) var(--space-4); margin-bottom:var(--space-4);">
@@ -929,7 +959,7 @@ function viewFinance(){
       return `
       <div class="row" style="padding:var(--space-2) 0;">
         <div class="row-ico">${cat.emoji}</div>
-        <div class="row-main">
+        <div class="row-main" data-act="exp-edit" data-id="${e.id}">
           <div class="row-title">${esc(cat.name)} ${e.comment ? `<span class="muted small">— ${esc(e.comment)}</span>` : ''}</div>
           <div class="muted small">${dateStr}, ${new Date(e.date).toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'})}</div>
         </div>
@@ -939,14 +969,9 @@ function viewFinance(){
     }).join('') : `<div class="empty">Трат пока нет</div>`}
   </div>
 
-  <!-- ДОЛГИ -->
   <div class="sec-title">Долги</div>
 
   <div class="summary-row">
-    <div class="summary-line">
-      <span>Мне должны (люди):</span>
-      <span class="positive">+${debtsOwedToMePerson.toLocaleString('ru-RU')} ₽</span>
-    </div>
     <div class="summary-line">
       <span>Я должен (люди):</span>
       <span class="negative">-${debtsIOwePerson.toLocaleString('ru-RU')} ₽</span>
@@ -957,37 +982,65 @@ function viewFinance(){
     </div>
   </div>
 
-  <form id="debtForm" class="inline" style="margin-bottom:var(--space-4); gap:8px;">
-    <input id="debtName" placeholder="Имя / Название банка" autocomplete="off" style="flex:1 1 100%;">
-    <div style="display:flex; gap:8px; width:100%;">
+  <form id="debtForm" style="display:flex; flex-direction:column; gap:8px; margin-bottom:var(--space-4);">
+    <input id="debtName" placeholder="Имя / Название банка" autocomplete="off">
+    <div class="form-row">
       <input id="debtAmount" type="number" inputmode="numeric" placeholder="Сумма" style="flex:1;">
-      <select id="debtType" class="sel" style="flex:1;">
-        <option value="i_owe">Я должен</option>
-        <option value="owed_to_me">Мне должны</option>
-      </select>
       <select id="debtEntity" class="sel" style="flex:1;">
         <option value="person">Человек</option>
         <option value="bank">Банк</option>
       </select>
-      <button class="btn">+</button>
     </div>
+    <button class="btn btn-full ghost">Добавить</button>
   </form>
 
   <div class="card" style="padding:var(--space-2) var(--space-4); margin-bottom:var(--space-4);">
     ${state.debts.filter(d => !d.isPaid).length ? state.debts.filter(d => !d.isPaid).map(d => `
       <div class="row" style="padding:var(--space-2) 0;">
         <button class="check" data-act="debt-toggle" data-id="${d.id}"></button>
-        <div class="row-main">
+        <div class="row-main" data-act="debt-edit" data-id="${d.id}">
           <div class="row-title">${esc(d.name)}</div>
-          <div class="muted small">${d.type === 'owed_to_me' ? 'Мне должны' : 'Я должен'} (${d.entity === 'bank' ? 'Банк' : 'Человек'})</div>
+          <div class="muted small">${d.entity === 'bank' ? 'Банк' : 'Человек'}</div>
         </div>
-        <div class="debt-amt ${d.type === 'owed_to_me' ? 'positive' : 'negative'}">${d.type === 'owed_to_me' ? '+' : '-'}${d.amount.toLocaleString('ru-RU')} ₽</div>
+        <div class="debt-amt negative">-${d.amount.toLocaleString('ru-RU')} ₽</div>
         <button class="x" data-act="debt-del" data-id="${d.id}">×</button>
       </div>
     `).join('') : `<div class="empty">Нет активных долгов</div>`}
   </div>
 
-  <!-- КАТЕГОРИИ ТРАТ -->
+  <!-- ОЖИДАЕМЫЕ ПОСТУПЛЕНИЯ -->
+  <div class="sec-title">Ожидаемые поступления</div>
+  
+  <div class="summary-row">
+    <div class="summary-line">
+      <span>Всего ожидается:</span>
+      <span class="positive">+${totalExpected.toLocaleString('ru-RU')} ₽</span>
+    </div>
+  </div>
+
+  <form id="incomeForm" style="display:flex; flex-direction:column; gap:8px; margin-bottom:var(--space-4);">
+    <input id="incomeName" placeholder="Откуда (Зарплата, Ваня)" autocomplete="off">
+    <div class="form-row">
+      <input id="incomeAmount" type="number" inputmode="numeric" placeholder="Сумма" style="flex:1;">
+      <input id="incomeDate" type="date" style="flex:1; padding:0 12px; min-width:120px;">
+    </div>
+    <button class="btn btn-full ghost">Добавить</button>
+  </form>
+
+  <div class="card" style="padding:var(--space-2) var(--space-4); margin-bottom:var(--space-4);">
+    ${state.incomes.filter(i => !i.isReceived).length ? state.incomes.filter(i => !i.isReceived).map(i => `
+      <div class="row" style="padding:var(--space-2) 0;">
+        <button class="check" data-act="income-toggle" data-id="${i.id}"></button>
+        <div class="row-main" data-act="income-edit" data-id="${i.id}">
+          <div class="row-title">${esc(i.name)}</div>
+          ${i.date ? `<div class="muted small">${new Date(i.date).toLocaleDateString('ru-RU')}</div>` : ''}
+        </div>
+        <div class="debt-amt positive">+${i.amount.toLocaleString('ru-RU')} ₽</div>
+        <button class="x" data-act="income-del" data-id="${i.id}">×</button>
+      </div>
+    `).join('') : `<div class="empty">Нет ожидаемых поступлений</div>`}
+  </div>
+
   <div class="sec-title">Категории трат</div>
   <div class="card" style="margin-bottom:var(--space-4);">
     ${state.financeCategories.map(c => `
@@ -1007,14 +1060,15 @@ function viewFinance(){
     </div>
   </div>
 
-  <!-- ДОБАВЛЕНИЕ ПЛАТЕЖЕЙ -->
   <div class="sec-title">Добавить платеж</div>
   
-  <form id="paymentForm" class="inline" style="margin-bottom:var(--space-4); flex-wrap:wrap; gap:8px;">
-    <input id="paymentTitle" placeholder="Название (Кредит, ЖКХ)" autocomplete="off" style="flex:1 1 100%;">
-    <input id="paymentAmount" type="number" inputmode="numeric" placeholder="Сумма ₽">
-    <input id="paymentDate" type="date" style="flex:1; padding:0 12px; min-width:120px;">
-    <button class="btn">+</button>
+  <form id="paymentForm" style="display:flex; flex-direction:column; gap:8px; margin-bottom:var(--space-4);">
+    <input id="paymentTitle" placeholder="Название (Кредит, ЖКХ)" autocomplete="off">
+    <div class="form-row">
+      <input id="paymentAmount" type="number" inputmode="numeric" placeholder="Сумма ₽" style="flex:1;">
+      <input id="paymentDate" type="date" style="flex:1; padding:0 12px; min-width:120px;">
+    </div>
+    <button class="btn btn-full ghost">Добавить</button>
   </form>
 
   <div class="card" style="padding:var(--space-2) var(--space-4); margin-bottom:var(--space-4);">
@@ -1049,7 +1103,7 @@ function render(){
   if(tf) tf.onsubmit=e=>{
     e.preventDefault();
     const v=document.getElementById('taskInput').value.trim(); if(!v) return;
-    state.tasks.unshift({id:uid(),text:v,section:document.getElementById('taskSection').value,done:false,ts:Date.now()});
+    state.tasks.unshift({id:uid(),text:v,section:document.getElementById('taskSection').value,done:false,ts:Date.now(), priority:0});
     save(); render();
   };
 
@@ -1116,10 +1170,20 @@ function render(){
     e.preventDefault();
     const name=document.getElementById('debtName').value.trim();
     const amt=parseFloat(document.getElementById('debtAmount').value);
-    const type=document.getElementById('debtType').value;
     const entity=document.getElementById('debtEntity').value;
     if(!name || !amt || amt<=0) return;
-    state.debts.push({id:uid(), name:name, amount:amt, type:type, entity:entity, isPaid:false});
+    state.debts.push({id:uid(), name:name, amount:amt, entity:entity, isPaid:false});
+    save(); render();
+  };
+
+  const inf=document.getElementById('incomeForm');
+  if(inf) inf.onsubmit=e=>{
+    e.preventDefault();
+    const name=document.getElementById('incomeName').value.trim();
+    const amt=parseFloat(document.getElementById('incomeAmount').value);
+    const date=document.getElementById('incomeDate').value;
+    if(!name || !amt || amt<=0) return;
+    state.incomes.push({id:uid(), name:name, amount:amt, date:date, isReceived:false});
     save(); render();
   };
 
@@ -1190,11 +1254,36 @@ function handle(act,id){
       }
       break;
     case 'task-toggle':{ const t=state.tasks.find(x=>x.id===id); if(t) t.done=!t.done; break; }
+    case 'task-priority':{ const t=state.tasks.find(x=>x.id===id); if(t) { t.priority = (t.priority || 0) + 1; if(t.priority > 3) t.priority = 0; } break; }
+    case 'task-edit':{
+      const t=state.tasks.find(x=>x.id===id); 
+      if(t) {
+        const newText = prompt('Редактировать задачу:', t.text);
+        if(newText !== null && newText.trim() !== '') t.text = newText.trim();
+      }
+      break;
+    }
     case 'task-del': state.tasks=state.tasks.filter(x=>x.id!==id); break;
     case 'wish-toggle':{ const b=state.backlog.find(x=>x.id===id); if(b) b.done=!b.done; break; }
     case 'wish-del': state.backlog=state.backlog.filter(x=>x.id!==id); break;
     
+    case 'edit-balance': {
+      const bal = prompt('Введите текущий баланс:', state.accountBalance);
+      if(bal !== null && !isNaN(bal)) state.accountBalance = parseFloat(bal);
+      break;
+    }
+    case 'exp-edit': {
+      const ex = state.expenses.find(x=>x.id===id);
+      if(ex) {
+        const amt = prompt('Сумма траты:', ex.amount);
+        if(amt !== null && !isNaN(amt)) ex.amount = parseFloat(amt);
+        const comm = prompt('Комментарий:', ex.comment || '');
+        if(comm !== null) ex.comment = comm;
+      }
+      break;
+    }
     case 'exp-del': state.expenses=state.expenses.filter(x=>x.id!==id); break;
+    
     case 'cat-edit':
       const cat = state.financeCategories.find(c => c.id === id);
       if(!cat) break;
@@ -1209,8 +1298,33 @@ function handle(act,id){
       state.expenses.forEach(e => { if(e.categoryId === id) e.categoryId = '__other'; });
       state.financeCategories = state.financeCategories.filter(c => c.id !== id);
       break;
+    
+    case 'debt-edit': {
+      const d = state.debts.find(x=>x.id===id);
+      if(d) {
+        const newName = prompt('Имя / Название:', d.name);
+        if(newName !== null) d.name = newName;
+        const newAmt = prompt('Сумма:', d.amount);
+        if(newAmt !== null && !isNaN(newAmt)) d.amount = parseFloat(newAmt);
+      }
+      break;
+    }
     case 'debt-toggle':{ const d=state.debts.find(x=>x.id===id); if(d) d.isPaid=!d.isPaid; break; }
     case 'debt-del': state.debts=state.debts.filter(x=>x.id!==id); break;
+
+    case 'income-edit': {
+      const i = state.incomes.find(x=>x.id===id);
+      if(i) {
+        const newName = prompt('Откуда поступление:', i.name);
+        if(newName !== null) i.name = newName;
+        const newAmt = prompt('Сумма:', i.amount);
+        if(newAmt !== null && !isNaN(newAmt)) i.amount = parseFloat(newAmt);
+      }
+      break;
+    }
+    case 'income-toggle':{ const i=state.incomes.find(x=>x.id===id); if(i) i.isReceived=!i.isReceived; break; }
+    case 'income-del': state.incomes=state.incomes.filter(x=>x.id!==id); break;
+
     case 'pay-toggle':{ const p=state.payments.find(x=>x.id===id); if(p) p.isPaid=!p.isPaid; break; }
     case 'pay-del': state.payments=state.payments.filter(x=>x.id!==id); break;
   }
