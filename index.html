@@ -323,7 +323,7 @@ html[data-theme="light"] select.sel { background-image: var(--chevron-light); }
 .row{display:flex;align-items:flex-start;gap:var(--space-2);padding:var(--space-2) 0;min-height:var(--tap-comfort)}
 .row + .row{border-top:1px solid var(--border)}
 .row-ico{width:36px;height:36px;border-radius:var(--radius-sm);display:grid;place-items:center;font-size:1.2rem;flex:0 0 auto;background:var(--surface-alt); margin-top: 2px;}
-.row-main{flex:1;min-width:0;cursor:pointer;padding:4px 0;}
+.row-main{flex:1;min-width:0;cursor:pointer;padding:4px 0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;}
 .row-status-line{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;}
 .row-title{font-size:.95rem;line-height:1.4;font-weight:400;word-break:break-word;overflow-wrap:anywhere;}
 .row-duration{white-space:nowrap;flex:0 0 auto;font-variant-numeric:tabular-nums;}
@@ -1580,12 +1580,12 @@ function viewTime(){
     const recordedMs=Math.max(0,totalMs-liveMs);
     return `<div class="row ${isCur?'active':''}">
       <div class="row-ico" style="background:${safeColor(a.color)}22">${esc(a.emoji)}</div>
-      <div class="row-main" data-act="pick-status" data-id="${esc(a.id)}" role="button" tabindex="0" aria-label="Выбрать статус ${esc(a.name)}">
+      <button type="button" class="row-main" data-act="pick-status" data-id="${esc(a.id)}" aria-label="Выбрать статус ${esc(a.name)}">
         <div class="row-status-line">
           <div class="row-title">${esc(a.name)}</div>
           <div class="muted small row-duration"><span data-live-activity="${esc(a.id)}" data-live-base="${recordedMs}" data-live-start="${isCur?state.current.start:''}">${fmtClock(totalMs)}</span></div>
         </div>
-      </div>
+      </button>
       <button class="icon-btn" data-act="session-edit" data-id="${esc(a.id)}" title="Редактировать сессии">⏱</button>
       <button class="x" data-act="act-del" data-id="${esc(a.id)}">×</button>
     </div>`;
