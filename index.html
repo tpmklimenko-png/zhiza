@@ -462,7 +462,7 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
       <input id="cloud-login" type="text" autocomplete="username" maxlength="32" placeholder="Логин (3–32 символа)">
       <div id="cloud-password-wrap"><input id="cloud-password" type="password" autocomplete="current-password" placeholder="Пароль (не менее 8 символов)" onkeydown="if(event.key==='Enter')submitCloudAuth()"><button id="cloud-password-toggle" type="button" onclick="toggleCloudPassword()" aria-label="Показать пароль" title="Показать пароль">Показать</button></div>
       <div class="auth-actions">
-        <button id="cloud-login-btn" type="button" onclick="signInCloud">Войти</button>
+        <button id="cloud-login-btn" type="button" onclick="signInCloud()">Войти</button>
         <button id="cloud-register-btn" type="button" onclick="registerCloud()">Создать аккаунт</button>
         <button id="cloud-back-btn" type="button" class="secondary" onclick="backCloudAuth()">Назад</button>
       </div>
