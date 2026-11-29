@@ -687,6 +687,7 @@ let cloudUser = null;
 let cloudReady = false;
 let cloudSyncTimer = null;
 let cloudSyncBusy = false;
+let cloudAuthError = null;
 const SUPABASE_URL = 'https://cirqqjnzexzlvhmhjkjo.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_XUX2T73GkmYtitKuswemhw_GECHhVMB';
 
@@ -815,6 +816,22 @@ function scheduleCloudSync() {
   cloudSyncTimer = setTimeout(writeCloudState, 900);
 }
 function initCloudSync() {
+  // Supabase returns email-link errors in the URL fragment (for example otp_expired).
+  // Show a readable message and remove the sensitive/error fragment from the address bar.
+  const authParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+  const authError = authParams.get('error');
+  const authErrorCode = authParams.get('error_code');
+  if (authError || authErrorCode) {
+    const descriptions = {
+      otp_expired: 'Ссылка для входа устарела или уже была использована. Запроси новую ссылку на почту.',
+      access_denied: 'Не удалось подтвердить вход. Запроси новую ссылку и открой её один раз.',
+      flow_state_expired: 'Сессия подтверждения истекла. Запроси новую ссылку для входа.'
+    };
+    cloudAuthError = descriptions[authErrorCode] || authParams.get('error_description') || 'Не удалось подтвердить ссылку для входа. Запроси новую.';
+    window.history.replaceState(null, document.title, window.location.pathname + window.location.search);
+    setCloudStatus(authErrorCode === 'otp_expired' ? 'Ссылка истекла' : 'Ошибка входа', 'error');
+    showCloudNotice('Не удалось войти', cloudAuthError);
+  }
   if (!window.supabase?.createClient) {
     setCloudStatus('Только локально', 'error');
     return;
@@ -826,7 +843,8 @@ function initCloudSync() {
     if (!user) {
       cloudUser = null;
       cloudReady = false;
-      setCloudStatus('Локально');
+      if (cloudAuthError) setCloudStatus('Ссылка истекла', 'error');
+      else setCloudStatus('Локально');
       return;
     }
     cloudUser = user;
