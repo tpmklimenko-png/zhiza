@@ -210,7 +210,10 @@ a,input,select,textarea{touch-action:manipulation}
   transition:all .25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .dropdown-menu.open{opacity:1;visibility:visible;transform:translateY(0)}
-.time-dropdown{max-height:min(68vh,620px);max-height:min(68dvh,620px);overflow-y:auto;overscroll-behavior:contain;padding:var(--space-2) var(--space-3);}
+.time-dropdown{max-height:min(62vh,560px);max-height:min(62dvh,560px);max-height:min(62dvh,calc(100dvh - 190px));overflow-y:auto;overscroll-behavior:contain;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;padding:var(--space-2) var(--space-3);}
+.account-card{gap:12px;min-width:0;}
+.account-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto;}
+.account-actions .icon-btn{width:40px;height:40px;min-width:40px;font-size:1.1rem;}
 .time-dropdown .time-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 2px 10px;}
 .time-dropdown .time-panel-title{font-size:.75rem;color:var(--text-muted);font-weight:600;letter-spacing:.04em;text-transform:uppercase;}
 .time-dropdown .time-group{padding:8px 0;}
@@ -1650,7 +1653,7 @@ function viewTime(){
     </button>
     <div class="dropdown-menu time-dropdown ${timePanelOpen?'open':''}" id="statusMenu" aria-label="Функции учёта времени">
       <div class="time-panel-head">
-        <span class="time-panel-title">Статусы и занятия</span>
+        <span class="time-panel-title">Категории и статусы</span>
       </div>
       <button class="dd-item ${!cur?'on':''}" type="button" data-act="pick-status" data-id="__idle">
         <span>⏸ Неактивен</span>
@@ -1767,12 +1770,15 @@ function viewFinance(){
   <div class="page-head"><h1>Деньги</h1>${menuMarkup()}</div>
 
   <!-- СЧЕТ -->
-  <div class="card" style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;" data-act="edit-balance">
+  <div class="card account-card" style="display:flex; justify-content:space-between; align-items:center;">
     <div>
       <div class="muted small">Текущий счет</div>
       <div style="font-size:1.5rem; font-weight:600; color:var(--accent); margin-top:2px;">${state.accountBalance.toLocaleString('ru-RU')} ₽</div>
     </div>
-    <div style="color:var(--text-muted); font-size:1.2rem;">✎</div>
+    <div class="account-actions">
+      <button class="icon-btn" type="button" data-act="edit-balance" aria-label="Изменить сумму на счёте" title="Редактировать счёт">✎</button>
+      <button class="icon-btn" type="button" data-act="receipt-add" aria-label="Добавить поступление" title="Добавить поступление">＋</button>
+    </div>
   </div>
 
   <div class="finance-dashboard" style="margin-top: var(--space-3);">
@@ -1864,7 +1870,7 @@ function viewFinance(){
         <button class="check" data-act="debt-toggle" data-id="${esc(d.id)}"></button>
         <div class="row-main" data-act="debt-edit" data-id="${esc(d.id)}">
           <div class="row-title">${esc(d.name)}</div>
-          <div class="muted small">${d.entity === 'bank' ? 'Банк' : 'Человек'}</div>
+          
         </div>
         <div class="debt-amt negative" style="margin-top:4px;">-${d.amount.toLocaleString('ru-RU')} ₽</div>
         <button class="x" data-act="debt-del" data-id="${esc(d.id)}">×</button>
@@ -2128,6 +2134,13 @@ function openModal(type, id) {
       <input type="text" id="modal-in-name" class="modal-input" value="${esc(data.name)}" placeholder="Имя / Банк">
       <input type="number" id="modal-in-amount" class="modal-input" value="${esc(data.amount)}" placeholder="Сумма ₽">
     `;
+  } else if (type === 'receipt-add') {
+    title = 'Добавить поступление';
+    fieldsHtml = `
+      <input type="text" id="modal-in-name" class="modal-input" placeholder="Откуда поступили деньги">
+      <input type="number" id="modal-in-amount" class="modal-input" inputmode="decimal" min="0.01" step="0.01" placeholder="Сумма ₽">
+      <input type="date" id="modal-in-date" class="modal-input" value="${new Date().toISOString().slice(0,10)}">
+    `;
   } else if (type === 'income') {
     const i = state.incomes.find(x=>x.id===id);
     if (!i) return;
@@ -2172,6 +2185,19 @@ function openModal(type, id) {
   
   const saveBtn = document.getElementById('modal-save-btn');
   saveBtn.onclick = () => {
+    if (type === 'receipt-add') {
+      const amountInput = document.getElementById('modal-in-amount');
+      const nameInput = document.getElementById('modal-in-name');
+      const dateInput = document.getElementById('modal-in-date');
+      const amt = amountInput ? Number(amountInput.value) : NaN;
+      const name = nameInput ? nameInput.value.trim() : '';
+      if (!name || !Number.isFinite(amt) || amt <= 0) { uiAlert('Укажи источник и сумму больше нуля.', 'Проверь поступление'); return; }
+      state.incomes.unshift({id:uid(),name,amount:amt,date:dateInput?dateInput.value:'',isReceived:true,receivedAt:Date.now()});
+      state.accountBalance += amt;
+      save(); render(); closeModal();
+      return;
+    }
+
     if (type === 'session-edit') {
       document.querySelectorAll('#session-list [data-session-id]').forEach(row => {
         const sessId = row.dataset.sessionId;
@@ -2352,6 +2378,7 @@ async function handle(act,id){
     case 'wish-del': state.backlog=state.backlog.filter(x=>x.id!==id); break;
     
     case 'edit-balance': openModal('balance', null); return;
+    case 'receipt-add': openModal('receipt-add', null); return;
     case 'exp-edit': openModal('expense', id); return;
     case 'exp-del': 
       const ex = state.expenses.find(x=>x.id===id);
