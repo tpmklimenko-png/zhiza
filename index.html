@@ -2094,7 +2094,7 @@ document.getElementById('tabbar').addEventListener('click',e=>{
 // Свайп между разделами: жест начинается только в рабочей области контента.
 const swipeArea = document.getElementById('content');
 const swipeState = {
-  pointerId: null, startX: 0, startY: 0, lastX: 0, lastTime: 0,
+  pointerId: null, startX: 0, startY: 0, lastX: 0, lastTime: 0, startTime: 0,
   startTarget: null, axis: null, deltaX: 0, velocityX: 0
 };
 const SWIPE_LOCK_DISTANCE = 8;       // отделяем жест от случайного касания
@@ -2138,7 +2138,7 @@ if (swipeArea) {
     swipeState.startTarget = e.target;
     swipeState.startX = swipeState.lastX = e.clientX;
     swipeState.startY = e.clientY;
-    swipeState.lastTime = performance.now();
+    swipeState.lastTime = swipeState.startTime = performance.now();
     try { swipeArea.setPointerCapture(e.pointerId); } catch (_) {}
   });
 
@@ -2167,8 +2167,9 @@ if (swipeArea) {
 
   const finishSwipe = e => {
     if (swipeState.pointerId !== e.pointerId) return;
-    const dx = swipeState.deltaX;
-    const velocity = swipeState.velocityX;
+    const dx = e.clientX - swipeState.startX;
+    const elapsed = Math.max(1, performance.now() - swipeState.startTime);
+    const velocity = dx / elapsed;
     const wasHorizontal = swipeState.axis === 'x';
     const tabs = ['dash', 'time', 'tasks', 'finance'];
     const currentIndex = state ? tabs.indexOf(state.tab) : -1;
