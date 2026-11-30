@@ -616,7 +616,7 @@ h1{font-size:1.5rem;line-height:1.25;margin:0;font-weight:600;letter-spacing:-.0
 <main id="content" role="main"></main>
 
 <nav class="tabbar" id="tabbar" aria-label="Основные разделы">
-  <button data-tab="time" aria-label="Активность"><span>⏱</span></button>
+  <button data-tab="time" aria-label="Время" hidden><span>⏱</span></button>
   <button data-tab="tasks" aria-label="Задачи"><span>✓</span></button>
   <button data-tab="finance" aria-label="Деньги"><span>₽</span></button>
   <button data-tab="dash" aria-label="Дашборд"><span>◉</span></button>
@@ -1707,7 +1707,7 @@ function viewDash(){
   </div>`;
 }
 
-function viewTime(){
+function viewActivityPanel(){
   const totals=totalsToday();
   const cur=state.current?state.activities.find(a=>a.id===state.current.activityId):null;
   const total=Object.values(totals).reduce((a,b)=>a+b,0);
@@ -1749,8 +1749,8 @@ function viewTime(){
     </div>`).join('');
 
   return `
-  <div class="page-head activity-page-head"><h1>Активность</h1><div style="display:flex;align-items:center;gap:8px;"><div class="muted small">${fmtShort(total)}</div>${menuMarkup()}</div></div>
   <div class="activity-date-time"><span class="date">${new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}</span><span class="time-live" data-live-clock>${new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</span></div>
+  <div class="muted small" style="text-align:right;margin:-4px 2px 8px;">Учтено сегодня: ${fmtShort(total)}</div>
 
   <div class="dropdown-wrap">
     <button class="dropdown-trigger ${timePanelOpen?'open':''}" id="statusTrigger" data-act="toggle-dd" aria-expanded="${timePanelOpen?'true':'false'}" aria-controls="statusMenu">
@@ -1794,9 +1794,9 @@ function viewTasks(){
   const wishSum = wishLeft.reduce((s,b)=>s+(b.price||0),0);
 
   return `
-  <div class="page-head"><h1>Задачи</h1><div style="display:flex;align-items:center;gap:8px;"><div class="muted small">${left} ост.</div>${menuMarkup()}</div></div>
-
-  <div class="sec-title" style="margin-top:0">Задачи</div>
+  <div class="page-head"><h1>Активность и задачи</h1><div style="display:flex;align-items:center;gap:8px;"><div class="muted small">${left} ост.</div>${menuMarkup()}</div></div>
+  ${viewActivityPanel()}
+  <div class="sec-title" style="margin-top:14px">Задачи</div>
 
   <div class="chips" aria-label="Разделы задач">
     <div class="chip ${f==='all'?'on':''}" data-act="filter" data-id="all">Все</div>
@@ -1959,8 +1959,8 @@ function viewFinance(){
 function render(){
   if(!state) return;
   const c=document.getElementById('content');
+  if(state.tab==='time'){state.tab='tasks';save();}
   c.innerHTML = state.tab==='dash'?viewDash()
-              : state.tab==='time'?viewTime()
               : state.tab==='tasks'?viewTasks()
               : viewFinance();
 
@@ -2647,7 +2647,7 @@ document.body.addEventListener('click',e=>{
 });
 
 function navigateToTab(tab,motion='fade'){
-  if(!state || !['dash','time','tasks','finance'].includes(tab) || tab===state.tab) return;
+  if(!state || !['dash','tasks','finance'].includes(tab) || tab===state.tab) return;
   timePanelOpen=false;
   financeCategoryPanelOpen=false;
   state.tab=tab;
@@ -2743,7 +2743,7 @@ if (swipeArea) {
     const elapsed = Math.max(1, performance.now() - swipeState.startTime);
     const velocity = dx / elapsed;
     const wasHorizontal = swipeState.axis === 'x';
-    const tabs = ['time', 'tasks', 'finance', 'dash'];
+    const tabs = ['tasks', 'finance', 'dash'];
     const currentIndex = state ? tabs.indexOf(state.tab) : -1;
     const direction = dx > 0 ? -1 : 1;
     const canNavigate = currentIndex >= 0 &&
