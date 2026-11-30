@@ -95,8 +95,8 @@ html{font-size:16px; background-color: var(--bg);}
 body{
   margin:0; color:var(--text);
   font-family:var(--font-main);
-  font-size:1rem; line-height:1.5; font-weight:400; letter-spacing:-0.01em; 
-  padding-bottom:calc(80px + env(safe-area-inset-bottom));
+  font-size:1rem; line-height:1.5; font-weight:400; letter-spacing:-0.01em;
+  padding-bottom:0;
   -webkit-font-smoothing:antialiased; overflow-x:hidden;
   transition:color .3s ease;
 }
@@ -115,17 +115,16 @@ button:disabled{cursor:wait;opacity:.6}
 a,input,select,textarea{touch-action:manipulation}
 @media (hover:hover){button:not(:disabled):hover{filter:brightness(1.06)}}
 
-#content{max-width:var(--content-max);margin:0 auto;padding:var(--space-4) var(--space-4) var(--space-6)}
+#content{max-width:var(--content-max);margin:0 auto;padding:var(--space-4) var(--space-4) calc(104px + env(safe-area-inset-bottom,0px))}
 .top{display:flex;align-items:center;justify-content:space-between;margin:var(--space-2) 0 var(--space-5);gap:var(--space-3); position: relative;}
 .date{color:var(--text-secondary);font-size:.85rem;line-height:1.4;text-transform:capitalize;font-weight:500;}
 .time-live{font-size: 1.6rem; font-weight: 500; letter-spacing: -0.02em; line-height: 1.2; margin-top: 2px;}
 
 .menu-wrap { position: relative; display:flex; align-items:center; gap:8px; }
-.cig-quick-btn{width:38px;height:38px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);display:grid;place-items:center;font-size:1.05rem;cursor:pointer;transition:transform .12s,background .12s;}
-.cig-quick-btn:active,.inline-plus:active{transform:scale(.92);}
-.inline-plus{width:32px;height:32px;flex:0 0 32px;border-radius:10px;border:1px dashed var(--border);background:var(--surface-alt);color:var(--accent);font-size:1.35rem;line-height:1;display:grid;place-items:center;cursor:pointer;}
-.sec-actions{display:flex;align-items:center;gap:8px;}
-
+.cig-quick-btn,.water-quick-btn{width:38px;height:38px;flex:0 0 38px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:transform .12s,background .12s;}
+.cig-quick-btn{font-size:1.05rem;}
+.water-quick-btn svg{width:20px;height:20px;display:block;}
+.cig-quick-btn:active,.water-quick-btn:active{transform:scale(.92);}
 .menu-btn {
   width: 44px; height: 44px; border-radius: var(--radius-md);
   background: var(--surface); border: 1px solid var(--border); border-top-color: var(--border-top);
@@ -165,28 +164,6 @@ a,input,select,textarea{touch-action:manipulation}
 }
 .card:last-child{margin-bottom:0}
 
-.hero{
-  background: linear-gradient(145deg, var(--hero-from) 0%, var(--hero-to) 100%);
-  padding:var(--space-5); position:relative; overflow:hidden;
-  border-radius:var(--radius-xl);
-}
-.hero.live{
-  border-color:var(--border-light);
-  box-shadow:0 0 30px -10px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.1);
-}
-.hero-content{position:relative; z-index:1;}
-.hero-head{display:flex;align-items:center;gap:var(--space-2);color:var(--text-secondary);font-size:.7rem;letter-spacing:.05em;text-transform:uppercase;font-weight:500}
-.dot{width:6px;height:6px;border-radius:var(--radius-pill);background:var(--success);box-shadow:0 0 8px var(--success)}
-.dot.idle{background:var(--text-muted);box-shadow:none}
-.hero-name{font-size:1.25rem;line-height:1.3;font-weight:500;margin-top:var(--space-2);letter-spacing:-0.01em; display: flex; align-items: center; gap: 8px;}
-.hero-time{
-  font-size:clamp(2.5rem, 10vw, 3.25rem);line-height:1;font-weight:500;
-  letter-spacing:-0.03em;font-variant-numeric:tabular-nums;
-  margin:var(--space-2) 0 0; background:var(--accent-grad);
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
-}
-.hero-hint{color:var(--text-muted);font-size:.8rem;margin-top:var(--space-2);font-weight:400}
-
 .dropdown-wrap{position:relative;margin-bottom:var(--space-4);z-index:10}
 .dropdown-trigger{
   width:100%;background:var(--surface);border:1px solid var(--border);border-top-color: var(--border-top);
@@ -222,6 +199,9 @@ a,input,select,textarea{touch-action:manipulation}
 .time-dropdown .time-add-status:active,.time-dropdown .time-add-category:active{background:var(--surface-alt);}
 .time-dropdown .time-add-category{width:100%;min-height:38px;margin-top:8px;padding:8px 12px;border:0;border-top:1px solid var(--border);border-radius:0;background:transparent;color:var(--text-muted);font:inherit;font-size:.8rem;text-align:center;}
 .time-dropdown .time-group-head{margin:0 0 4px;padding:0 2px;}
+.time-dropdown .time-idle-row{align-items:center;padding:5px 0;gap:6px;min-height:44px;}
+.time-dropdown .time-idle-row .row-ico{margin-top:0;}
+.time-dropdown .time-idle-row .row-main{padding:2px 0;}
 .time-dropdown .row{padding:5px 0;gap:6px;min-height:44px;}
 .finance-categories-wrap{margin-bottom:var(--space-4);z-index:12;}
 .finance-category-dropdown{max-height:min(62dvh,560px);}
@@ -234,7 +214,7 @@ a,input,select,textarea{touch-action:manipulation}
 .finance-category-progress>span{display:block;height:100%;border-radius:8px;background:var(--accent);}
 .finance-category-progress>span.over{background:var(--danger);}
 .finance-list-footer{border-top:1px solid var(--border);margin-top:8px;padding-top:10px;display:grid;gap:4px;}
-.finance-list-footer .time-add-status{margin:0;}
+.finance-list-footer .finance-add-button{width:100%;height:var(--tap-comfort);font-size:.9rem;}
 .finance-show-all{width:100%;min-height:38px;border:0;border-radius:10px;background:transparent;color:var(--text-muted);font:inherit;font-size:.82rem;}
 .finance-show-all:active{background:var(--surface-alt);}
 .debt-row{align-items:center;gap:6px;padding:6px 0;}
@@ -248,10 +228,8 @@ html[data-theme="light"] .modal-input.sel{background-image:var(--chevron-light);
 .time-dropdown .row-ico{width:32px;height:32px;font-size:1rem;margin-top:0;}
 .time-dropdown .row-main{padding:2px 0;}
 .time-dropdown .icon-btn,.time-dropdown .x{width:36px;height:36px;min-width:36px;}
-.time-dropdown button.dd-item{width:100%;border:0;background:transparent;text-align:left;font:inherit;}
 .dropdown-trigger .trigger-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;}
 .dropdown-trigger .trigger-meta{flex:0 0 auto;font-size:.8rem;color:var(--text-secondary);font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:auto;padding-left:4px;}
-.dd-group{font-size:.65rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;font-weight:500;margin:var(--space-3) var(--space-2) var(--space-1)}
 .dd-item{
   display:flex;align-items:center;justify-content:space-between;
   padding:var(--space-2) var(--space-3);border-radius:var(--radius-sm);
@@ -330,7 +308,6 @@ html[data-theme="light"] select.sel { background-image: var(--chevron-light); }
   padding: 0; white-space: nowrap;
 }
 .btn:active{transform:scale(.95)}
-.btn.text-btn { width: auto; padding: 0 var(--space-4); font-size: 0.9rem; }
 .btn.ghost{background:var(--surface-alt); color:var(--text); box-shadow:none; border:1px solid var(--border)}
 .btn.ghost:active{background:var(--surface-hover)}
 .btn-full { width: 100%; height: var(--tap-comfort); font-size: 0.95rem; }
@@ -344,22 +321,6 @@ html[data-theme="light"] select.sel { background-image: var(--chevron-light); }
 }
 .mini-val{font-size:1.15rem;line-height:1.2;font-weight:500;font-variant-numeric:tabular-nums;color:var(--accent)}
 .mini-lbl{font-size:.65rem;line-height:1.3;color:var(--text-secondary);margin-top:2px;font-weight:500;text-transform:uppercase;letter-spacing:.03em}
-
-.cig{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3)}
-.cig-left{display:flex;align-items:center;gap:var(--space-3)}
-.cig-ico{font-size: 1.8rem; line-height: 1;}
-.cig-num{font-size:1.5rem;line-height:1;font-weight:500;color:var(--text)}
-.cig-btns{display:flex;gap:var(--space-2)}
-.rnd{
-  width:var(--tap-comfort);height:var(--tap-comfort);border-radius:var(--radius-md);
-  border:1px solid var(--border);background:var(--surface-alt);color:var(--text);
-  font-size:1.2rem;display:grid;place-items:center; transition:all .1s;
-}
-.rnd.plus{background:var(--accent-grad);color:var(--accent-fg);border-color:transparent;}
-.rnd:active{transform:scale(.92)}
-
-.stack{display:flex;height:6px;border-radius:var(--radius-pill);overflow:hidden;background:var(--input-bg);margin:var(--space-3) 0 var(--space-2);}
-.stack div{height:100%}
 
 .row{display:flex;align-items:flex-start;gap:var(--space-2);padding:var(--space-2) 0;min-height:var(--tap-comfort)}
 .row + .row{border-top:1px solid var(--border)}
@@ -399,16 +360,17 @@ html[data-theme="light"] select.sel { background-image: var(--chevron-light); }
 .chip.on .chip-x{color:var(--accent-fg); opacity: 0.6;}
 
 .tabbar{
-  position:fixed;left:0;right:0;bottom:0;display:flex;
-  background:var(--tabbar-bg);
-  backdrop-filter:blur(20px) saturate(150%); -webkit-backdrop-filter:blur(20px) saturate(150%);
+  position:fixed;inset:auto 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  height:calc(64px + env(safe-area-inset-bottom,0px));box-sizing:border-box;
+  background:var(--surface-solid);
+  backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%);
   border-top:1px solid var(--border);
-  padding-bottom:env(safe-area-inset-bottom); z-index:50;
+  padding:0 0 env(safe-area-inset-bottom,0px);z-index:200;isolation:isolate;transform:translateZ(0);
 }
 .tabbar button{
-  flex:1;min-width:44px;background:none;border:0;color:var(--text-muted);
+  min-width:44px;height:64px;min-height:64px;background:none;border:0;color:var(--text-muted);
   display:flex;align-items:center;justify-content:center;
-  min-height:60px;cursor:pointer;transition:color .2s,background-color .2s;
+  cursor:pointer;transition:color .2s,background-color .2s;
 }
 .tabbar button:focus-visible{outline-offset:-4px}
 .tabbar button:active{background:var(--surface-alt)}
@@ -432,18 +394,14 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
   border-radius: var(--radius-xl); padding: var(--space-4); margin-bottom: var(--space-4);
   border: 1px solid var(--border); border-top-color: var(--border-top);
 }
-.fin-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-2); }
 .fin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
 .fin-box { background: var(--surface-alt); padding: 10px; border-radius: var(--radius-md); }
 .fin-box-label { font-size: 0.7rem; color: var(--text-secondary); margin-bottom: 2px; }
 .fin-box-val { font-weight: 600; font-size: 1rem; }
 
-.summary-row { display: flex; flex-direction: column; gap: 6px; padding: 12px; background: var(--surface-alt); border-radius: var(--radius-md); margin-bottom: 12px; font-weight: 500; font-size: 0.9rem;}
-.summary-line { display: flex; justify-content: space-between; width: 100%; }
 .debt-amt { font-weight: 600; font-size: 0.95rem; }
 .positive { color: var(--success); }
 .negative { color: var(--danger); }
-.payment-date { font-size: 0.75rem; color: var(--text-secondary); }
 .payment-amt { font-weight: 600; font-size: 0.95rem; }
 
 /* INLINE EDIT & MODAL */
@@ -654,7 +612,7 @@ const DEFAULT = {
     {id:'sleep',name:'Сон',emoji:'😴',color:'#16302B',section:'as_health'}
   ],
   sections:[ {id:'s_personal',name:'Личное'}, {id:'s_work',name:'Работа'} ],
-  current:null, sessions:[], cigarettes:[], tasks:[], backlog:[],
+  current:null, sessions:[], cigarettes:[], water:[], tasks:[], backlog:[],
   taskFilter:'all', tab:'time', dashboardPeriod:'day', theme:'dark', bgImage:null, extractedColor:null,
   
   accountBalance: 0,
@@ -690,6 +648,8 @@ function initState() {
   });
   if (!Array.isArray(state.cigarettes)) state.cigarettes = [];
   state.cigarettes = state.cigarettes.map(Number).filter(Number.isFinite);
+  if (!Array.isArray(state.water)) state.water = [];
+  state.water = state.water.map(Number).filter(Number.isFinite);
   if(!state.activities.length) state.activities = JSON.parse(JSON.stringify(DEFAULT.activities));
   if(!state.activitySections.length) state.activitySections = JSON.parse(JSON.stringify(DEFAULT.activitySections));
   if(!state.sections.length) state.sections = JSON.parse(JSON.stringify(DEFAULT.sections));
@@ -1464,16 +1424,6 @@ function fmtClock(ms){
   const s=Math.max(0,Math.floor(ms/1000));
   return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(v=>String(v).padStart(2,'0')).join(':');
 }
-function timeAgo(ts){
-  const d=Date.now()-ts;
-  if(d<60000) return 'только что';
-  const m=Math.floor(d/60000);
-  if(m<60) return m+' мин назад';
-  const h=Math.floor(m/60);
-  if(h<24) return h+' ч назад';
-  return Math.floor(h/24)+' дн назад';
-}
-
 function totalsToday(){
   const ds=dayStart(),now=Date.now(),res={};
   state.sessions.forEach(s=>{
@@ -1543,6 +1493,9 @@ function formatDeadline(dlStr) {
 function menuMarkup(){
   const themeIcon = state.theme === 'light' ? '🌙' : '☀️';
   return `<div class="menu-wrap">
+    <button class="water-quick-btn" type="button" data-act="water+" aria-label="Отметить стакан воды" title="Стакан воды">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h14l-1.8 17H6.8L5 3.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M6.4 11h11.2l-.9 8H7.3l-.9-8Z" fill="#60a5fa" opacity=".8"/></svg>
+    </button>
     <button class="cig-quick-btn" type="button" data-act="cig+" aria-label="Отметить выкуренную сигарету" title="Отметить сигарету">🚬</button>
     <button class="menu-btn" type="button" data-act="toggle-menu" aria-label="Открыть меню" aria-haspopup="true" aria-controls="burgerMenu">☰</button>
     <div class="menu-dropdown" id="burgerMenu">
@@ -1595,6 +1548,7 @@ function viewDash(){
   const expenses=state.expenses.filter(item=>Number(item.date)>=range.start&&Number(item.date)<=range.end).reduce((sum,item)=>sum+(Number(item.amount)||0),0);
   const income=state.incomes.filter(item=>item.isReceived&&Number(item.receivedAt)>=range.start&&Number(item.receivedAt)<=range.end).reduce((sum,item)=>sum+(Number(item.amount)||0),0);
   const cigarettes=state.cigarettes.filter(t=>t>=range.start&&t<=range.end).length;
+  const waterGlasses=state.water.filter(t=>t>=range.start&&t<=range.end).length;
   const openTasks=state.tasks.filter(task=>!task.done).length;
   const themeIcon=state.theme==='light'?'🌙':'☀️';
   const periods=[['day','День'],['week','Неделя'],['month','Месяц'],['year','Год']];
@@ -1623,6 +1577,7 @@ function viewDash(){
     <div class="row"><div class="row-main"><div class="row-title">Расходы</div><div class="muted small">Все категории вместе</div></div><strong>${Math.round(expenses).toLocaleString('ru-RU')} ₽</strong></div>
     <div class="row"><div class="row-main"><div class="row-title">Поступления</div><div class="muted small">Полученные за период</div></div><strong>${Math.round(income).toLocaleString('ru-RU')} ₽</strong></div>
     <div class="row"><div class="row-main"><div class="row-title">Сигареты</div><div class="muted small">Выкурено за период</div></div><strong>🚬 ${cigarettes}</strong></div>
+    <div class="row"><div class="row-main"><div class="row-title">Вода</div><div class="muted small">Стаканов за период</div></div><strong>💧 ${waterGlasses}</strong></div>
   </div>`;
 }
 
@@ -1680,9 +1635,12 @@ function viewTime(){
       <div class="time-panel-head">
         <span class="time-panel-title">Категории и статусы</span>
       </div>
-      <button class="dd-item ${!cur?'on':''}" type="button" data-act="pick-status" data-id="__idle">
-        <span>⏸ Неактивен</span>
-      </button>
+      <div class="row time-idle-row ${!cur?'active':''}">
+        <div class="row-ico" aria-hidden="true">⏸</div>
+        <button class="row-main" type="button" data-act="pick-status" data-id="__idle" aria-label="Выбрать статус Неактивен">
+          <div class="row-status-line"><div class="row-title">Неактивен</div></div>
+        </button>
+      </div>
       ${groupsHtml}
       <button class="time-add-category" type="button" data-act="actsec-add">＋ Добавить категорию времени</button>
     </div>
@@ -1855,7 +1813,7 @@ function viewFinance(){
       '</div>'
     ).join(''):'<div class="empty">Ближайших трат нет</div>')+
     '<div class="finance-list-footer">'+
-      '<button class="time-add-status" type="button" data-act="payment-add">＋ Добавить ближайшую трату</button>'+
+      '<button class="btn btn-full ghost finance-add-button" type="button" data-act="payment-add">＋ Добавить</button>'+
       (upcoming.length>3?'<button class="finance-show-all" type="button" data-act="payments-toggle">'+(state.financeShowAll?'Свернуть':'Показать все')+'</button>':'')+
     '</div>'+
   '</div>'+
@@ -1905,7 +1863,6 @@ function render(){
     'task-toggle':['Отметить задачу выполненной','Вернуть задачу в работу'],
     'wish-toggle':['Отметить желание выполненным','Вернуть желание в список'],
     'debt-toggle':['Отметить долг погашенным','Вернуть долг в активные'],
-    'income-toggle':['Отметить поступление полученным','Вернуть поступление в ожидаемые'],
     'pay-toggle':['Отметить платёж оплаченным','Вернуть платёж в предстоящие']
   };
   c.querySelectorAll('button[data-act]').forEach(b=>{
@@ -1964,14 +1921,6 @@ function render(){
     save(); render();
   };
 
-  const sf=document.getElementById('secForm');
-  if(sf) sf.onsubmit=e=>{
-    e.preventDefault();
-    const v=document.getElementById('secInput').value.trim(); if(!v) return;
-    if(state.sections.some(s=>s.name.toLowerCase()===v.toLowerCase())){ uiAlert('Такой раздел уже существует.'); return; }
-    state.sections.push({id:uid(),name:v}); save(); render();
-  };
-
   const wf=document.getElementById('wishForm');
   if(wf) wf.onsubmit=e=>{
     e.preventDefault();
@@ -1981,61 +1930,6 @@ function render(){
     state.backlog.unshift({id:uid(),text:t,price:p,done:false,ts:Date.now()}); save(); render();
   };
 
-  const ef=document.getElementById('expenseForm');
-  if(ef) ef.onsubmit=e=>{
-    e.preventDefault();
-    const amt=parseFloat(document.getElementById('expenseAmount').value);
-    const comm=document.getElementById('expenseComment').value.trim();
-    if(!Number.isFinite(amt) || amt<=0) return;
-    
-    state.accountBalance -= amt;
-    state.expenses.unshift({id:uid(), amount:amt, categoryId:document.getElementById('expenseCategory').value, date:Date.now(), comment:comm});
-    
-    save(); render();
-  };
-
-  const cf=document.getElementById('catForm');
-  if(cf) cf.onsubmit=e=>{
-    e.preventDefault();
-    const name=document.getElementById('catName').value.trim();
-    const emoji=document.getElementById('catEmoji').value.trim() || '💸';
-    if(!name) return;
-    state.financeCategories.push({id:uid(), name:name, emoji:emoji});
-    save(); render();
-  };
-
-  const df=document.getElementById('debtForm');
-  if(df) df.onsubmit=e=>{
-    e.preventDefault();
-    const name=document.getElementById('debtName').value.trim();
-    const amt=parseFloat(document.getElementById('debtAmount').value);
-    const entity=document.getElementById('debtEntity').value;
-    if(!name || !Number.isFinite(amt) || amt<=0) return;
-    state.debts.push({id:uid(), name:name, amount:amt, entity:entity, isPaid:false});
-    save(); render();
-  };
-
-  const inf=document.getElementById('incomeForm');
-  if(inf) inf.onsubmit=e=>{
-    e.preventDefault();
-    const name=document.getElementById('incomeName').value.trim();
-    const amt=parseFloat(document.getElementById('incomeAmount').value);
-    const date=document.getElementById('incomeDate').value;
-    if(!name || !amt || amt<=0) return;
-    state.incomes.push({id:uid(), name:name, amount:amt, date:date, isReceived:false});
-    save(); render();
-  };
-
-  const pf=document.getElementById('paymentForm');
-  if(pf) pf.onsubmit=e=>{
-    e.preventDefault();
-    const title=document.getElementById('paymentTitle').value.trim();
-    const amt=parseFloat(document.getElementById('paymentAmount').value);
-    const date=document.getElementById('paymentDate').value;
-    if(!title || !amt || amt<=0 || !date) return;
-    state.payments.push({id:uid(), title:title, amount:amt, date:date, isPaid:false});
-    save(); render();
-  };
 }
 
 function saveTaskEdit(id, val) {
@@ -2269,11 +2163,6 @@ async function handle(act,id){
       state.extractedColor = null;
       applyBg(); save(); render(); 
       break;
-    case 'start':
-      if(state.current && state.current.activityId===id){ stopTimer(now); }
-      else { stopTimer(now); state.current={activityId:id,start:now}; }
-      break;
-    case 'stop': stopTimer(now); break;
     case 'session-edit': openModal('session-edit', id); return;
     case 'sess-del': 
       if (await uiConfirm('Удалить эту запись времени?')) {
@@ -2289,22 +2178,22 @@ async function handle(act,id){
       state.sessions=state.sessions.filter(s=>s.activityId!==id);
       break;
     case 'actsec-add': {
-      const rawName=await uiPrompt('Название нового раздела времени','','Новый раздел');
+      const rawName=await uiPrompt('Название категории','','Добавить категорию');
       if(rawName===null) return;
       const name=rawName.trim();
       if(!name) return;
-      if(state.activitySections.some(section=>section.name.trim().toLocaleLowerCase()===name.toLocaleLowerCase())){uiAlert('Такой раздел уже существует.');return;}
+      if(state.activitySections.some(section=>section.name.trim().toLocaleLowerCase()===name.toLocaleLowerCase())){uiAlert('Такая категория уже существует.');return;}
       state.activitySections.push({id:uid(),name:name.slice(0,30)});
       break;
     }
     case 'act-add': {
       const section=state.activitySections.find(item=>item.id===id);
       if(!section) break;
-      const rawName=await uiPrompt('Название занятия','','Новое занятие');
+      const rawName=await uiPrompt('Название статуса','','Добавить статус');
       if(rawName===null) return;
       const name=rawName.trim();
       if(!name) return;
-      if(state.activities.some(activity=>activity.section===id&&activity.name.trim().toLocaleLowerCase()===name.toLocaleLowerCase())){uiAlert('Такое занятие уже есть в этом разделе.');return;}
+      if(state.activities.some(activity=>activity.section===id&&activity.name.trim().toLocaleLowerCase()===name.toLocaleLowerCase())){uiAlert('Такой статус уже есть в этой категории.');return;}
       const colors=['#A38560','#c9a87c','#E0E0E0','#fb7185','#4ade80','#60a5fa'];
       const emojis=['✦','⭐','🔥','💎','🎯','📌'];
       state.activities.push({id:uid(),name:name.slice(0,24),emoji:emojis[state.activities.length%emojis.length],color:colors[state.activities.length%colors.length],section:id});
@@ -2345,6 +2234,7 @@ async function handle(act,id){
       if(state.taskFilter===id) state.taskFilter='all';
       break;
     case 'cig+': state.cigarettes.push(now); break;
+    case 'water+': state.water.push(now); break;
     case 'task-toggle':{ const t=state.tasks.find(x=>x.id===id); if(t){ t.done=!t.done; t.completedAt=t.done?now:null; } break; }
     case 'task-priority':{ const t=state.tasks.find(x=>x.id===id); if(t) { t.priority = (t.priority || 0) + 1; if(t.priority > 3) t.priority = 0; } break; }
     
@@ -2358,7 +2248,6 @@ async function handle(act,id){
     case 'wish-del': state.backlog=state.backlog.filter(x=>x.id!==id); break;
     
     case 'edit-balance': openModal('balance', null); return;
-    case 'receipt-add': openModal('receipt-add', null); return;
     case 'quick-income': openModal('receipt-add', null); return;
     case 'quick-expense': openModal('quick-expense', null); return;
     case 'payment-add': openModal('payment-add', null); return;
@@ -2438,16 +2327,6 @@ async function handle(act,id){
       break;
 
     case 'income-edit': openModal('income', id); return;
-    case 'income-toggle':{ 
-      const i=state.incomes.find(x=>x.id===id); 
-      if(i) { 
-        i.isReceived=!i.isReceived; 
-        i.receivedAt=i.isReceived?now:null;
-        if(i.isReceived) state.accountBalance += i.amount;
-        else state.accountBalance -= i.amount;
-      } 
-      break; 
-    }
     case 'income-del': 
       const iDel = state.incomes.find(x=>x.id===id);
       if(iDel) {
@@ -2511,7 +2390,7 @@ document.getElementById('importInput').addEventListener('change', async function
         throw new Error('Файл не похож на резервную копию Жизы.');
       }
       const arrayKeys = [
-        'sessions','cigarettes','tasks','backlog','sections','activitySections',
+        'sessions','cigarettes','water','tasks','backlog','sections','activitySections',
         'financeCategories','expenses','debts','incomes','payments'
       ];
       arrayKeys.forEach(key => {
@@ -2561,6 +2440,8 @@ document.getElementById('bgUploadInput').addEventListener('change', function(e) 
 
 document.body.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]');
+  const clickedInsideTimeDropdown=!!e.target.closest('#statusTrigger, #statusMenu');
+  const clickedInsideFinanceDropdown=!!e.target.closest('#financeCategoryTrigger, #financeCategoryMenu');
   if(el) handle(el.dataset.act,el.dataset.id).catch(error=>{console.error('Action failed',error);uiAlert('Не удалось выполнить действие. Попробуй ещё раз.','Ошибка');});
   
   const menu = document.getElementById('burgerMenu');
@@ -2569,7 +2450,7 @@ document.body.addEventListener('click',e=>{
   }
   if(e.target.closest('#app-dialog, .modal-overlay.open')) return;
   const timeWrap=document.getElementById('statusTrigger')?.closest('.dropdown-wrap');
-  if(timeWrap&&!timeWrap.contains(e.target)){
+  if(timeWrap&&!clickedInsideTimeDropdown){
     timePanelOpen=false;
     const statusMenu=document.getElementById('statusMenu');
     const statusTrigger=document.getElementById('statusTrigger');
@@ -2577,7 +2458,7 @@ document.body.addEventListener('click',e=>{
     if(statusTrigger){statusTrigger.classList.remove('open');statusTrigger.setAttribute('aria-expanded','false');}
   }
   const financeWrap=document.getElementById('financeCategoryTrigger')?.closest('.dropdown-wrap');
-  if(financeWrap&&!financeWrap.contains(e.target)){
+  if(financeWrap&&!clickedInsideFinanceDropdown){
     financeCategoryPanelOpen=false;
     const categoryMenu=document.getElementById('financeCategoryMenu');
     const categoryTrigger=document.getElementById('financeCategoryTrigger');
