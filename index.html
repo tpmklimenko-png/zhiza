@@ -2193,8 +2193,8 @@ async function handle(act,id){
     }
     case 'actsec-del':
       const sec=state.activitySections.find(s=>s.id===id); if(!sec) break;
-      if(state.activitySections.length<=1){ uiAlert('Нельзя удалить последний раздел.'); break; }
-      if(!(await uiConfirm('Удалить раздел? Все действия и время в нём будут удалены.'))) break;
+      if(state.activitySections.length<=1){ uiAlert('Нельзя удалить последнюю категорию.'); break; }
+      if(!(await uiConfirm('Удалить категорию? Все статусы и учтённое по ним время будут удалены.'))) break;
       const ids=state.activities.filter(a=>a.section===id).map(a=>a.id);
       if(state.current && ids.includes(state.current.activityId)) stopTimer(now);
       state.activities=state.activities.filter(a=>a.section!==id);
