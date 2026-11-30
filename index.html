@@ -1710,6 +1710,8 @@ function viewTime(){
 function viewTasks(){
   const f=state.taskFilter;
   let list = f==='all' ? [...state.tasks] : state.tasks.filter(t=>t.section===f);
+  const completedCount=list.filter(t=>t.done).length;
+  if(!state.taskDoneShowAll) list=list.filter(t=>!t.done);
   
   // Сортировка: сначала невыполненные, потом по дедлайну (без дедлайна в конце), потом по дате создания
   list.sort((a,b) => {
@@ -1757,6 +1759,7 @@ function viewTasks(){
         </div>
         <button class="x" data-act="task-del" data-id="${esc(t.id)}">×</button>
       </div>`).join(''):`<div class="empty">Список пуст</div>`}
+    ${completedCount?`<button class="finance-show-all" type="button" data-act="tasks-completed-toggle">${state.taskDoneShowAll?"Скрыть выполненные":"Показать выполненные ("+completedCount+")"}</button>`:""}
   </div>
 
   <div class="sec-title">Вишлист · ${wishLeft.length}${wishSum?' · '+wishSum.toLocaleString('ru-RU')+' ₽':''}</div>
@@ -1765,7 +1768,7 @@ function viewTasks(){
 
   <div class="card" style="padding:var(--space-2) var(--space-4);">
     <div class="list-add-footer list-add-header"><button class="btn btn-full ghost list-add-button" type="button" data-act="wish-add">＋ Добавить</button></div>
-    ${state.backlog.length?state.backlog.map(b=>`
+    ${state.backlog.length?state.backlog.slice(0,state.wishlistShowAll?state.backlog.length:5).map(b=>`
       <div class="row ${b.done?'done':''}" style="padding:var(--space-2) 0;">
         <button class="check ${b.done?'on':''}" data-act="wish-toggle" data-id="${esc(b.id)}"></button>
         <div class="row-main" data-act="wish-toggle" data-id="${esc(b.id)}">
@@ -1774,6 +1777,7 @@ function viewTasks(){
         </div>
         <button class="x" data-act="wish-del" data-id="${esc(b.id)}">×</button>
       </div>`).join(''):`<div class="empty">Список пуст</div>`}
+    ${state.backlog.length>5?`<button class="finance-show-all" type="button" data-act="wishlist-toggle">${state.wishlistShowAll?"Свернуть":"Показать все ("+(state.backlog.length-5)+" ещё)"}</button>`:""}
   </div>`;
 }
 
@@ -2298,6 +2302,8 @@ async function handle(act,id){
       
     case 'task-del': state.tasks=state.tasks.filter(x=>x.id!==id); break;
     case 'wish-toggle':{ const b=state.backlog.find(x=>x.id===id); if(b) b.done=!b.done; break; }
+    case 'tasks-completed-toggle': state.taskDoneShowAll=!state.taskDoneShowAll; break;
+    case 'wishlist-toggle': state.wishlistShowAll=!state.wishlistShowAll; break;
     case 'wish-del': state.backlog=state.backlog.filter(x=>x.id!==id); break;
     
     case 'task-add': openModal('task-add', id); return;
