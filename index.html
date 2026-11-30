@@ -1715,10 +1715,10 @@ function viewTasks(){
           ${t.id === editingTaskId 
             ? `<input type="text" class="inline-edit" value="${esc(t.text)}" id="task-edit-input" data-id="${esc(t.id)}" autocomplete="off">` 
             : `<div class="row-title">${esc(t.text)}${f==='all'?`<span class="tag">${esc(sectionName(t.section))}</span>`:''} ${formatDeadline(t.deadline)}</div>`}
-          <div class="list-add-footer"><button class="btn btn-full ghost list-add-button" type="button" data-act="task-add" data-id="${esc(defaultSec)}">＋ Добавить</button></div>
-  </div>
+        </div>
         <button class="x" data-act="task-del" data-id="${esc(t.id)}">×</button>
       </div>`).join(''):`<div class="empty">Список пуст</div>`}
+    <div class="list-add-footer"><button class="btn btn-full ghost list-add-button" type="button" data-act="task-add" data-id="${esc(defaultSec)}">＋ Добавить</button></div>
   </div>
 
   <div class="sec-title">Вишлист · ${wishLeft.length}${wishSum?' · '+wishSum.toLocaleString('ru-RU')+' ₽':''}</div>
@@ -1732,10 +1732,10 @@ function viewTasks(){
         <div class="row-main" data-act="wish-toggle" data-id="${esc(b.id)}">
           <div class="row-title">${esc(b.text)}</div>
           ${b.price?`<div class="muted small">${b.price.toLocaleString('ru-RU')} ₽</div>`:''}
-          <div class="list-add-footer"><button class="btn btn-full ghost list-add-button" type="button" data-act="wish-add">＋ Добавить</button></div>
-  </div>
+        </div>
         <button class="x" data-act="wish-del" data-id="${esc(b.id)}">×</button>
       </div>`).join(''):`<div class="empty">Список пуст</div>`}
+    <div class="list-add-footer"><button class="btn btn-full ghost list-add-button" type="button" data-act="wish-add">＋ Добавить</button></div>
   </div>`;
 }
 
@@ -1785,7 +1785,7 @@ function viewFinance(){
         '<div class="fin-box-label">Поступления сегодня</div><div class="fin-box-val positive">+'+incomeToday.toLocaleString('ru-RU')+' ₽</div>'+
         '<button class="icon-btn finance-quick-add" type="button" data-act="quick-income" aria-label="Добавить поступление">＋</button>'+
       '</div>'+
-      '<div class="fin-box" style="background:transparent;border:1px solid var(--border);position:relative;padding-right:42px;">'+
+      '<div class="fin-box finance-today-box">'+
         '<div class="fin-box-label">Потрачено сегодня</div><div class="fin-box-val">'+totalToday.toLocaleString('ru-RU')+' ₽</div>'+
         '<button class="icon-btn finance-quick-add" type="button" data-act="quick-expense" aria-label="Добавить трату">＋</button>'+
       '</div>'+
