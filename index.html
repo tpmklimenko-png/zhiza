@@ -695,7 +695,7 @@ const DEFAULT = {
   ],
   sections:[ {id:'s_personal',name:'Личное'}, {id:'s_work',name:'Работа'} ],
   current:null, sessions:[], cigarettes:[], water:[], tasks:[], backlog:[],
-  taskFilter:'all', tab:'time', dashboardPeriod:'day', dashboardFrom:'', dashboardTo:'', theme:'dark', bgImage:null, extractedColor:null,
+  taskFilter:'all', tab:'tasks', dashboardPeriod:'day', dashboardFrom:'', dashboardTo:'', theme:'dark', bgImage:null, extractedColor:null,
   
   accountBalance: 0,
   financeCategories: [
@@ -732,12 +732,12 @@ function initState() {
   state.cigarettes = state.cigarettes.map(Number).filter(Number.isFinite);
   if (!Array.isArray(state.water)) state.water = [];
   state.water = state.water.map(Number).filter(Number.isFinite);
-  if(!state.activities.length) state.activities = JSON.parse(JSON.stringify(DEFAULT.activities));
+  // An intentionally empty activity list must remain empty.
   if(!state.activitySections.length) state.activitySections = JSON.parse(JSON.stringify(DEFAULT.activitySections));
   if(!state.sections.length) state.sections = JSON.parse(JSON.stringify(DEFAULT.sections));
   if(!state.financeCategories.length) state.financeCategories = JSON.parse(JSON.stringify(DEFAULT.financeCategories));
   
-  if(!['dash','time','tasks','finance'].includes(state.tab)) state.tab = 'time';
+  if(!['dash','tasks','finance'].includes(state.tab)) state.tab = 'tasks';
   if(!['day','week','month','year','custom'].includes(state.dashboardPeriod)) state.dashboardPeriod='day';
   if(typeof state.dashboardFrom!=='string') state.dashboardFrom='';
   if(typeof state.dashboardTo!=='string') state.dashboardTo='';
@@ -1508,7 +1508,7 @@ function fmtClock(ms){
   return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(v=>String(v).padStart(2,'0')).join(':');
 }
 function totalsToday(){
-  const ds=dayStart(),now=Date.now(),res={};
+  const ds=dayStart(),now=Date.now(),res=Object.create(null);
   state.sessions.forEach(s=>{
     const from=Math.max(s.start,ds),to=Math.min(s.end == null ? now : s.end,now);
     if(to>from) res[s.activityId]=(res[s.activityId]||0)+(to-from);
@@ -1562,9 +1562,15 @@ function toggleDropdown(){
   }
 }
 
+function transactionDate(value){
+  if(!value)return NaN;
+  const date=new Date(value+'T00:00:00');
+  if(!Number.isFinite(date.getTime())||date.getTime()>Date.now())return NaN;
+  return date.getTime()===dayStart()?Date.now():date.getTime()+12*3600000;
+}
 function formatDeadline(dlStr) {
   if(!dlStr) return '';
-  const dl = new Date(dlStr);
+  const dl = new Date(dlStr+'T00:00:00');
   const now = new Date(); now.setHours(0,0,0,0);
   const dlDay = new Date(dl); dlDay.setHours(0,0,0,0);
   
@@ -1631,7 +1637,7 @@ function periodLabel(period){
 function viewDash(){
   const period=state.dashboardPeriod||'day';
   const range=dashboardRange(period), now=Date.now();
-  const activityTotals={};
+  const activityTotals=Object.create(null);
   const addActivityTime=(activityId,start,end)=>{
     const from=Math.max(Number(start)||0,range.start);
     const to=Math.min(Number(end)||now,range.end,now);
@@ -1645,13 +1651,13 @@ function viewDash(){
     const statuses=activeStatuses.filter(activity=>activity.section===section.id);
     const total=(state.activities||[]).filter(activity=>activity.section===section.id).reduce((sum,activity)=>sum+(activityTotals[activity.id]||0),0);
     return {section,statuses,total};
-  }).filter(group=>group.total>60000);
+  }).filter(group=>group.total>0);
   const orphanActivities=(state.activities||[]).filter(activity=>!(state.activitySections||[]).some(section=>section.id===activity.section));
   const orphanStatuses=orphanActivities.filter(activity=>(activityTotals[activity.id]||0)>60000);
   const orphanTotal=orphanActivities.reduce((sum,activity)=>sum+(activityTotals[activity.id]||0),0);
-  if(orphanTotal>60000) activityGroups.push({section:{id:'__orphan',name:'Без категории'},statuses:orphanStatuses,total:orphanTotal});
+  if(orphanTotal>0) activityGroups.push({section:{id:'__orphan',name:'Без категории'},statuses:orphanStatuses,total:orphanTotal});
   const expenseByCategory=(state.financeCategories||[]).map(category=>({category,total:state.expenses.filter(item=>item.categoryId===category.id&&Number(item.date)>=range.start&&Number(item.date)<=range.end).reduce((sum,item)=>sum+(Number(item.amount)||0),0)})).filter(item=>item.total>0).sort((a,b)=>b.total-a.total);
-  const incomeByName={};
+  const incomeByName=Object.create(null);
   state.incomes.filter(item=>{if(!item.isReceived)return false;const at=Number(item.receivedAt)||Date.parse(item.date)||0;return at>=range.start&&at<=range.end;}).forEach(item=>{const name=item.name||'Поступление';incomeByName[name]=(incomeByName[name]||0)+(Number(item.amount)||0);});
   const completed=state.tasks.filter(task=>task.done&&Number(task.completedAt)>=range.start&&Number(task.completedAt)<=range.end).length;
   const created=state.tasks.filter(task=>Number(task.ts)>=range.start&&Number(task.ts)<=range.end).length;
@@ -1704,7 +1710,7 @@ function viewDash(){
           <strong>${fmtShort(group.total)}</strong>
         </div>
         ${dashboardExpandedCategories[group.section.id] ? (group.statuses.length ? group.statuses.map(activity => `<div class="row dashboard-status-row"><div class="row-ico" style="background:${safeColor(activity.color)}22">${esc(activity.emoji||"•")}</div><div class="row-main"><div class="row-title">${esc(activity.name)}</div></div><span class="muted small">${fmtShort(activityTotals[activity.id]||0)}</span></div>`).join("") : "<div class='muted small'>Нет отдельных статусов больше минуты</div>") : ""}
-      </div>`).join("") : "<div class='empty'>Нет категорий с активностью больше минуты</div>"}
+      </div>`).join("") : "<div class='empty'>Нет активности за период</div>"}
   </div>
   <div class="card dashboard-money-card">
     <div class="sec-title" style="margin-top:0;">Деньги</div>
@@ -1730,7 +1736,7 @@ function viewActivityPanel(){
   const cur=state.current?state.activities.find(a=>a.id===state.current.activityId):null;
   const total=Object.values(totals).reduce((a,b)=>a+b,0);
   const currentTotal=cur?(totals[cur.id]||0):0;
-  const currentRecorded=Math.max(0,currentTotal-(cur?Date.now()-state.current.start:0));
+  const currentRecorded=Math.max(0,currentTotal-(cur?Date.now()-Math.max(dayStart(),state.current.start):0));
 
   const groups=state.activitySections.map(sec=>({sec,acts:state.activities.filter(a=>a.section===sec.id)}));
   const orphans=state.activities.filter(a=>!state.activitySections.some(sec=>sec.id===a.section));
@@ -1739,14 +1745,14 @@ function viewActivityPanel(){
   const actRow=a=>{
     const isCur=!!(cur&&cur.id===a.id);
     const totalMs=totals[a.id]||0;
-    const liveMs=isCur?Math.max(0,Date.now()-state.current.start):0;
+    const liveMs=isCur?Math.max(0,Date.now()-Math.max(dayStart(),state.current.start)):0;
     const recordedMs=Math.max(0,totalMs-liveMs);
     return `<div class="row ${isCur?'active':''}">
       <div class="row-ico" style="background:${safeColor(a.color)}22">${esc(a.emoji)}</div>
       <button type="button" class="row-main" data-act="pick-status" data-id="${esc(a.id)}" aria-label="Выбрать статус ${esc(a.name)}">
         <div class="row-status-line">
           <div class="row-title">${esc(a.name)}</div>
-          <div class="muted small row-duration"><span data-live-activity="${esc(a.id)}" data-live-base="${recordedMs}" data-live-start="${isCur?state.current.start:''}">${fmtClock(totalMs)}</span></div>
+          <div class="muted small row-duration"><span data-live-activity="${esc(a.id)}" data-live-base="${recordedMs}" data-live-start="${isCur?Math.max(dayStart(),state.current.start):''}">${fmtClock(totalMs)}</span></div>
         </div>
       </button>
       <button class="icon-btn" data-act="session-edit" data-id="${esc(a.id)}" title="Редактировать сессии">⏱</button>
@@ -1773,7 +1779,7 @@ function viewActivityPanel(){
   <div class="dropdown-wrap activity-status-wrap">
     <button class="dropdown-trigger ${timePanelOpen?'open':''}" id="statusTrigger" data-act="toggle-dd" aria-expanded="${timePanelOpen?'true':'false'}" aria-controls="statusMenu">
       <span class="trigger-label">${cur?esc(cur.emoji)+' '+esc(cur.name):'⏸ Неактивен'}</span>
-      <span class="trigger-meta">${cur?`<span data-live-activity="${esc(cur.id)}" data-live-base="${currentRecorded}" data-live-start="${state.current.start}">${fmtClock(currentTotal)}</span>`:`Сегодня · ${fmtShort(total)}`}</span>
+      <span class="trigger-meta">${cur?`<span data-live-activity="${esc(cur.id)}" data-live-base="${currentRecorded}" data-live-start="${Math.max(dayStart(),state.current.start)}">${fmtClock(currentTotal)}</span>`:`Сегодня · ${fmtShort(total)}`}</span>
       <span class="chev">▼</span>
     </button>
     <div class="dropdown-menu time-dropdown ${timePanelOpen?'open':''}" id="statusMenu" aria-label="Функции учёта времени">
@@ -1864,7 +1870,7 @@ function viewTasks(){
 }
 
 function viewFinance(){
-  const todayStart=dayStart(),todayEnd=todayStart+86400000;
+  const todayStart=dayStart(),nextDay=new Date(todayStart);nextDay.setDate(nextDay.getDate()+1);const todayEnd=nextDay.getTime();
   const todayExp=state.expenses.filter(e=>Number(e.date)>=todayStart&&Number(e.date)<todayEnd);
   const todayIncome=state.incomes.filter(i=>i.isReceived&&Number(i.receivedAt||Date.parse(i.date)||0)>=todayStart&&Number(i.receivedAt||Date.parse(i.date)||0)<todayEnd);
   const totalToday=todayExp.reduce((s,e)=>s+e.amount,0),incomeToday=todayIncome.reduce((s,i)=>s+i.amount,0);
@@ -2202,7 +2208,9 @@ function openModal(type, id) {
       const amt = amountInput ? Number(amountInput.value) : NaN;
       const name = nameInput ? nameInput.value.trim() : '';
       if (!name || !Number.isFinite(amt) || amt <= 0) { uiAlert('Укажи источник и сумму больше нуля.', 'Проверь поступление'); return; }
-      state.incomes.unshift({id:uid(),name,amount:amt,date:dateInput?dateInput.value:'',isReceived:true,receivedAt:Date.now()});
+      const receivedAt=transactionDate(dateInput?.value);
+      if(!Number.isFinite(receivedAt)){uiAlert('Выбери дату не позднее сегодняшней.');return;}
+      state.incomes.unshift({id:uid(),name,amount:amt,date:dateInput.value,isReceived:true,receivedAt});
       state.accountBalance += amt;
       save(); render(); closeModal();
       return;
@@ -2214,7 +2222,8 @@ function openModal(type, id) {
       const dateValue=document.getElementById('modal-in-date')?.value||'';
       const comment=document.getElementById('modal-in-comment')?.value.trim()||'';
       if(!Number.isFinite(amount)||amount<=0||!dateValue){uiAlert('Укажи сумму и дату траты.','Проверь данные');return;}
-      const expenseDate=new Date(dateValue+'T12:00:00').getTime();
+      const expenseDate=transactionDate(dateValue);
+      if(!Number.isFinite(expenseDate)){uiAlert('Выбери дату не позднее сегодняшней.');return;}
       state.expenses.unshift({id:uid(),amount,categoryId,date:expenseDate,comment});
       state.accountBalance-=amount;
       save();render();closeModal();return;
@@ -2260,10 +2269,10 @@ function openModal(type, id) {
           const eTime = row.querySelector('.sess-end').value.split(':');
           if(sTime.length===2 && eTime.length===2) {
             const d = new Date(sess.start);
-            d.setHours(+sTime[0], +sTime[1], 0, 0);
+            if(d.getHours()!==+sTime[0]||d.getMinutes()!==+sTime[1])d.setHours(+sTime[0], +sTime[1], 0, 0);
 
             const d2 = new Date(sess.end);
-            d2.setHours(+eTime[0], +eTime[1], 0, 0);
+            if(d2.getHours()!==+eTime[0]||d2.getMinutes()!==+eTime[1])d2.setHours(+eTime[0], +eTime[1], 0, 0);
             if (d2.getTime() < d.getTime()) d2.setDate(d2.getDate() + 1);
             sess.start = d.getTime();
             sess.end = d2.getTime();
@@ -2304,6 +2313,9 @@ function openModal(type, id) {
       const i = state.incomes.find(x=>x.id===id);
       if (!Number.isFinite(amt) || amt <= 0) { uiAlert('Укажи сумму больше нуля.', 'Проверь сумму'); return; }
       if (i) {
+        const receivedAt=transactionDate(dateVal);
+        if(!Number.isFinite(receivedAt)){uiAlert('Выбери дату не позднее сегодняшней.');return;}
+        if(i.date!==dateVal)i.receivedAt=receivedAt;
         i.name = name || i.name;
         if (i.isReceived) state.accountBalance += amt - i.amount;
         i.amount = amt;
@@ -2675,7 +2687,7 @@ function navigateToTab(tab,motion='fade'){
 
 document.getElementById('tabbar').addEventListener('click',e=>{
   const b=e.target.closest('button[data-tab]');if(!b||!state)return;
-  const tabs=['time','tasks','finance','dash'];
+  const tabs=['tasks','finance','dash'];
   navigateToTab(b.dataset.tab,'fade');
 });
 
