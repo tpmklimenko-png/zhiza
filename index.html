@@ -396,6 +396,7 @@ html[data-theme="light"] select.sel { background-image: var(--chevron-light); }
   padding:0 0 env(safe-area-inset-bottom,0px);z-index:200;isolation:isolate;transform:translateZ(0);
 }
 .tabbar button{
+.tabbar button[hidden]{display:none!important}
   min-width:44px;height:64px;min-height:64px;background:none;border:0;color:var(--text-muted);
   display:flex;align-items:center;justify-content:center;
   cursor:pointer;transition:color .2s,background-color .2s;
