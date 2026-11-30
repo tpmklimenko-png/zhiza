@@ -217,6 +217,22 @@ a,input,select,textarea{touch-action:manipulation}
 .time-dropdown .row{padding:5px 0;gap:6px;min-height:44px;}
 .finance-categories-wrap{position:relative;margin-bottom:var(--space-4);z-index:30;isolation:isolate;}
 .finance-category-dropdown{max-height:min(58vh,480px);max-height:min(58dvh,calc(100dvh - 220px));overflow-x:hidden;overflow-y:auto;overscroll-behavior:auto;overscroll-behavior-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;pointer-events:auto;}
+/* Finance categories expand in document flow and push the following sections down. */
+.finance-categories-wrap .finance-category-dropdown{
+  position:relative;top:auto;left:auto;right:auto;
+  max-height:0;margin-top:0;padding:0 var(--space-3);
+  border-width:0;box-shadow:none;
+  overflow:hidden;opacity:0;visibility:hidden;transform:translateY(-4px);
+  pointer-events:none;
+  transition:max-height .28s ease,margin .22s ease,padding .22s ease,opacity .18s ease,transform .22s ease;
+}
+.finance-categories-wrap .finance-category-dropdown.open{
+  max-height:min(58vh,480px);max-height:min(58dvh,calc(100dvh - 220px));
+  margin-top:var(--space-2);padding:var(--space-2) var(--space-3);
+  border-width:1px;overflow-x:hidden;overflow-y:auto;
+  opacity:1;visibility:visible;transform:translateY(0);
+  pointer-events:auto;
+}
 .finance-category-dropdown .finance-category-row{padding:8px 0;align-items:center;gap:8px;}
 .finance-category-dropdown .finance-category-row .row-ico{width:34px;height:34px;font-size:1.05rem;}
 .finance-category-today{flex:0 0 auto;min-width:0;text-align:right;font-size:.8125rem;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;}
