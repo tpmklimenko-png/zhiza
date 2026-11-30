@@ -199,6 +199,7 @@ a,input,select,textarea{touch-action:manipulation}
 .time-dropdown .time-add-status:active,.time-dropdown .time-add-category:active{background:var(--surface-alt);}
 .time-dropdown .time-add-category{width:100%;min-height:38px;margin-top:8px;padding:8px 12px;border:0;border-top:1px solid var(--border);border-radius:0;background:transparent;color:var(--text-muted);font:inherit;font-size:.8rem;text-align:center;}
 .time-dropdown .time-group-head{margin:0 0 4px;padding:0 2px;}
+.sec-actions{display:flex;align-items:center;gap:8px;}
 .time-dropdown .time-idle-row{align-items:center;padding:5px 0;gap:6px;min-height:44px;}
 .time-dropdown .time-idle-row .row-ico{margin-top:0;}
 .time-dropdown .time-idle-row .row-main{padding:2px 0;}
@@ -230,16 +231,7 @@ html[data-theme="light"] .modal-input.sel{background-image:var(--chevron-light);
 .time-dropdown .icon-btn,.time-dropdown .x{width:36px;height:36px;min-width:36px;}
 .dropdown-trigger .trigger-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;}
 .dropdown-trigger .trigger-meta{flex:0 0 auto;font-size:.8rem;color:var(--text-secondary);font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:auto;padding-left:4px;}
-.dd-item{
-  display:flex;align-items:center;justify-content:space-between;
-  padding:var(--space-2) var(--space-3);border-radius:var(--radius-sm);
-  color:var(--text);font-size:.9rem;font-weight:400;cursor:pointer;margin-bottom:2px;
-  transition:background-color .15s;
-}
-.dd-item:hover, .dd-item:active{background:var(--surface-hover)}
-.dd-item.on{background:var(--accent-glow);color:var(--accent);font-weight:500}
-.dd-item .check{color:var(--accent);}
-
+remove legacy generic dropdown item styles
 /* ============ ИДЕАЛЬНЫЕ ФОРМЫ ============ */
 .form-col { display: flex; flex-direction: column; gap: 8px; width: 100%; }
 .form-row { display: flex; gap: 8px; width: 100%; align-items: stretch; }
@@ -1615,7 +1607,7 @@ function viewTime(){
       <div class="sec-head time-group-head">
         <div class="sec-name">${esc(sec.name)}</div>
         <div class="sec-actions">
-          ${sec.id!=='__orphan'?'<button class="x" data-act="actsec-del" data-id="'+esc(sec.id)+'" aria-label="Удалить категорию времени">×</button>':''}
+          ${sec.id!=='__orphan'?'<button class="x" data-act="actsec-del" data-id="'+esc(sec.id)+'" aria-label="Удалить категорию">×</button>':''}
         </div>
       </div>
       ${acts.length?acts.map(actRow).join(''):`<div class="empty">Пока нет статусов</div>`}
@@ -1642,7 +1634,7 @@ function viewTime(){
         </button>
       </div>
       ${groupsHtml}
-      <button class="time-add-category" type="button" data-act="actsec-add">＋ Добавить категорию времени</button>
+      <button class="time-add-category" type="button" data-act="actsec-add">＋ Добавить категорию</button>
     </div>
   </div>`;
 }
