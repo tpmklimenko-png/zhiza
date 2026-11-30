@@ -2023,6 +2023,27 @@ function openModal(type, id) {
       <input type="number" id="modal-in-amount" class="modal-input" inputmode="decimal" min="0.01" step="0.01" placeholder="Сумма ₽">
       <input type="date" id="modal-in-date" class="modal-input" value="${new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)}">
     `;
+  } else if (type === 'quick-expense') {
+    title = 'Добавить трату';
+    fieldsHtml = `
+      <input type="number" id="modal-in-amount" class="modal-input" inputmode="decimal" min="0.01" step="0.01" placeholder="Сумма ₽">
+      <select id="modal-in-category" class="modal-input">${state.financeCategories.map(cat=>`<option value="${esc(cat.id)}">${esc(cat.emoji)} ${esc(cat.name)}</option>`).join('')}</select>
+      <input type="text" id="modal-in-comment" class="modal-input" placeholder="Комментарий (необязательно)">
+    `;
+  } else if (type === 'payment-add') {
+    title = 'Добавить ближайшую трату';
+    fieldsHtml = `
+      <input type="text" id="modal-in-name" class="modal-input" placeholder="Название (кредит, ЖКХ)">
+      <input type="number" id="modal-in-amount" class="modal-input" inputmode="decimal" min="0.01" step="0.01" placeholder="Сумма ₽">
+      <input type="date" id="modal-in-date" class="modal-input" value="${new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)}">
+    `;
+  } else if (type === 'debt-add') {
+    title = 'Добавить долг';
+    fieldsHtml = `
+      <input type="text" id="modal-in-name" class="modal-input" placeholder="Имя человека или название банка">
+      <input type="number" id="modal-in-amount" class="modal-input" inputmode="decimal" min="0.01" step="0.01" placeholder="Сумма ₽">
+      <select id="modal-in-entity" class="modal-input"><option value="person">Человек</option><option value="bank">Банк</option></select>
+    `;
   } else if (type === 'income') {
     const i = state.incomes.find(x=>x.id===id);
     if (!i) return;
@@ -2078,6 +2099,32 @@ function openModal(type, id) {
       state.accountBalance += amt;
       save(); render(); closeModal();
       return;
+    }
+
+    if (type === 'quick-expense') {
+      const amount=Number(document.getElementById('modal-in-amount')?.value);
+      const categoryId=document.getElementById('modal-in-category')?.value||'';
+      const comment=document.getElementById('modal-in-comment')?.value.trim()||'';
+      if(!Number.isFinite(amount)||amount<=0){uiAlert('Укажи сумму больше нуля.','Проверь сумму');return;}
+      state.expenses.unshift({id:uid(),amount,categoryId,date:Date.now(),comment});
+      state.accountBalance-=amount;
+      save();render();closeModal();return;
+    }
+    if (type === 'payment-add') {
+      const title=document.getElementById('modal-in-name')?.value.trim()||'';
+      const amount=Number(document.getElementById('modal-in-amount')?.value);
+      const date=document.getElementById('modal-in-date')?.value||'';
+      if(!title||!Number.isFinite(amount)||amount<=0||!date){uiAlert('Укажи название, сумму и дату.','Проверь платёж');return;}
+      state.payments.push({id:uid(),title,amount,date,isPaid:false});
+      save();render();closeModal();return;
+    }
+    if (type === 'debt-add') {
+      const name=document.getElementById('modal-in-name')?.value.trim()||'';
+      const amount=Number(document.getElementById('modal-in-amount')?.value);
+      const entity=document.getElementById('modal-in-entity')?.value||'person';
+      if(!name||!Number.isFinite(amount)||amount<=0){uiAlert('Укажи имя и сумму больше нуля.','Проверь долг');return;}
+      state.debts.push({id:uid(),name,amount,entity,isPaid:false});
+      save();render();closeModal();return;
     }
 
     if (type === 'session-edit') {
@@ -2261,6 +2308,26 @@ async function handle(act,id){
     
     case 'edit-balance': openModal('balance', null); return;
     case 'receipt-add': openModal('receipt-add', null); return;
+    case 'quick-income': openModal('receipt-add', null); return;
+    case 'quick-expense': openModal('quick-expense', null); return;
+    case 'payment-add': openModal('payment-add', null); return;
+    case 'debt-add': openModal('debt-add', null); return;
+    case 'payments-toggle': state.financeShowAll=!state.financeShowAll; break;
+    case 'finance-period': state.financePeriod=id==='month'?'month':'day'; break;
+    case 'cat-add': {
+      const rawName=await uiPrompt('Название категории','','Новая категория');
+      if(rawName===null)return;
+      const name=rawName.trim();if(!name)return;
+      if(state.financeCategories.some(x=>x.name.trim().toLowerCase()===name.toLowerCase())){uiAlert('Такая категория уже есть.');return;}
+      const rawEmoji=await uiPrompt('Эмодзи категории','💸','Новая категория');
+      if(rawEmoji===null)return;
+      const rawDay=await uiPrompt('Лимит на день в ₽ (необязательно)','0','Лимит категории');
+      if(rawDay===null)return;
+      const rawMonth=await uiPrompt('Лимит на месяц в ₽ (необязательно)','0','Лимит категории');
+      if(rawMonth===null)return;
+      state.financeCategories.push({id:uid(),name:name.slice(0,30),emoji:rawEmoji.trim()||'💸',limitDay:Math.max(0,Number(rawDay)||0),limitMonth:Math.max(0,Number(rawMonth)||0)});
+      break;
+    }
     case 'exp-edit': openModal('expense', id); return;
     case 'exp-del': 
       const ex = state.expenses.find(x=>x.id===id);
@@ -2281,6 +2348,12 @@ async function handle(act,id){
       if(newEmoji === null) break;
       cat.name = newName.trim() || cat.name;
       cat.emoji = newEmoji.trim() || cat.emoji;
+      const rawDay=await uiPrompt('Лимит на день в ₽ (0 — без лимита)',String(cat.limitDay||0),'Лимиты категории');
+      if(rawDay===null)break;
+      const rawMonth=await uiPrompt('Лимит на месяц в ₽ (0 — без лимита)',String(cat.limitMonth||0),'Лимиты категории');
+      if(rawMonth===null)break;
+      cat.limitDay=Math.max(0,Number(rawDay)||0);
+      cat.limitMonth=Math.max(0,Number(rawMonth)||0);
       break;
     case 'cat-del':
       state.expenses.forEach(e => { if(e.categoryId === id) e.categoryId = '__other'; });
