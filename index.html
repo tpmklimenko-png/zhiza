@@ -1828,10 +1828,10 @@ function viewFinance(){
   </div>
 
   <div class="sec-title">Долги</div>
-  <div class="fin-grid" style="margin-top:0;margin-bottom:var(--space-3);">
-    <div class="fin-box"><div class="fin-box-label">Общий долг</div><div class="fin-box-val negative">−${debtTotal.toLocaleString('ru-RU')} ₽</div></div>
-    <div class="fin-box"><div class="fin-box-label">Банкам</div><div class="fin-box-val negative">−${debtBanks.toLocaleString('ru-RU')} ₽</div></div>
-    <div class="fin-box"><div class="fin-box-label">Людям</div><div class="fin-box-val negative">−${debtPeople.toLocaleString('ru-RU')} ₽</div></div>
+  <div class="fin-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:0;margin-bottom:var(--space-3);">
+    <div class="fin-box" style="padding:8px;min-width:0;"><div class="fin-box-label" style="font-size:.64rem;line-height:1.2;">Общий долг</div><div class="fin-box-val negative" style="font-size:.84rem;white-space:nowrap;">−${debtTotal.toLocaleString('ru-RU')} ₽</div></div>
+    <div class="fin-box" style="padding:8px;min-width:0;"><div class="fin-box-label" style="font-size:.64rem;line-height:1.2;">Банкам</div><div class="fin-box-val negative" style="font-size:.84rem;white-space:nowrap;">−${debtBanks.toLocaleString('ru-RU')} ₽</div></div>
+    <div class="fin-box" style="padding:8px;min-width:0;"><div class="fin-box-label" style="font-size:.64rem;line-height:1.2;">Людям</div><div class="fin-box-val negative" style="font-size:.84rem;white-space:nowrap;">−${debtPeople.toLocaleString('ru-RU')} ₽</div></div>
   </div>
   <div class="card" style="padding:var(--space-2) var(--space-4);margin-bottom:var(--space-4);">
     ${activeDebts.length?activeDebts.map(d=>`<div class="row" style="padding:var(--space-2) 0;"><button class="check" data-act="debt-toggle" data-id="${esc(d.id)}"></button><div class="row-main" data-act="debt-edit" data-id="${esc(d.id)}"><div class="row-title">${esc(d.name)}</div></div><div class="debt-amt negative">−${d.amount.toLocaleString('ru-RU')} ₽</div><button class="x" data-act="debt-del" data-id="${esc(d.id)}">×</button></div>`).join(''):`<div class="empty">Активных долгов нет</div>`}
