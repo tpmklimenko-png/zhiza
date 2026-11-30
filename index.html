@@ -204,16 +204,13 @@ a,input,select,textarea{touch-action:manipulation}
 .time-dropdown .time-idle-row .row-ico{margin-top:0;}
 .time-dropdown .time-idle-row .row-main{padding:2px 0;}
 .time-dropdown .row{padding:5px 0;gap:6px;min-height:44px;}
-.finance-categories-wrap{margin-bottom:var(--space-4);z-index:12;}
-.finance-category-dropdown{max-height:min(62dvh,560px);}
+.finance-categories-wrap{position:relative;margin-bottom:var(--space-4);z-index:30;isolation:isolate;}
+.finance-category-dropdown{max-height:min(58dvh,480px);max-height:min(58dvh,calc(100dvh - 250px));overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-gutter:stable;}
 .finance-category-dropdown .finance-category-row{padding:8px 0;align-items:center;gap:8px;}
 .finance-category-dropdown .finance-category-row .row-ico{width:34px;height:34px;font-size:1.05rem;}
-.finance-category-today{flex:0 0 auto;min-width:0;text-align:right;font-size:.78rem;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;}
-.finance-category-today.over{color:var(--danger);}
-.finance-category-month{font-size:.68rem;line-height:1.35;color:var(--text-secondary);margin-top:2px;}
-.finance-category-progress{height:3px;background:var(--border);border-radius:8px;overflow:hidden;margin-top:6px;}
-.finance-category-progress>span{display:block;height:100%;border-radius:8px;background:var(--accent);}
-.finance-category-progress>span.over{background:var(--danger);}
+.finance-category-today{flex:0 0 auto;min-width:0;text-align:right;font-size:.8125rem;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.finance-category-month{font-size:.75rem;line-height:1.4;color:var(--text-secondary);margin-top:2px;}
+.list-add-button{min-height:42px;height:42px;margin-top:2px;border-radius:var(--radius-md);font-size:.875rem;font-weight:600;box-shadow:none;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);}
 .finance-list-footer{border-top:1px solid var(--border);margin-top:8px;padding-top:10px;display:grid;gap:4px;}
 .finance-list-footer .finance-add-button{width:100%;height:var(--tap-comfort);font-size:.9rem;}
 .finance-show-all{width:100%;min-height:38px;border:0;border-radius:10px;background:transparent;color:var(--text-muted);font:inherit;font-size:.82rem;}
@@ -223,7 +220,7 @@ a,input,select,textarea{touch-action:manipulation}
 .debt-order-btn{width:26px;height:19px;min-width:26px;border:0;border-radius:5px;background:transparent;color:var(--text-muted);font-size:.66rem;line-height:1;display:grid;place-items:center;padding:0;}
 .debt-order-btn:not(:disabled):active{background:var(--surface-alt);color:var(--accent);}
 .debt-order-btn:disabled{opacity:.18;cursor:default;}
-.modal-input.sel{appearance:none;-webkit-appearance:none;background-color:var(--input-bg);background-image:var(--chevron-dark);background-repeat:no-repeat;background-position:right 12px center;padding-right:38px;border:1px solid var(--input-border);border-radius:var(--radius-sm);color:var(--text);min-height:46px;}
+.modal-input.sel{appearance:none;-webkit-appearance:none;background-color:var(--input-bg);background-image:var(--chevron-dark);background-repeat:no-repeat;background-position:right 14px center;padding-right:42px;border:1px solid var(--input-border);border-radius:var(--radius-md);color:var(--text);min-height:var(--tap-comfort);}
 html[data-theme="light"] .modal-input.sel{background-image:var(--chevron-light);}
 .modal-input.sel option{background:var(--surface-solid);color:var(--text);}
 .time-dropdown .row-ico{width:32px;height:32px;font-size:1rem;margin-top:0;}
@@ -319,7 +316,9 @@ html[data-theme="light"] select.sel { background-image: var(--chevron-light); }
 .row-ico{width:36px;height:36px;border-radius:var(--radius-sm);display:grid;place-items:center;font-size:1.2rem;flex:0 0 auto;background:var(--surface-alt); margin-top: 2px;}
 .row-main{flex:1;min-width:0;cursor:pointer;padding:4px 0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;}
 .row-status-line{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;}
-.row-title{font-size:.95rem;line-height:1.4;font-weight:400;word-break:break-word;overflow-wrap:anywhere;}
+.row-title{font-size:.9375rem;line-height:1.45;font-weight:400;word-break:break-word;overflow-wrap:anywhere;}
+.task-row{align-items:center;}
+.task-row .priority-dot,.task-row .check{align-self:center;}
 .row-duration{white-space:nowrap;flex:0 0 auto;font-variant-numeric:tabular-nums;}
 .row.active .row-title{color:var(--accent);font-weight:600;}
 .row.active .row-ico{outline:1px solid var(--accent);outline-offset:1px;}
@@ -372,10 +371,10 @@ html[data-theme="light"] select.sel { background-image: var(--chevron-light); }
 
 .page-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-3);margin:var(--space-2) 0 var(--space-4)}
 .page-head .menu-wrap{align-self:center}
-h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
-.sec-title{font-size:.75rem;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.06em;font-weight:500;margin:var(--space-5) 0 var(--space-2)}
+h1{font-size:1.5rem;line-height:1.25;margin:0;font-weight:600;letter-spacing:-.035em;color:var(--text)}
+.sec-title{font-size:.75rem;line-height:1.35;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.07em;font-weight:600;margin:var(--space-5) 0 var(--space-2)}
 .sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-1)}
-.sec-name{font-size:.75rem;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.06em;font-weight:500}
+.sec-name{font-size:.75rem;line-height:1.35;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.07em;font-weight:600}
 .tag{display:inline-block;font-size:.65rem;color:var(--text-secondary);background:var(--surface-alt);border-radius:4px;padding:2px 6px;margin-left:var(--space-2);vertical-align:1px;font-weight:500;border:1px solid var(--border); white-space: nowrap;}
 .tag.deadline { color: var(--warn); border-color: rgba(234,179,8,0.3); background: rgba(234,179,8,0.1); }
 .tag.deadline.overdue { color: var(--danger); border-color: var(--danger-border); background: var(--danger-bg); }
@@ -400,11 +399,14 @@ h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:500;color:var(--text)}
 .inline-edit { width: 100%; background: var(--surface-alt); border: 1px solid var(--accent); border-radius: var(--radius-sm); padding: 4px 8px; color: var(--text); font: inherit; outline: none; }
 .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 1000; display: none; align-items: center; justify-content: center; padding: 20px; }
 .modal-overlay.open { display: flex; }
-.modal-box { background: var(--surface-solid); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; width: 100%; max-width: 400px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); max-height: 90vh; overflow-y: auto;}
-.modal-title { font-size: 1.2rem; font-weight: 600; margin-bottom: 16px; color: var(--text); }
-.modal-input { width: 100%; margin-bottom: 12px; }
-.modal-actions { display: flex; gap: 8px; margin-top: 16px; }
-.modal-btn{flex:1;min-height:48px;padding:12px;border-radius:var(--radius-md);font-weight:500;font-size:.95rem}
+.modal-box { background: var(--surface-solid); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; width: 100%; max-width: 400px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); max-height: 90vh; overflow-y: auto;display:flex;flex-direction:column; }
+.modal-title { font-size: 1.125rem;line-height:1.35;font-weight:600;letter-spacing:-.02em;margin-bottom:16px;color:var(--text); }
+.modal-input { width:100%;margin-bottom:10px;font-size:1rem; }
+#modal-body{display:grid;gap:2px;}
+#modal-body .modal-input{margin-bottom:8px;}
+#modal-body .modal-input:last-child{margin-bottom:0;}
+.modal-actions { display:flex;gap:10px;margin-top:18px; }
+.modal-btn{flex:1;min-height:48px;padding:12px;border-radius:var(--radius-md);font-weight:600;font-size:.875rem;letter-spacing:-.01em}
 .modal-btn.primary { background: var(--accent-grad); color: var(--accent-fg); border: none; }
 .modal-btn.ghost { background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); }
 
@@ -743,8 +745,7 @@ function initState() {
     if (!category.id) category.id = uid();
     if (typeof category.name !== 'string') category.name = 'Другое';
     if (typeof category.emoji !== 'string') category.emoji = '💸';
-    const monthlyLimit = Number(category.limitMonth);
-    category.limitMonth = Number.isFinite(monthlyLimit) && monthlyLimit > 0 ? monthlyLimit : 0;
+    ['limitDay','limitMonth'].forEach(key=>delete category[key]);
   });
   if (state.current) {
     const currentStart = Number(state.current.start);
@@ -1538,7 +1539,11 @@ function viewDash(){
   const completed=state.tasks.filter(task=>task.done&&Number(task.completedAt)>=range.start&&Number(task.completedAt)<=range.end).length;
   const created=state.tasks.filter(task=>Number(task.ts)>=range.start&&Number(task.ts)<=range.end).length;
   const expenses=state.expenses.filter(item=>Number(item.date)>=range.start&&Number(item.date)<=range.end).reduce((sum,item)=>sum+(Number(item.amount)||0),0);
-  const income=state.incomes.filter(item=>item.isReceived&&Number(item.receivedAt)>=range.start&&Number(item.receivedAt)<=range.end).reduce((sum,item)=>sum+(Number(item.amount)||0),0);
+  const income=state.incomes.filter(item=>{
+    if(!item.isReceived)return false;
+    const receivedAt=Number(item.receivedAt)||Date.parse(item.date)||0;
+    return receivedAt>=range.start&&receivedAt<=range.end;
+  }).reduce((sum,item)=>sum+(Number(item.amount)||0),0);
   const cigarettes=state.cigarettes.filter(t=>t>=range.start&&t<=range.end).length;
   const waterGlasses=state.water.filter(t=>t>=range.start&&t<=range.end).length;
   const openTasks=state.tasks.filter(task=>!task.done).length;
@@ -1673,22 +1678,22 @@ function viewTasks(){
     <button type="button" class="chip chip-add" data-act="section-add" aria-label="Добавить раздел" title="Добавить раздел">+</button>
   </div>
 
-  <form id="taskForm" class="form-col" style="margin-bottom:var(--space-4)">
+  <form id="taskForm" class="form-col task-entry-form" style="margin-bottom:var(--space-4)">
     <div class="form-row">
       <input id="taskInput" placeholder="Что сделать?" autocomplete="off" style="flex:2;">
-      <input id="taskDeadline" type="date" style="flex:1; max-width:130px;">
-      <button class="btn" style="flex:0 0 48px;">+</button>
+      <input id="taskDeadline" type="date" aria-label="Срок выполнения" style="flex:1;max-width:145px;">
     </div>
     <div class="form-row">
       <select id="taskSection" class="sel" style="flex:1;">
         ${state.sections.map(s=>`<option value="${esc(s.id)}" ${s.id===defaultSec?'selected':''}>${esc(s.name)}</option>`).join('')}
       </select>
     </div>
+    <button class="btn btn-full ghost list-add-button" type="submit">＋ Добавить</button>
   </form>
 
   <div class="card" style="padding:var(--space-2) var(--space-4);">
     ${list.length?list.map(t=>`
-      <div class="row ${t.done?'done':''}" style="padding:var(--space-2) 0;">
+      <div class="row task-row ${t.done?'done':''}" style="padding:var(--space-2) 0;">
         <button class="priority-dot p${t.priority||0}" data-act="task-priority" data-id="${esc(t.id)}"></button>
         <button class="check ${t.done?'on':''}" data-act="task-toggle" data-id="${esc(t.id)}"></button>
         <div class="row-main" ${t.id !== editingTaskId ? `data-act="task-edit" data-id="${esc(t.id)}"` : ''}>
@@ -1702,10 +1707,12 @@ function viewTasks(){
 
   <div class="sec-title">Вишлист · ${wishLeft.length}${wishSum?' · '+wishSum.toLocaleString('ru-RU')+' ₽':''}</div>
 
-  <form id="wishForm" class="form-row" style="margin-bottom:var(--space-4)">
-    <input id="wishInput" placeholder="Что хочу / купить" autocomplete="off" style="flex:1;">
-    <input id="wishPrice" class="price-in" type="number" inputmode="numeric" placeholder="₽" style="flex:0 0 80px;">
-    <button class="btn">+</button>
+  <form id="wishForm" class="form-col wishlist-entry-form" style="margin-bottom:var(--space-4)">
+    <div class="form-row">
+      <input id="wishInput" placeholder="Что хочу / купить" autocomplete="off" style="flex:1;">
+      <input id="wishPrice" class="price-in" type="number" inputmode="numeric" placeholder="₽" aria-label="Цена" style="flex:0 0 104px;">
+    </div>
+    <button class="btn btn-full ghost list-add-button" type="submit">＋ Добавить</button>
   </form>
 
   <div class="card" style="padding:var(--space-2) var(--space-4);">
@@ -1729,15 +1736,11 @@ function viewFinance(){
   const today=new Date();
   const monthStart=new Date(today.getFullYear(),today.getMonth(),1).getTime();
   const monthEnd=new Date(today.getFullYear(),today.getMonth()+1,1).getTime();
-  const daysRemaining=Math.max(1,Math.ceil((monthEnd-todayStart)/86400000));
   const categoryTotals=state.financeCategories.map(cat=>{
     const entries=state.expenses.filter(e=>e.categoryId===cat.id&&Number(e.date)>=monthStart&&Number(e.date)<monthEnd);
-    const totalMonth=entries.reduce((s,e)=>s+e.amount,0);
-    const todayTotal=entries.filter(e=>Number(e.date)>=todayStart&&Number(e.date)<todayEnd).reduce((s,e)=>s+e.amount,0);
-    const spentBeforeToday=entries.filter(e=>Number(e.date)<todayStart).reduce((s,e)=>s+e.amount,0);
-    const monthlyLimit=Math.max(0,Number(cat.limitMonth)||0);
-    const dailyLimit=monthlyLimit?Math.max(0,monthlyLimit-spentBeforeToday)/daysRemaining:0;
-    return {cat,totalMonth,todayTotal,monthlyLimit,dailyLimit};
+    const totalMonth=entries.reduce((s,e)=>s+(Number(e.amount)||0),0);
+    const todayTotal=entries.filter(e=>Number(e.date)>=todayStart&&Number(e.date)<todayEnd).reduce((s,e)=>s+(Number(e.amount)||0),0);
+    return {cat,totalMonth,todayTotal};
   });
   const upcoming=state.payments.filter(p=>!p.isPaid).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
   const visiblePayments=state.financeShowAll?upcoming:upcoming.slice(0,3);
@@ -1749,22 +1752,17 @@ function viewFinance(){
   const debtTotal=activeDebts.reduce((s,d)=>s+d.amount,0);
   const debtBanks=activeDebts.filter(d=>d.entity==='bank').reduce((s,d)=>s+d.amount,0);
   const debtPeople=activeDebts.filter(d=>!d.entity||d.entity==='person').reduce((s,d)=>s+d.amount,0);
-  const categoryRows=categoryTotals.length?categoryTotals.map(({cat,totalMonth,todayTotal,monthlyLimit,dailyLimit})=>{
-    const dailyValue=Math.round(todayTotal).toLocaleString('ru-RU')+(monthlyLimit?' / '+Math.floor(dailyLimit).toLocaleString('ru-RU'):'')+' ₽';
-    const monthValue=Math.round(totalMonth).toLocaleString('ru-RU')+(monthlyLimit?' / '+Math.round(monthlyLimit).toLocaleString('ru-RU'):'')+' ₽ за месяц';
-    const pct=monthlyLimit?Math.min(100,totalMonth/monthlyLimit*100):0;
-    const over=monthlyLimit&&todayTotal>dailyLimit;
-    return '<div class="row finance-category-row">'+
+  const categoryRows=categoryTotals.length?categoryTotals.map(({cat,totalMonth,todayTotal})=>
+    '<div class="row finance-category-row">'+
       '<div class="row-ico">'+esc(cat.emoji||'💸')+'</div>'+
       '<div class="row-main" style="min-width:0;cursor:default;">'+
         '<div class="row-title">'+esc(cat.name)+'</div>'+
-        '<div class="finance-category-month">'+monthValue+'</div>'+
-        (monthlyLimit?'<div class="finance-category-progress"><span class="'+(totalMonth>monthlyLimit?'over':'')+'" style="width:'+pct+'%;"></span></div>':'')+
+        '<div class="finance-category-month">Сегодня: '+Math.round(todayTotal).toLocaleString('ru-RU')+' ₽</div>'+
       '</div>'+
-      '<div class="finance-category-today '+(over?'over':'')+'">'+dailyValue+'</div>'+
-      '<button class="edit-btn" type="button" data-act="cat-edit" data-id="'+esc(cat.id)+'" aria-label="Настроить категорию">✎</button>'+
-    '</div>';
-  }).join(''):'<div class="empty">Категорий пока нет</div>';
+      '<div class="finance-category-today">'+Math.round(totalMonth).toLocaleString('ru-RU')+' ₽ <span class="muted small">за месяц</span></div>'+
+      '<button class="edit-btn" type="button" data-act="cat-edit" data-id="'+esc(cat.id)+'" aria-label="Изменить категорию">✎</button>'+
+    '</div>'
+  ).join(''):'<div class="empty">Категорий пока нет</div>';
   return '<div class="page-head"><h1>Деньги</h1>'+menuMarkup()+'</div>'+
   '<div class="card account-card" style="display:flex;justify-content:space-between;align-items:center;">'+
     '<div><div class="muted small">Текущий счет</div><div style="font-size:1.5rem;font-weight:600;color:var(--accent);margin-top:2px;">'+state.accountBalance.toLocaleString('ru-RU')+' ₽</div></div>'+
@@ -1979,7 +1977,7 @@ function openModal(type, id) {
     fieldsHtml = `
       <input type="text" id="modal-in-name" class="modal-input" placeholder="Имя человека или название банка">
       <input type="number" id="modal-in-amount" class="modal-input" inputmode="decimal" min="0.01" step="0.01" placeholder="Сумма ₽">
-      <select id="modal-in-entity" class="modal-input"><option value="person">Человек</option><option value="bank">Банк</option></select>
+      <select id="modal-in-entity" class="modal-input sel"><option value="person">Человек</option><option value="bank">Банк</option></select>
     `;
   } else if (type === 'income') {
     const i = state.incomes.find(x=>x.id===id);
@@ -2253,9 +2251,7 @@ async function handle(act,id){
       if(state.financeCategories.some(x=>x.name.trim().toLowerCase()===name.toLowerCase())){uiAlert('Такая категория уже есть.');return;}
       const rawEmoji=await uiPrompt('Эмодзи категории','💸','Новая категория');
       if(rawEmoji===null)return;
-      const rawMonth=await uiPrompt('Месячный лимит в ₽ (необязательно; 0 — без лимита)','0','Лимит категории');
-      if(rawMonth===null)return;
-      state.financeCategories.push({id:uid(),name:name.slice(0,30),emoji:rawEmoji.trim()||'💸',limitMonth:Math.max(0,Number(rawMonth)||0)});
+      state.financeCategories.push({id:uid(),name:name.slice(0,30),emoji:rawEmoji.trim()||'💸'});
       break;
     }
     case 'exp-edit': openModal('expense', id); return;
@@ -2276,11 +2272,9 @@ async function handle(act,id){
       if(newName === null) break;
       const newEmoji = await uiPrompt('Эмодзи категории:', cat.emoji, 'Изменить эмодзи');
       if(newEmoji === null) break;
-      const rawMonth=await uiPrompt('Месячный лимит в ₽ (0 — без лимита)',String(cat.limitMonth||0),'Лимит категории');
-      if(rawMonth===null)break;
       cat.name = newName.trim() || cat.name;
       cat.emoji = newEmoji.trim() || cat.emoji;
-      cat.limitMonth=Math.max(0,Number(rawMonth)||0);
+      ['limitDay','limitMonth'].forEach(key=>delete cat[key]);
       break;
     }
     case 'cat-del':
