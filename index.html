@@ -1648,7 +1648,7 @@ function viewDash(){
   const waterGlasses=state.water.filter(t=>t>=range.start&&t<=range.end).length;
   const openTasks=state.tasks.filter(task=>!task.done).length;
   const themeIcon=state.theme==='light'?'🌙':'☀️';
-  const periods=[['day','День'],['week','Неделя'],['month','Месяц'],['year','Год']];
+  const periods=[['day','День'],['week','Неделя'],['month','Месяц'],['year','Год'],['custom','Дата']];
   return `
   <div class="top">
     <div>
@@ -1662,16 +1662,16 @@ function viewDash(){
     <div class="chips" aria-label="Быстрый выбор периода">
       ${periods.map(([id,label])=>`<button class="chip ${period===id?'on':''}" type="button" data-act="dash-period" data-id="${id}">${label}</button>`).join('')}
     </div>
-    <div class="dashboard-range">
-      <div class="dashboard-range-heading"><span class="range-calendar">▦</span><span>Свой период</span><span class="muted small">точные даты</span></div>
-      <div class="dashboard-range-fields">
-        <label><span>С</span><input type="date" data-dash-date="from" value="${esc(state.dashboardFrom||'')}" aria-label="Начало периода"></label>
-        <span class="range-dash">—</span>
-        <label><span>По</span><input type="date" data-dash-date="to" value="${esc(state.dashboardTo||'')}" aria-label="Конец периода"></label>
-        <button type="button" class="dashboard-range-apply" data-act="dash-custom-apply" ${state.dashboardFrom&&state.dashboardTo?'':'disabled'}>Применить</button>
-      </div>
-      ${period==='custom'?'<div class="dashboard-range-active">Показываю данные за выбранный период</div>':''}
-    </div>
+    ${period==='custom'?'<div class="dashboard-range">'+
+      '<div class="dashboard-range-heading"><span class="range-calendar">▦</span><span>Выбрать период</span><span class="muted small">точные даты</span></div>'+
+      '<div class="dashboard-range-fields">'+
+        '<label><span>С</span><input type="date" data-dash-date="from" value="'+esc(state.dashboardFrom||'')+'" aria-label="Начало периода"></label>'+
+        '<span class="range-dash">—</span>'+
+        '<label><span>По</span><input type="date" data-dash-date="to" value="'+esc(state.dashboardTo||'')+'" aria-label="Конец периода"></label>'+
+        '<button type="button" class="dashboard-range-apply" data-act="dash-custom-apply" '+(state.dashboardFrom&&state.dashboardTo?'':'disabled')+'>Применить</button>'+
+      '</div>'+
+      (state.dashboardFrom&&state.dashboardTo?'<div class="dashboard-range-active">Показываю данные за выбранный период</div>':'')+
+    '</div>':''}
   </div>
   <div class="muted small dashboard-period-caption">${periodLabel(period)}</div>
   <div class="card dashboard-activity-card">
@@ -2355,7 +2355,7 @@ async function handle(act,id){
       state.activitySections=state.activitySections.filter(s=>s.id!==id);
       break;
     case 'filter': state.taskFilter=id; break;
-    case 'dash-period': if(['day','week','month','year'].includes(id)) state.dashboardPeriod=id; break;
+    case 'dash-period': if(['day','week','month','year','custom'].includes(id)) state.dashboardPeriod=id; break;
     case 'dash-custom-apply': {
       const from=state.dashboardFrom, to=state.dashboardTo;
       const a=from?new Date(from+'T00:00:00'):null, b=to?new Date(to+'T23:59:59.999'):null;
