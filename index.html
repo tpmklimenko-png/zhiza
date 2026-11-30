@@ -217,6 +217,23 @@ a,input,select,textarea{touch-action:manipulation}
 .time-dropdown .row{padding:5px 0;gap:6px;min-height:44px;}
 .finance-categories-wrap{position:relative;margin-bottom:var(--space-4);z-index:30;isolation:isolate;}
 .finance-category-dropdown{max-height:min(58vh,480px);max-height:min(58dvh,calc(100dvh - 220px));overflow-x:hidden;overflow-y:auto;overscroll-behavior:auto;overscroll-behavior-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;pointer-events:auto;}
+/* Activity statuses expand in document flow and push tasks below instead of covering them. */
+.activity-status-wrap .time-dropdown{
+  position:relative;top:auto;left:auto;right:auto;
+  max-height:0;margin-top:0;padding:0 var(--space-3);
+  border-width:0;box-shadow:none;
+  overflow:hidden;opacity:0;visibility:hidden;transform:translateY(-4px);
+  pointer-events:none;
+  transition:max-height .28s ease,margin .22s ease,padding .22s ease,opacity .18s ease,transform .22s ease;
+}
+.activity-status-wrap .time-dropdown.open{
+  max-height:min(62vh,560px);max-height:min(62dvh,calc(100dvh - 220px));
+  margin-top:var(--space-2);padding:var(--space-2) var(--space-3);
+  border-width:1px;overflow-x:hidden;overflow-y:auto;
+  overscroll-behavior:auto;overscroll-behavior-y:auto;touch-action:pan-y;
+  opacity:1;visibility:visible;transform:translateY(0);
+  pointer-events:auto;
+}
 /* Finance categories expand in document flow and push the following sections down. */
 .finance-categories-wrap .finance-category-dropdown{
   position:relative;top:auto;left:auto;right:auto;
@@ -1753,7 +1770,7 @@ function viewActivityPanel(){
   <div class="activity-date-time"><span class="date">${new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}</span><span class="time-live" data-live-clock>${new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</span></div>
   <div class="muted small" style="text-align:right;margin:-4px 2px 8px;">Учтено сегодня: ${fmtShort(total)}</div>
 
-  <div class="dropdown-wrap">
+  <div class="dropdown-wrap activity-status-wrap">
     <button class="dropdown-trigger ${timePanelOpen?'open':''}" id="statusTrigger" data-act="toggle-dd" aria-expanded="${timePanelOpen?'true':'false'}" aria-controls="statusMenu">
       <span class="trigger-label">${cur?esc(cur.emoji)+' '+esc(cur.name):'⏸ Неактивен'}</span>
       <span class="trigger-meta">${cur?`<span data-live-activity="${esc(cur.id)}" data-live-base="${currentRecorded}" data-live-start="${state.current.start}">${fmtClock(currentTotal)}</span>`:`Сегодня · ${fmtShort(total)}`}</span>
