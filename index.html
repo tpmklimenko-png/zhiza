@@ -1747,229 +1747,96 @@ function viewTasks(){
 }
 
 function viewFinance(){
-  const todayExp = state.expenses.filter(e => e.date >= dayStart());
-  const totalToday = todayExp.reduce((sum, e) => sum + e.amount, 0);
-  
-  const currentMonth = new Date().getMonth();
-  const currentYear = new Date().getFullYear();
-  const totalMonth = state.expenses.filter(e => {
-    const d = new Date(e.date);
-    return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
-  }).reduce((sum, e) => sum + e.amount, 0);
-
-  const debtsIOwePerson = state.debts.filter(d => !d.isPaid && (!d.entity || d.entity === 'person')).reduce((sum, d) => sum + d.amount, 0);
-  const debtsIOweBank = state.debts.filter(d => !d.isPaid && d.entity === 'bank').reduce((sum, d) => sum + d.amount, 0);
-  
-  const totalExpected = state.incomes.filter(i => !i.isReceived).reduce((sum, i) => sum + i.amount, 0);
-
-  const upcoming = state.payments.filter(p => !p.isPaid).sort((a,b) => (a.date || '').localeCompare(b.date || ''));
-  const nextPayments = upcoming.slice(0, 3);
-  const recentExp = state.expenses.slice(0, 20);
-  const receivedIncomes = state.incomes.filter(i => i.isReceived).sort((a,b) => (b.receivedAt || 0) - (a.receivedAt || 0)).slice(0,20);
-
+  const todayStart=dayStart(),todayEnd=todayStart+86400000;
+  const todayExp=state.expenses.filter(e=>Number(e.date)>=todayStart&&Number(e.date)<todayEnd);
+  const todayIncome=state.incomes.filter(i=>i.isReceived&&Number(i.receivedAt||Date.parse(i.date)||0)>=todayStart&&Number(i.receivedAt||Date.parse(i.date)||0)<todayEnd);
+  const totalToday=todayExp.reduce((s,e)=>s+e.amount,0),incomeToday=todayIncome.reduce((s,i)=>s+i.amount,0);
+  const period=state.financePeriod||'day';
+  const pStart=period==='month'?new Date(new Date().getFullYear(),new Date().getMonth(),1).getTime():todayStart;
+  const pEnd=period==='month'?new Date(new Date().getFullYear(),new Date().getMonth()+1,1).getTime():todayEnd;
+  const categoryTotals=state.financeCategories.map(cat=>({cat,total:state.expenses.filter(e=>e.categoryId===cat.id&&Number(e.date)>=pStart&&Number(e.date)<pEnd).reduce((s,e)=>s+e.amount,0)}));
+  const upcoming=state.payments.filter(p=>!p.isPaid).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  const visiblePayments=state.financeShowAll?upcoming:upcoming.slice(0,3);
+  const history=[
+    ...state.expenses.map(e=>({kind:'expense',id:e.id,date:Number(e.date)||0,amount:e.amount,categoryId:e.categoryId,comment:e.comment||''})),
+    ...state.incomes.filter(i=>i.isReceived).map(i=>({kind:'income',id:i.id,date:Number(i.receivedAt)||Date.parse(i.date)||0,amount:i.amount,name:i.name||'Поступление'}))
+  ].sort((a,b)=>b.date-a.date).slice(0,40);
+  const activeDebts=state.debts.filter(d=>!d.isPaid);
+  const debtTotal=activeDebts.reduce((s,d)=>s+d.amount,0);
+  const debtBanks=activeDebts.filter(d=>d.entity==='bank').reduce((s,d)=>s+d.amount,0);
+  const debtPeople=activeDebts.filter(d=>!d.entity||d.entity==='person').reduce((s,d)=>s+d.amount,0);
   return `
   <div class="page-head"><h1>Деньги</h1>${menuMarkup()}</div>
-
-  <!-- СЧЕТ -->
-  <div class="card account-card" style="display:flex; justify-content:space-between; align-items:center;">
-    <div>
-      <div class="muted small">Текущий счет</div>
-      <div style="font-size:1.5rem; font-weight:600; color:var(--accent); margin-top:2px;">${state.accountBalance.toLocaleString('ru-RU')} ₽</div>
-    </div>
-    <div class="account-actions">
-      <button class="icon-btn" type="button" data-act="edit-balance" aria-label="Изменить сумму на счёте" title="Редактировать счёт">✎</button>
-      <button class="icon-btn" type="button" data-act="receipt-add" aria-label="Добавить поступление" title="Добавить поступление">＋</button>
-    </div>
+  <div class="card account-card" style="display:flex;justify-content:space-between;align-items:center;">
+    <div><div class="muted small">Текущий счет</div><div style="font-size:1.5rem;font-weight:600;color:var(--accent);margin-top:2px;">${state.accountBalance.toLocaleString('ru-RU')} ₽</div></div>
+    <div class="account-actions"><button class="icon-btn" type="button" data-act="edit-balance" aria-label="Изменить сумму на счёте" title="Редактировать счёт">✎</button></div>
   </div>
-
-  <div class="finance-dashboard" style="margin-top: var(--space-3);">
+  <div class="finance-dashboard" style="margin-top:var(--space-3);">
     <div class="fin-grid" style="margin-top:0;">
-      <div class="fin-box" style="background:transparent; border:1px solid var(--border);">
-        <div class="fin-box-label">Потрачено сегодня</div>
-        <div class="fin-box-val">${totalToday.toLocaleString('ru-RU')} ₽</div>
+      <div class="fin-box" style="background:transparent;border:1px solid var(--border);position:relative;padding-right:42px;">
+        <div class="fin-box-label">Поступления сегодня</div><div class="fin-box-val positive">+${incomeToday.toLocaleString('ru-RU')} ₽</div>
+        <button class="icon-btn" type="button" data-act="quick-income" aria-label="Добавить поступление" style="position:absolute;right:7px;top:50%;transform:translateY(-50%);">＋</button>
       </div>
-      <div class="fin-box" style="background:transparent; border:1px solid var(--border);">
-        <div class="fin-box-label">В этом месяце</div>
-        <div class="fin-box-val">${totalMonth.toLocaleString('ru-RU')} ₽</div>
+      <div class="fin-box" style="background:transparent;border:1px solid var(--border);position:relative;padding-right:42px;">
+        <div class="fin-box-label">Потрачено сегодня</div><div class="fin-box-val">${totalToday.toLocaleString('ru-RU')} ₽</div>
+        <button class="icon-btn" type="button" data-act="quick-expense" aria-label="Добавить трату" style="position:absolute;right:7px;top:50%;transform:translateY(-50%);">＋</button>
       </div>
     </div>
-
-    <div class="fin-box" style="margin-top: 8px;">
-      <div class="fin-box-label" style="margin-bottom: 6px;">Ближайшие 3 платежа</div>
-      ${nextPayments.length ? nextPayments.map(p => `
-        <div class="fin-row" style="margin-bottom: 4px;">
-          <span style="font-weight:500; font-size:0.9rem;">${esc(p.title)}</span>
-          <span style="font-weight:600; color:var(--accent); font-size:0.9rem;">${p.amount.toLocaleString('ru-RU')} ₽</span>
-        </div>
-        <div class="muted small" style="margin-top:-4px; margin-bottom:6px; font-size:0.7rem;">${p.date ? new Date(p.date).toLocaleDateString('ru-RU') : 'Без даты'}</div>
-      `).join('') : `<div class="muted small">Нет предстоящих платежей</div>`}
-    </div>
-  </div>
-
-  <div class="sec-title" style="margin-top:0">Потрачено</div>
-  
-  <form id="expenseForm" class="form-col" style="margin-bottom:var(--space-4);">
-    <div class="form-row">
-      <input id="expenseAmount" type="number" inputmode="numeric" placeholder="Сумма ₽" style="flex:1;">
-      <select id="expenseCategory" class="sel" style="flex:2;">
-        ${state.financeCategories.map(c => `<option value="${esc(c.id)}">${esc(c.emoji)} ${esc(c.name)}</option>`).join('')}
-      </select>
-    </div>
-    <div class="form-row">
-      <input id="expenseComment" placeholder="Комментарий" style="flex:1;" autocomplete="off">
-      <button class="btn">+</button>
-    </div>
-  </form>
-
-  <div class="sec-title">История трат</div>
-
-  <div class="card" style="padding:var(--space-2) var(--space-4); margin-bottom:var(--space-4);">
-    ${recentExp.length ? recentExp.map(e => {
-      const cat = state.financeCategories.find(c => c.id === e.categoryId) || {emoji:'❓', name:'Другое'};
-      const dateStr = new Date(e.date).toLocaleDateString('ru-RU', {day:'numeric', month:'short'});
-      return `
-      <div class="row" style="padding:var(--space-2) 0;">
-        <div class="row-ico">${esc(cat.emoji)}</div>
-        <div class="row-main" data-act="exp-edit" data-id="${esc(e.id)}">
-          <div class="row-title">${esc(cat.name)} ${e.comment ? `<span class="muted small">— ${esc(e.comment)}</span>` : ''}</div>
-          <div class="muted small">${dateStr}, ${new Date(e.date).toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'})}</div>
-        </div>
-        <div style="font-weight:500; margin-top:4px;">${e.amount.toLocaleString('ru-RU')} ₽</div>
-        <button class="x" data-act="exp-del" data-id="${esc(e.id)}">×</button>
-      </div>`;
-    }).join('') : `<div class="empty">Трат пока нет</div>`}
-  </div>
-
-  <div class="sec-title">Долги</div>
-
-  <div class="summary-row">
-    <div class="summary-line">
-      <span>Я должен (люди):</span>
-      <span class="negative">-${debtsIOwePerson.toLocaleString('ru-RU')} ₽</span>
-    </div>
-    <div class="summary-line">
-      <span>Я должен (банки):</span>
-      <span class="negative">-${debtsIOweBank.toLocaleString('ru-RU')} ₽</span>
-    </div>
-  </div>
-
-  <form id="debtForm" class="form-col" style="margin-bottom:var(--space-4);">
-    <input id="debtName" placeholder="Имя / Название банка" autocomplete="off">
-    <div class="form-row">
-      <input id="debtAmount" type="number" inputmode="numeric" placeholder="Сумма" style="flex:1;">
-      <select id="debtEntity" class="sel" style="flex:1;">
-        <option value="person">Человек</option>
-        <option value="bank">Банк</option>
-      </select>
-    </div>
-    <button class="btn btn-full ghost">Добавить</button>
-  </form>
-
-  <div class="card" style="padding:var(--space-2) var(--space-4); margin-bottom:var(--space-4);">
-    ${state.debts.filter(d => !d.isPaid).length ? state.debts.filter(d => !d.isPaid).map(d => `
-      <div class="row" style="padding:var(--space-2) 0;">
-        <button class="check" data-act="debt-toggle" data-id="${esc(d.id)}"></button>
-        <div class="row-main" data-act="debt-edit" data-id="${esc(d.id)}">
-          <div class="row-title">${esc(d.name)}</div>
-          
-        </div>
-        <div class="debt-amt negative" style="margin-top:4px;">-${d.amount.toLocaleString('ru-RU')} ₽</div>
-        <button class="x" data-act="debt-del" data-id="${esc(d.id)}">×</button>
-      </div>
-    `).join('') : `<div class="empty">Нет активных долгов</div>`}
-  </div>
-
-  <!-- ОЖИДАЕМЫЕ ПОСТУПЛЕНИЯ -->
-  <div class="sec-title">Ожидаемые поступления</div>
-  
-  <div class="summary-row">
-    <div class="summary-line">
-      <span>Всего ожидается:</span>
-      <span class="positive">+${totalExpected.toLocaleString('ru-RU')} ₽</span>
-    </div>
-  </div>
-
-  <form id="incomeForm" class="form-col" style="margin-bottom:var(--space-4);">
-    <input id="incomeName" placeholder="Откуда (Зарплата, Ваня)" autocomplete="off">
-    <div class="form-row">
-      <input id="incomeAmount" type="number" inputmode="numeric" placeholder="Сумма" style="flex:1;">
-      <input id="incomeDate" type="date" onclick="try{this.showPicker()}catch(e){}" style="flex:1;">
-    </div>
-    <button class="btn btn-full ghost">Добавить</button>
-  </form>
-
-  <div class="card" style="padding:var(--space-2) var(--space-4); margin-bottom:var(--space-4);">
-    ${state.incomes.filter(i => !i.isReceived).length ? state.incomes.filter(i => !i.isReceived).map(i => `
-      <div class="row" style="padding:var(--space-2) 0;">
-        <button class="check" data-act="income-toggle" data-id="${esc(i.id)}"></button>
-        <div class="row-main" data-act="income-edit" data-id="${esc(i.id)}">
-          <div class="row-title">${esc(i.name)}</div>
-          ${i.date ? `<div class="muted small">${new Date(i.date).toLocaleDateString('ru-RU')}</div>` : ''}
-        </div>
-        <div class="debt-amt positive" style="margin-top:4px;">+${i.amount.toLocaleString('ru-RU')} ₽</div>
-        <button class="x" data-act="income-del" data-id="${esc(i.id)}">×</button>
-      </div>
-    `).join('') : `<div class="empty">Нет ожидаемых поступлений</div>`}
-  </div>
-
-  <div class="sec-title">Полученные поступления</div>
-  <div class="card" style="padding:var(--space-2) var(--space-4); margin-bottom:var(--space-4);">
-    ${receivedIncomes.length ? receivedIncomes.map(i => `
-      <div class="row" style="padding:var(--space-2) 0;">
-        <div class="row-main" data-act="income-edit" data-id="${esc(i.id)}">
-          <div class="row-title">${esc(i.name)}</div>
-          <div class="muted small">${i.receivedAt ? new Date(i.receivedAt).toLocaleDateString('ru-RU') : (i.date ? new Date(i.date).toLocaleDateString('ru-RU') : '')}</div>
-        </div>
-        <div class="debt-amt positive">+${i.amount.toLocaleString('ru-RU')} ₽</div>
-        <button class="x" data-act="income-del" data-id="${esc(i.id)}">×</button>
-      </div>
-    `).join('') : `<div class="empty">Пока нет полученных поступлений</div>`}
   </div>
 
   <div class="sec-title">Категории трат</div>
+  <div class="chips" aria-label="Период категорий">
+    <button class="chip ${period==='day'?'on':''}" type="button" data-act="finance-period" data-id="day">День</button>
+    <button class="chip ${period==='month'?'on':''}" type="button" data-act="finance-period" data-id="month">Месяц</button>
+  </div>
+  <div class="muted small" style="margin:0 0 8px 2px;">${period==='month'?'За месяц':'За день'}</div>
   <div class="card" style="margin-bottom:var(--space-4);">
-    ${state.financeCategories.map(c => `
-      <div class="row" style="padding:var(--space-2) 0;">
-        <div class="row-ico">${esc(c.emoji)}</div>
-        <div class="row-main"><div class="row-title">${esc(c.name)}</div></div>
-        <button class="edit-btn" data-act="cat-edit" data-id="${esc(c.id)}">✎</button>
-        <button class="x" data-act="cat-del" data-id="${esc(c.id)}">×</button>
-      </div>
-    `).join('')}
-    <div style="padding-top:var(--space-2); border-top:1px solid var(--border); margin-top:var(--space-2);">
-      <form id="catForm" class="form-row">
-        <input id="catName" placeholder="Название" maxlength="16" autocomplete="off" style="flex:1;">
-        <input id="catEmoji" placeholder="Эмодзи" maxlength="2" style="flex:0 0 70px; text-align:center;">
-        <button class="btn" style="flex:0 0 48px;">+</button>
-      </form>
-    </div>
+    ${categoryTotals.length?categoryTotals.map(({cat,total})=>{
+      const limit=Number(period==='day'?cat.limitDay:cat.limitMonth)||0,pct=limit?Math.min(100,total/limit*100):0;
+      return `<div class="row" style="padding:10px 0;align-items:center;">
+        <div class="row-ico">${esc(cat.emoji||'💸')}</div><div class="row-main" style="min-width:0;">
+          <div class="row-title">${esc(cat.name)}</div>
+          <div class="muted small">${limit?'Лимит: '+limit.toLocaleString('ru-RU')+' ₽ · осталось '+Math.max(0,limit-total).toLocaleString('ru-RU')+' ₽':'Без лимита'}</div>
+          ${limit?`<div style="height:4px;background:var(--border);border-radius:8px;overflow:hidden;margin-top:6px;"><div style="height:100%;width:${pct}%;background:${total>limit?'var(--danger, #d66)':'var(--accent)'};border-radius:8px;"></div></div>`:''}
+        </div><div style="font-weight:600;white-space:nowrap;margin-left:8px;">${total.toLocaleString('ru-RU')} ₽</div>
+        <button class="edit-btn" type="button" data-act="cat-edit" data-id="${esc(cat.id)}" aria-label="Настроить категорию">✎</button>
+      </div>`;
+    }).join(''):`<div class="empty">Категорий пока нет</div>`}
+    <div style="border-top:1px solid var(--border);margin-top:6px;padding-top:10px;"><button type="button" class="btn btn-full ghost" data-act="cat-add" style="width:100%;opacity:.8;">＋ Добавить категорию</button></div>
   </div>
 
-  <div class="sec-title">Добавить платеж</div>
-  
-  <form id="paymentForm" class="form-col" style="margin-bottom:var(--space-4);">
-    <input id="paymentTitle" placeholder="Название (Кредит, ЖКХ)" autocomplete="off">
-    <div class="form-row">
-      <input id="paymentAmount" type="number" inputmode="numeric" placeholder="Сумма ₽" style="flex:1;">
-      <input id="paymentDate" type="date" onclick="try{this.showPicker()}catch(e){}" style="flex:1;">
-    </div>
-    <button class="btn btn-full ghost">Добавить</button>
-  </form>
-
-  <div class="card" style="padding:var(--space-2) var(--space-4); margin-bottom:var(--space-4);">
-    ${upcoming.length ? upcoming.map(p => `
-      <div class="row" style="padding:var(--space-2) 0;">
-        <button class="check" data-act="pay-toggle" data-id="${esc(p.id)}"></button>
-        <div class="row-main">
-          <div class="row-title">${esc(p.title)}</div>
-          <div class="muted small payment-date">${p.date ? new Date(p.date).toLocaleDateString('ru-RU') : ''}</div>
-        </div>
-        <div class="payment-amt" style="margin-top:4px;">${p.amount.toLocaleString('ru-RU')} ₽</div>
-        <button class="x" data-act="pay-del" data-id="${esc(p.id)}">×</button>
-      </div>
-    `).join('') : `<div class="empty">Нет предстоящих платежей</div>`}
+  <div class="sec-title">Ближайшие траты</div>
+  <div class="row" style="justify-content:flex-end;gap:8px;margin:-4px 0 8px;">
+    <button class="icon-btn" type="button" data-act="payment-add" aria-label="Добавить ближайшую трату" title="Добавить">＋</button>
+    <button class="btn ghost" type="button" data-act="payments-toggle" style="padding:7px 12px;">${state.financeShowAll?'Свернуть':'Показать все'}</button>
   </div>
-  `;
+  <div class="card" style="padding:var(--space-2) var(--space-4);margin-bottom:var(--space-4);">
+    ${visiblePayments.length?visiblePayments.map(p=>`<div class="row" style="padding:var(--space-2) 0;">
+      <button class="check" data-act="pay-toggle" data-id="${esc(p.id)}"></button><div class="row-main"><div class="row-title">${esc(p.title)}</div><div class="muted small">${p.date?new Date(p.date+'T00:00:00').toLocaleDateString('ru-RU'):'Без даты'}</div></div>
+      <div class="payment-amt" style="margin-top:4px;">${p.amount.toLocaleString('ru-RU')} ₽</div><button class="x" data-act="pay-del" data-id="${esc(p.id)}">×</button>
+    </div>`).join(''):`<div class="empty">Ближайших трат нет</div>`}
+  </div>
+
+  <div class="sec-title">История</div>
+  <div class="card" style="padding:var(--space-2) var(--space-4);margin-bottom:var(--space-4);">
+    ${history.length?history.map(item=>{
+      const dateText=item.date?new Date(item.date).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+      if(item.kind==='income')return `<div class="row" style="padding:var(--space-2) 0;"><div class="row-ico">＋</div><div class="row-main" data-act="income-edit" data-id="${esc(item.id)}"><div class="row-title">${esc(item.name)}</div><div class="muted small">${dateText}</div></div><div class="debt-amt positive">+${item.amount.toLocaleString('ru-RU')} ₽</div><button class="x" data-act="income-del" data-id="${esc(item.id)}">×</button></div>`;
+      const cat=state.financeCategories.find(x=>x.id===item.categoryId)||{emoji:'❓',name:'Другое'};
+      return `<div class="row" style="padding:var(--space-2) 0;"><div class="row-ico">${esc(cat.emoji)}</div><div class="row-main" data-act="exp-edit" data-id="${esc(item.id)}"><div class="row-title">${esc(cat.name)} ${item.comment?`<span class="muted small">— ${esc(item.comment)}</span>`:''}</div><div class="muted small">${dateText}</div></div><div class="debt-amt negative">−${item.amount.toLocaleString('ru-RU')} ₽</div><button class="x" data-act="exp-del" data-id="${esc(item.id)}">×</button></div>`;
+    }).join(''):`<div class="empty">История пока пуста</div>`}
+  </div>
+
+  <div class="sec-title">Долги</div>
+  <div class="fin-grid" style="margin-top:0;margin-bottom:var(--space-3);">
+    <div class="fin-box"><div class="fin-box-label">Общий долг</div><div class="fin-box-val negative">−${debtTotal.toLocaleString('ru-RU')} ₽</div></div>
+    <div class="fin-box"><div class="fin-box-label">Банкам</div><div class="fin-box-val negative">−${debtBanks.toLocaleString('ru-RU')} ₽</div></div>
+    <div class="fin-box"><div class="fin-box-label">Людям</div><div class="fin-box-val negative">−${debtPeople.toLocaleString('ru-RU')} ₽</div></div>
+  </div>
+  <div class="card" style="padding:var(--space-2) var(--space-4);margin-bottom:var(--space-4);">
+    ${activeDebts.length?activeDebts.map(d=>`<div class="row" style="padding:var(--space-2) 0;"><button class="check" data-act="debt-toggle" data-id="${esc(d.id)}"></button><div class="row-main" data-act="debt-edit" data-id="${esc(d.id)}"><div class="row-title">${esc(d.name)}</div></div><div class="debt-amt negative">−${d.amount.toLocaleString('ru-RU')} ₽</div><button class="x" data-act="debt-del" data-id="${esc(d.id)}">×</button></div>`).join(''):`<div class="empty">Активных долгов нет</div>`}
+    <div style="border-top:1px solid var(--border);margin-top:8px;padding-top:10px;"><button type="button" class="btn btn-full ghost" data-act="debt-add" style="width:100%;opacity:.8;">＋ Добавить долг</button></div>
+  </div>`;
 }
 
 function render(){
