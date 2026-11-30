@@ -664,7 +664,6 @@ let financeCategoryPanelOpen = false;
 let dashboardExpandedCategories = {};
 let dashboardMoneyDetailsOpen = false;
 let nextPageMotion = null;
-let editingTaskId = null;
 let modalContext = null;
 
 const DEFAULT = {
@@ -1819,10 +1818,8 @@ function viewTasks(){
       <div class="row task-row ${t.done?'done':''}" style="padding:var(--space-2) 0;">
         <button class="priority-dot p${t.priority||0}" data-act="task-priority" data-id="${esc(t.id)}"></button>
         <button class="check ${t.done?'on':''}" data-act="task-toggle" data-id="${esc(t.id)}"></button>
-        <div class="row-main" ${t.id !== editingTaskId ? `data-act="task-edit" data-id="${esc(t.id)}"` : ''}>
-          ${t.id === editingTaskId 
-            ? `<input type="text" class="inline-edit" value="${esc(t.text)}" id="task-edit-input" data-id="${esc(t.id)}" autocomplete="off">` 
-            : `<div class="row-title">${esc(t.text)}${f==='all'?`<span class="tag">${esc(sectionName(t.section))}</span>`:''} ${formatDeadline(t.deadline)}</div>`}
+        <div class="row-main" data-act="task-edit" data-id="${esc(t.id)}">
+          <div class="row-title">${esc(t.text)}${f==='all'?`<span class="tag">${esc(sectionName(t.section))}</span>`:''} ${formatDeadline(t.deadline)}</div>
         </div>
         <button class="x" data-act="task-del" data-id="${esc(t.id)}">×</button>
       </div>`).join(''):`<div class="empty">Список пуст</div>`}
@@ -2004,32 +2001,6 @@ function render(){
     else b.removeAttribute('aria-current');
   });
 
-  if (editingTaskId) {
-    const inp = document.getElementById('task-edit-input');
-    if (inp) {
-      inp.focus();
-      inp.selectionStart = inp.value.length;
-      inp.onblur = () => {
-        const id = inp.dataset.id;
-        const val = inp.value;
-        setTimeout(() => {
-          if (editingTaskId === id) saveTaskEdit(id, val);
-        }, 150);
-      };
-      inp.onkeydown = (e) => {
-        if (e.key === 'Enter') { e.preventDefault(); inp.blur(); }
-        if (e.key === 'Escape') { editingTaskId = null; render(); }
-      };
-    }
-  }
-
-}
-
-function saveTaskEdit(id, val) {
-  const t = state.tasks.find(x => x.id === id);
-  if (t && val.trim()) t.text = val.trim();
-  editingTaskId = null;
-  save(); render();
 }
 
 function openModal(type, id) {
@@ -2043,6 +2014,21 @@ function openModal(type, id) {
       <input type="text" id="modal-in-task-text" class="modal-input" placeholder="Что нужно сделать?" maxlength="180" autocomplete="off">
       <input type="date" id="modal-in-task-date" class="modal-input" aria-label="Срок выполнения">
       <select id="modal-in-task-section" class="modal-input sel">${state.sections.map(section=>`<option value="${esc(section.id)}" ${section.id===selectedSection?'selected':''}>${esc(section.name)}</option>`).join('')}</select>
+    `;
+  } else if (type === 'task-edit') {
+    title = 'Редактировать задачу';
+    const task = state.tasks.find(item=>item.id===id);
+    if (!task) return;
+    fieldsHtml = `
+      <input type="text" id="modal-in-task-text" class="modal-input" value="${esc(task.text)}" placeholder="Что нужно сделать?" maxlength="180" autocomplete="off">
+      <input type="date" id="modal-in-task-date" class="modal-input" value="${esc(task.deadline||'')}" aria-label="Срок выполнения">
+      <select id="modal-in-task-section" class="modal-input sel">${state.sections.map(section=>`<option value="${esc(section.id)}" ${section.id===task.section?'selected':''}>${esc(section.name)}</option>`).join('')}</select>
+      <select id="modal-in-task-priority" class="modal-input sel">
+        <option value="0" ${(task.priority||0)===0?'selected':''}>Без приоритета</option>
+        <option value="1" ${task.priority===1?'selected':''}>Низкий приоритет</option>
+        <option value="2" ${task.priority===2?'selected':''}>Средний приоритет</option>
+        <option value="3" ${task.priority===3?'selected':''}>Высокий приоритет</option>
+      </select>
     `;
   } else if (type === 'wish-add') {
     title = 'Добавить в вишлист';
@@ -2166,6 +2152,21 @@ function openModal(type, id) {
       if(!section){uiAlert('Сначала создай раздел задач.','Нет раздела');return;}
       state.tasks.unshift({id:uid(),text:taskText,section,done:false,ts:Date.now(),priority:0,deadline});
       save();render();closeModal();return;
+    }
+    if (type === 'task-edit') {
+      const task = state.tasks.find(item=>item.id===modalContext.id);
+      const taskText = document.getElementById('modal-in-task-text')?.value.trim()||'';
+      const section = document.getElementById('modal-in-task-section')?.value||'';
+      const deadline = document.getElementById('modal-in-task-date')?.value||'';
+      const priority = Number(document.getElementById('modal-in-task-priority')?.value);
+      if (!task) { closeModal(); return; }
+      if (!taskText) { uiAlert('Напиши, что нужно сделать.','Редактирование задачи'); return; }
+      if (!section || !state.sections.some(item=>item.id===section)) { uiAlert('Выбери раздел задачи.','Редактирование задачи'); return; }
+      task.text = taskText;
+      task.section = section;
+      task.deadline = deadline;
+      task.priority = Number.isFinite(priority) ? Math.max(0,Math.min(3,priority)) : (task.priority||0);
+      save(); render(); closeModal(); return;
     }
     if (type === 'wish-add') {
       const wishText=document.getElementById('modal-in-wish-text')?.value.trim()||'';
@@ -2408,10 +2409,7 @@ async function handle(act,id){
     case 'task-toggle':{ const t=state.tasks.find(x=>x.id===id); if(t){ t.done=!t.done; t.completedAt=t.done?now:null; } break; }
     case 'task-priority':{ const t=state.tasks.find(x=>x.id===id); if(t) { t.priority = (t.priority || 0) + 1; if(t.priority > 3) t.priority = 0; } break; }
     
-    case 'task-edit': 
-      editingTaskId = id; 
-      render(); 
-      return;
+    case 'task-edit': openModal('task-edit', id); return;
       
     case 'task-del': state.tasks=state.tasks.filter(x=>x.id!==id); break;
     case 'wish-toggle':{ const b=state.backlog.find(x=>x.id===id); if(b) b.done=!b.done; break; }
@@ -2650,7 +2648,6 @@ document.body.addEventListener('click',e=>{
 
 function navigateToTab(tab,motion='fade'){
   if(!state || !['dash','time','tasks','finance'].includes(tab) || tab===state.tab) return;
-  if(editingTaskId) editingTaskId=null;
   timePanelOpen=false;
   financeCategoryPanelOpen=false;
   state.tab=tab;
