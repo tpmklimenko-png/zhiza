@@ -341,8 +341,8 @@ html[data-theme="light"] select.sel { background-image: var(--chevron-light); }
 .dashboard-category-row .dashboard-category-main{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;padding:2px 0;cursor:default}
 .dashboard-category-row .row-title{font-weight:650}
 .dashboard-category-row>strong{flex:0 0 auto;white-space:nowrap;font-variant-numeric:tabular-nums}
-.dashboard-category-toggle{display:inline-flex;align-items:center;justify-content:center;width:auto;min-width:0;min-height:30px;flex:0 0 auto;margin:0;padding:0 9px;border:1px solid var(--border);border-radius:8px;background:var(--surface-alt);color:var(--text-muted);font:inherit;font-size:.75rem;line-height:1.2;white-space:nowrap}
-.dashboard-category-toggle:active{background:var(--surface-hover);color:var(--text)}
+.dashboard-activity-details{display:block;width:100%;min-height:34px;margin-top:1px;text-align:left;padding:0 8px}
+.dashboard-activity-details:active{background:var(--surface-alt)}
 .dashboard-status-row{align-items:center;padding:5px 0 5px 10px;min-height:36px}
 .dashboard-status-row .row-ico{width:26px;height:26px;flex:0 0 26px;border-radius:8px;display:grid;place-items:center;font-size:.85rem}
 .dashboard-status-row .row-title{font-size:.875rem}
@@ -1682,7 +1682,7 @@ function viewDash(){
         <div class="row dashboard-category-row">
           <div class="row-main dashboard-category-main">
             <div class="row-title">${esc(group.section.name)}</div>
-            <button class="dashboard-category-toggle" type="button" data-act="dash-category-details" data-id="${esc(group.section.id)}">${dashboardExpandedCategories[group.section.id]?'Скрыть статусы':'Статусы'}</button>
+            <button class="finance-show-all dashboard-activity-details" type="button" data-act="dash-category-details" data-id="${esc(group.section.id)}">${dashboardExpandedCategories[group.section.id]?'Скрыть детализацию':'Детализация'}</button>
           </div>
           <strong>${fmtShort(group.total)}</strong>
         </div>
