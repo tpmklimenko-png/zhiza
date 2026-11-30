@@ -388,7 +388,7 @@ html[data-theme="light"] select.sel { background-image: var(--chevron-light); }
 .chip.on .chip-x{color:var(--accent-fg); opacity: 0.6;}
 
 .tabbar{
-  position:fixed;inset:auto 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  position:fixed;inset:auto 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
   height:calc(64px + env(safe-area-inset-bottom,0px));box-sizing:border-box;
   background:var(--tabbar-bg);
   backdrop-filter:blur(24px) saturate(165%);-webkit-backdrop-filter:blur(24px) saturate(165%);
@@ -396,11 +396,11 @@ html[data-theme="light"] select.sel { background-image: var(--chevron-light); }
   padding:0 0 env(safe-area-inset-bottom,0px);z-index:200;isolation:isolate;transform:translateZ(0);
 }
 .tabbar button{
-.tabbar button[hidden]{display:none!important}
   min-width:44px;height:64px;min-height:64px;background:none;border:0;color:var(--text-muted);
   display:flex;align-items:center;justify-content:center;
   cursor:pointer;transition:color .2s,background-color .2s;
 }
+.tabbar button[hidden]{display:none!important}
 .tabbar button:focus-visible{outline-offset:-4px}
 .tabbar button:active{background:var(--surface-alt)}
 .tabbar button span { font-size: 1.5rem; transition: transform 0.2s; font-weight: 500;}
